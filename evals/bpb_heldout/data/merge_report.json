@@ -1,0 +1,166 @@
+{
+  "version": "v1-2026-12-27",
+  "input_checks": {
+    "persus": {
+      "es": {
+        "file_sha256_ok": true,
+        "n_docs": 144,
+        "n_docs_manifest": 144,
+        "doc_sha256_mismatch": [],
+        "ids_missing_in_manifest": [],
+        "ids_extra_in_manifest": [],
+        "duplicate_ids": [],
+        "empty_texts": [],
+        "wrong_lang": [],
+        "dates_out_of_range": [],
+        "text_bytes": 971233,
+        "text_bytes_manifest": 971233
+      },
+      "ca": {
+        "file_sha256_ok": true,
+        "n_docs": 103,
+        "n_docs_manifest": 103,
+        "doc_sha256_mismatch": [],
+        "ids_missing_in_manifest": [],
+        "ids_extra_in_manifest": [],
+        "duplicate_ids": [],
+        "empty_texts": [],
+        "wrong_lang": [],
+        "dates_out_of_range": [],
+        "text_bytes": 960505,
+        "text_bytes_manifest": 960505
+      },
+      "gl": {
+        "file_sha256_ok": true,
+        "n_docs": 112,
+        "n_docs_manifest": 112,
+        "doc_sha256_mismatch": [],
+        "ids_missing_in_manifest": [],
+        "ids_extra_in_manifest": [],
+        "duplicate_ids": [],
+        "empty_texts": [],
+        "wrong_lang": [],
+        "dates_out_of_range": [],
+        "text_bytes": 967797,
+        "text_bytes_manifest": 967797
+      },
+      "eu": {
+        "file_sha256_ok": true,
+        "n_docs": 160,
+        "n_docs_manifest": 160,
+        "doc_sha256_mismatch": [],
+        "ids_missing_in_manifest": [],
+        "ids_extra_in_manifest": [],
+        "duplicate_ids": [],
+        "empty_texts": [],
+        "wrong_lang": [],
+        "dates_out_of_range": [],
+        "text_bytes": 944393,
+        "text_bytes_manifest": 944393
+      }
+    },
+    "v0": {
+      "es": {
+        "file_sha256_ok": true,
+        "doc_sha256_ok": true,
+        "n_docs": 24
+      },
+      "ca": {
+        "file_sha256_ok": true,
+        "doc_sha256_ok": true,
+        "n_docs": 14
+      },
+      "gl": {
+        "file_sha256_ok": true,
+        "doc_sha256_ok": true,
+        "n_docs": 41
+      },
+      "eu": {
+        "file_sha256_ok": true,
+        "doc_sha256_ok": true,
+        "n_docs": 30
+      }
+    }
+  },
+  "languages": {
+    "es": {
+      "input_boletines_v0": 24,
+      "input_persus_v1": 144,
+      "kept": 168,
+      "removed": [],
+      "pairs_involving_persus_sharing_any_13gram": 3,
+      "max_jaccard_pairs_involving_persus": 0.0167,
+      "v0_internal_pairs_kept": {
+        "same_title": [
+          [
+            "BOE-A-2026-27090",
+            "BOE-A-2026-27091"
+          ],
+          [
+            "BOE-A-2026-27092",
+            "BOE-A-2026-27093"
+          ]
+        ],
+        "near_duplicates": [
+          [
+            "BOE-A-2026-27050",
+            "BOE-A-2026-27051",
+            0.6453
+          ],
+          [
+            "BOE-A-2026-27090",
+            "BOE-A-2026-27091",
+            0.6853
+          ],
+          [
+            "BOE-A-2026-27092",
+            "BOE-A-2026-27093",
+            0.8813
+          ]
+        ]
+      }
+    },
+    "ca": {
+      "input_boletines_v0": 14,
+      "input_persus_v1": 103,
+      "kept": 117,
+      "removed": [],
+      "pairs_involving_persus_sharing_any_13gram": 1,
+      "max_jaccard_pairs_involving_persus": 0.0005,
+      "v0_internal_pairs_kept": {
+        "same_title": [],
+        "near_duplicates": []
+      }
+    },
+    "gl": {
+      "input_boletines_v0": 41,
+      "input_persus_v1": 112,
+      "kept": 153,
+      "removed": [],
+      "pairs_involving_persus_sharing_any_13gram": 2,
+      "max_jaccard_pairs_involving_persus": 0.0219,
+      "v0_internal_pairs_kept": {
+        "same_title": [],
+        "near_duplicates": []
+      }
+    },
+    "eu": {
+      "input_boletines_v0": 30,
+      "input_persus_v1": 160,
+      "kept": 190,
+      "removed": [],
+      "pairs_involving_persus_sharing_any_13gram": 5,
+      "max_jaccard_pairs_involving_persus": 0.0581,
+      "v0_internal_pairs_kept": {
+        "same_title": [],
+        "near_duplicates": [
+          [
+            "BOPV-2605461",
+            "BOPV-2605462",
+            0.6902
+          ]
+        ]
+      }
+    }
+  }
+}

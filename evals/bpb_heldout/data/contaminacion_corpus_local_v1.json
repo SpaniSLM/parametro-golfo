@@ -1,0 +1,1425 @@
+{
+  "heldout": "held-out BPB v1 (copia temporal usada para la comprobacion)",
+  "reserve": "corpus de entrenamiento en espanol en local (muestras de FineWiki y FineWeb-2 por lengua)",
+  "method": "fraccion de 13-gramas de palabras distintos del documento presentes en la reserva",
+  "threshold": 0.01,
+  "note": "Comprobacion orientativa sobre un corpus de entrenamiento en espanol que tengo en local; no sustituye la descontaminacion contra el corpus del minigolfo. Copia publica: se han sustituido las rutas y nombres internos del informe original (sha256 57e434921e23189c3c460273068da75f22c5a619cb89758af642700fb46f3158); el resto es identico.",
+  "languages": {
+    "es": {
+      "reserve": {
+        "wiki": {
+          "files": 47,
+          "reserve_docs": 336893
+        },
+        "web": {
+          "files": 90,
+          "reserve_docs": 1993675
+        }
+      },
+      "n_docs": 168,
+      "n_flagged": 25,
+      "flagged": [
+        {
+          "id": "BOE-A-2026-27039",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se ordena la publicación del Acuerdo de convalidación del Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.",
+          "n_13grams": 189,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2169,
+          "overlap_any": 0.2169,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27043",
+          "source_set": "boletines_v0",
+          "title": "Impugnación de disposiciones autonómicas (título V LOTC) n.º 8599-2026, en relación con el apartado 4.10, exceptuando el inciso «no podrán destinarse los fondos públicos concedidos al amparo de esta convocatoria a actuaciones que impliquen (...) propaganda partidista», de la Orden de 7 de octubre de 2026, de la Consejería de Cultura, Turismo y Deporte de la Junta de Castilla y León, por la que se convocan subvenciones, correspondientes al año 2026, destinadas a financiar la realización de cortometrajes; y en relación con el apartado 4.10, exceptuando el inciso «no podrán destinarse los fondos públicos concedidos al amparo de esta convocatoria a actuaciones que impliquen (...) propaganda partidista», de la Orden de 7 de octubre de 2026, de la Consejería de Cultura, Turismo y Deporte de la Junta de Castilla y León, por la que se convocan subvenciones, correspondientes al año 2026, destinadas a financiar la preproducción, producción y distribución de largometrajes, documentales y de ficción, y pilotos de series de animación y de televisión.",
+          "n_13grams": 229,
+          "overlap_wiki": 0.0131,
+          "overlap_web": 0.0,
+          "overlap_any": 0.0131,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27044",
+          "source_set": "boletines_v0",
+          "title": "Real Decreto 1105/2026, de 22 de diciembre, por el que se establecen la Tarjeta Europea de Discapacidad y la Tarjeta Europea de Estacionamiento para personas con discapacidad.",
+          "n_13grams": 3032,
+          "overlap_wiki": 0.0066,
+          "overlap_web": 0.0396,
+          "overlap_any": 0.0396,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27045",
+          "source_set": "boletines_v0",
+          "title": "Real Decreto 1106/2026, de 22 de diciembre, por el que se modifica el Estatuto de la Agencia Estatal Consejo Superior de Investigaciones Científicas, aprobado por el Real Decreto 1730/2007, de 21 de diciembre, por el que se crea la Agencia Estatal Consejo Superior de Investigaciones Científicas y se aprueba su Estatuto.",
+          "n_13grams": 2602,
+          "overlap_wiki": 0.0023,
+          "overlap_web": 0.0135,
+          "overlap_any": 0.0135,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27046",
+          "source_set": "boletines_v0",
+          "title": "Orden TED/1383/2026, de 18 de diciembre, por la que se aprueban las cuotas de la Corporación de Reservas Estratégicas de Productos Petrolíferos correspondientes al ejercicio 2027.",
+          "n_13grams": 1102,
+          "overlap_wiki": 0.0073,
+          "overlap_web": 0.0672,
+          "overlap_any": 0.0672,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27047",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 15 de diciembre de 2026, de la Secretaría de Estado de Justicia, por la que se resuelve la convocatoria de libre designación, efectuada por Resolución de 19 de octubre de 2026.",
+          "n_13grams": 518,
+          "overlap_wiki": 0.0097,
+          "overlap_web": 0.1332,
+          "overlap_any": 0.1332,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27048",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 21 de diciembre de 2026, de la Secretaría de Estado de Función Pública, por la que se nombra personal funcionario de carrera, por el sistema general de acceso libre y por promoción interna, en la Escala Superior de Especialistas en Transporte, Infraestructuras y Seguridad de los Organismos Autónomos y las Agencias Estatales del Ministerio de Transportes, Movilidad y Agenda Urbana, especialidad Seguridad e Interoperabilidad Ferroviaria.",
+          "n_13grams": 926,
+          "overlap_wiki": 0.0054,
+          "overlap_web": 0.0983,
+          "overlap_any": 0.0983,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27049",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 21 de diciembre de 2026, de la Secretaría de Estado de Función Pública, por la que se nombra personal funcionario de carrera, por el sistema general de acceso libre y por promoción interna, en el Cuerpo de Ingenieros Geógrafos.",
+          "n_13grams": 1543,
+          "overlap_wiki": 0.0032,
+          "overlap_web": 0.059,
+          "overlap_any": 0.059,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27052",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 14 de diciembre de 2026, de la Universidad Politécnica de Cartagena, por la que se nombra Catedrático de Universidad a don José Andrés Moreno Nicolás.",
+          "n_13grams": 452,
+          "overlap_wiki": 0.0155,
+          "overlap_web": 0.0487,
+          "overlap_any": 0.0531,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27054",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 22 de diciembre de 2026, de la Subsecretaría, por la que se corrigen errores en la de 18 de diciembre de 2026, por la que se convoca proceso selectivo para acceso al Cuerpo de Catedráticos de Enseñanza Secundaria para plazas del ámbito de gestión territorial del Ministerio de Educación, Formación Profesional y Deportes.",
+          "n_13grams": 537,
+          "overlap_wiki": 0.0112,
+          "overlap_web": 0.0559,
+          "overlap_any": 0.0559,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27055",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 16 de diciembre de 2026, de la Subsecretaría, por la que se convoca proceso selectivo para ingreso, por el sistema general de acceso libre y promoción interna, en el Cuerpo Administrativo de la Administración de la Seguridad Social.",
+          "n_13grams": 3116,
+          "overlap_wiki": 0.0173,
+          "overlap_web": 0.1813,
+          "overlap_any": 0.182,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27069",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 18 de diciembre de 2026, de la Diputación Provincial de Córdoba, referente a la convocatoria para proveer varias plazas.",
+          "n_13grams": 220,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1909,
+          "overlap_any": 0.1909,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27081",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 18 de diciembre de 2026, del Ayuntamiento de Alcoi/Alcoy (Alicante/Alacant), referente a la convocatoria para proveer varias plazas.",
+          "n_13grams": 221,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2217,
+          "overlap_any": 0.2217,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27084",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 18 de diciembre de 2026, del Ayuntamiento de Llíria (Valencia/València), referente a la convocatoria para proveer varias plazas.",
+          "n_13grams": 252,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1865,
+          "overlap_any": 0.1865,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27089",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 14 de diciembre de 2026, conjunta de la Universidad de Oviedo y el Servicio de Salud del Principado de Asturias, por la que se convoca concurso de acceso a plazas vinculadas de cuerpos docentes universitarios.",
+          "n_13grams": 3049,
+          "overlap_wiki": 0.0056,
+          "overlap_web": 0.0285,
+          "overlap_any": 0.0285,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27090",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 14 de diciembre de 2026, de la Universidad de Oviedo, por la que se convoca proceso selectivo para la provisión, por el sistema general de acceso libre, de plaza de personal laboral de la categoría de Técnico Especialista en Laboratorio.",
+          "n_13grams": 3028,
+          "overlap_wiki": 0.0106,
+          "overlap_web": 0.0736,
+          "overlap_any": 0.0736,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27091",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 14 de diciembre de 2026, de la Universidad de Oviedo, por la que se convoca proceso selectivo para la provisión, por el sistema general de acceso libre, de plaza de personal laboral de la categoría de Técnico Especialista en Laboratorio.",
+          "n_13grams": 3034,
+          "overlap_wiki": 0.0105,
+          "overlap_web": 0.0735,
+          "overlap_any": 0.0735,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27092",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 14 de diciembre de 2026, de la Universidad Jaume I, por la que se convoca proceso selectivo para ingreso, por el sistema general de acceso libre, en la Escala Técnica Básica de Laboratorios.",
+          "n_13grams": 3137,
+          "overlap_wiki": 0.0077,
+          "overlap_web": 0.0567,
+          "overlap_any": 0.0567,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27093",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 14 de diciembre de 2026, de la Universidad Jaume I, por la que se convoca proceso selectivo para ingreso, por el sistema general de acceso libre, en la Escala Técnica Básica de Laboratorios.",
+          "n_13grams": 3122,
+          "overlap_wiki": 0.0077,
+          "overlap_web": 0.057,
+          "overlap_any": 0.057,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27097",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 16 de diciembre de 2026, de la Universidad Politécnica de Cartagena, por la que se convocan pruebas selectivas para ingreso, por el sistema de promoción interna, en la Escala de Gestión.",
+          "n_13grams": 3115,
+          "overlap_wiki": 0.0045,
+          "overlap_web": 0.0424,
+          "overlap_any": 0.043,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27098",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 11 de diciembre de 2026, de la Secretaría General Técnica, por la que se publica el Convenio entre la Universidad Antonio de Nebrija y el Consorcio Casa de América, para el desarrollo de programas de cooperación educativa.",
+          "n_13grams": 3107,
+          "overlap_wiki": 0.0187,
+          "overlap_web": 0.1255,
+          "overlap_any": 0.1255,
+          "flagged": true
+        },
+        {
+          "id": "wiki-es-172071186",
+          "source_set": "persus_v1",
+          "title": "Arquidiócesis de Beroea",
+          "n_13grams": 581,
+          "overlap_wiki": 0.2048,
+          "overlap_web": 0.0,
+          "overlap_any": 0.2048,
+          "flagged": true
+        },
+        {
+          "id": "wiki-es-176662732",
+          "source_set": "persus_v1",
+          "title": "Campeonato Mundial Femenino de Futsal de 2023 (FIFUSA)",
+          "n_13grams": 3325,
+          "overlap_wiki": 0.6388,
+          "overlap_web": 0.0,
+          "overlap_any": 0.6388,
+          "flagged": true
+        },
+        {
+          "id": "wiki-es-173442202",
+          "source_set": "persus_v1",
+          "title": "Bartolomé Fiorini",
+          "n_13grams": 1145,
+          "overlap_wiki": 0.0114,
+          "overlap_web": 0.0052,
+          "overlap_any": 0.0114,
+          "flagged": true
+        },
+        {
+          "id": "wiki-es-176559610",
+          "source_set": "persus_v1",
+          "title": "Fina Strazza",
+          "n_13grams": 319,
+          "overlap_wiki": 0.0125,
+          "overlap_web": 0.0,
+          "overlap_any": 0.0125,
+          "flagged": true
+        }
+      ],
+      "top10_overlap": [
+        {
+          "id": "wiki-es-176662732",
+          "source_set": "persus_v1",
+          "title": "Campeonato Mundial Femenino de Futsal de 2023 (FIFUSA)",
+          "n_13grams": 3325,
+          "overlap_wiki": 0.6388,
+          "overlap_web": 0.0,
+          "overlap_any": 0.6388,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27081",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 18 de diciembre de 2026, del Ayuntamiento de Alcoi/Alcoy (Alicante/Alacant), referente a la convocatoria para proveer varias plazas.",
+          "n_13grams": 221,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2217,
+          "overlap_any": 0.2217,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27039",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 22 de diciembre de 2026, del Congreso de los Diputados, por la que se ordena la publicación del Acuerdo de convalidación del Real Decreto-ley 42/2026, de 24 de noviembre, por el que se modifican el texto refundido de la Ley del Estatuto de los Trabajadores, aprobado por el Real Decreto Legislativo 2/2015, de 23 de octubre, y el texto refundido de la Ley del Estatuto Básico del Empleado Público, aprobado por el Real Decreto Legislativo 5/2015, de 30 de octubre, en materia de adaptación y reducción de jornada, de permisos por duelo en caso de fallecimiento, de prestación de ayuda para morir y de nacimiento y cuidado del menor.",
+          "n_13grams": 189,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2169,
+          "overlap_any": 0.2169,
+          "flagged": true
+        },
+        {
+          "id": "wiki-es-172071186",
+          "source_set": "persus_v1",
+          "title": "Arquidiócesis de Beroea",
+          "n_13grams": 581,
+          "overlap_wiki": 0.2048,
+          "overlap_web": 0.0,
+          "overlap_any": 0.2048,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27069",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 18 de diciembre de 2026, de la Diputación Provincial de Córdoba, referente a la convocatoria para proveer varias plazas.",
+          "n_13grams": 220,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1909,
+          "overlap_any": 0.1909,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27084",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 18 de diciembre de 2026, del Ayuntamiento de Llíria (Valencia/València), referente a la convocatoria para proveer varias plazas.",
+          "n_13grams": 252,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1865,
+          "overlap_any": 0.1865,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27055",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 16 de diciembre de 2026, de la Subsecretaría, por la que se convoca proceso selectivo para ingreso, por el sistema general de acceso libre y promoción interna, en el Cuerpo Administrativo de la Administración de la Seguridad Social.",
+          "n_13grams": 3116,
+          "overlap_wiki": 0.0173,
+          "overlap_web": 0.1813,
+          "overlap_any": 0.182,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27047",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 15 de diciembre de 2026, de la Secretaría de Estado de Justicia, por la que se resuelve la convocatoria de libre designación, efectuada por Resolución de 19 de octubre de 2026.",
+          "n_13grams": 518,
+          "overlap_wiki": 0.0097,
+          "overlap_web": 0.1332,
+          "overlap_any": 0.1332,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27098",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 11 de diciembre de 2026, de la Secretaría General Técnica, por la que se publica el Convenio entre la Universidad Antonio de Nebrija y el Consorcio Casa de América, para el desarrollo de programas de cooperación educativa.",
+          "n_13grams": 3107,
+          "overlap_wiki": 0.0187,
+          "overlap_web": 0.1255,
+          "overlap_any": 0.1255,
+          "flagged": true
+        },
+        {
+          "id": "BOE-A-2026-27048",
+          "source_set": "boletines_v0",
+          "title": "Resolución de 21 de diciembre de 2026, de la Secretaría de Estado de Función Pública, por la que se nombra personal funcionario de carrera, por el sistema general de acceso libre y por promoción interna, en la Escala Superior de Especialistas en Transporte, Infraestructuras y Seguridad de los Organismos Autónomos y las Agencias Estatales del Ministerio de Transportes, Movilidad y Agenda Urbana, especialidad Seguridad e Interoperabilidad Ferroviaria.",
+          "n_13grams": 926,
+          "overlap_wiki": 0.0054,
+          "overlap_web": 0.0983,
+          "overlap_any": 0.0983,
+          "flagged": true
+        }
+      ],
+      "seconds": 1603.7
+    },
+    "ca": {
+      "reserve": {
+        "wiki": {
+          "files": 15,
+          "reserve_docs": 114674
+        },
+        "web": {
+          "files": 26,
+          "reserve_docs": 741585
+        }
+      },
+      "n_docs": 117,
+      "n_flagged": 13,
+      "flagged": [
+        {
+          "id": "DOGC-26356136",
+          "source_set": "boletines_v0",
+          "title": "Decret llei 9/2026, de 22 de desembre, de necessitats financeres del sector públic en pròrroga pressupostària i altres mesures",
+          "n_13grams": 3034,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0498,
+          "overlap_any": 0.0498,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26356137",
+          "source_set": "boletines_v0",
+          "title": "Decret 241/2026, de 22 de desembre, pel qual s'estableixen els criteris d'aplicació de la pròrroga dels pressupostos de la Generalitat de Catalunya per al 2026, mentre no entrin en vigor els del 2027",
+          "n_13grams": 2337,
+          "overlap_wiki": 0.0009,
+          "overlap_web": 0.0257,
+          "overlap_any": 0.0257,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26355009",
+          "source_set": "boletines_v0",
+          "title": "Llei 19/2026, de 21 de desembre, del patrimoni cultural immaterial",
+          "n_13grams": 3137,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0163,
+          "overlap_any": 0.0163,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26343088",
+          "source_set": "boletines_v0",
+          "title": "Decret 237/2026, de 9 de desembre, de reestructuració del Departament d'Igualtat i Feminisme",
+          "n_13grams": 3100,
+          "overlap_wiki": 0.0013,
+          "overlap_web": 0.0197,
+          "overlap_any": 0.0197,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26343082",
+          "source_set": "boletines_v0",
+          "title": "Decret 236/2026, de 9 de desembre, de creació de l'Oficina d'Atenció Ciutadana Integrada de la Generalitat de Catalunya a Sabadell",
+          "n_13grams": 2024,
+          "overlap_wiki": 0.002,
+          "overlap_web": 0.0188,
+          "overlap_any": 0.0188,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26343076",
+          "source_set": "boletines_v0",
+          "title": "Decret 233/2026, de 9 de desembre, de reestructuració del Departament d'Esports",
+          "n_13grams": 3105,
+          "overlap_wiki": 0.0013,
+          "overlap_web": 0.0171,
+          "overlap_any": 0.0171,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26336084",
+          "source_set": "boletines_v0",
+          "title": "Decret llei 8/2026, d'1 de desembre, de mesures urgents d'aplicació en matèria d'autoritzacions per a l'exercici de l'activitat de lloguer de vehicles amb conductor",
+          "n_13grams": 2484,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0177,
+          "overlap_any": 0.0177,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26335074",
+          "source_set": "boletines_v0",
+          "title": "Decret llei 7/2026, d'1 de desembre, de mesures urgents en l'àmbit de la discapacitat i de la dependència",
+          "n_13grams": 3112,
+          "overlap_wiki": 0.0016,
+          "overlap_web": 0.0222,
+          "overlap_any": 0.0222,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26328076",
+          "source_set": "boletines_v0",
+          "title": "Decret 220/2026, de 24 de novembre, pel qual es regula el procés de valoració de les persones que s'ofereixen per acollir o adoptar un infant o adolescent tutelat per l'Administració pública",
+          "n_13grams": 3287,
+          "overlap_wiki": 0.0012,
+          "overlap_web": 0.0173,
+          "overlap_any": 0.0173,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26324015",
+          "source_set": "boletines_v0",
+          "title": "Llei 16/2026, de 20 de novembre, de protecció de l'agricultura professional directa",
+          "n_13grams": 2560,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0227,
+          "overlap_any": 0.0227,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26321096",
+          "source_set": "boletines_v0",
+          "title": "Decret 214/2026, de 17 de novembre, dels Premis Nacionals de Comunicació de la Generalitat de Catalunya",
+          "n_13grams": 2946,
+          "overlap_wiki": 0.0014,
+          "overlap_web": 0.0322,
+          "overlap_any": 0.0322,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26310019",
+          "source_set": "boletines_v0",
+          "title": "Llei 15/2026, de 6 de novembre, d'actualització de la legislació amb relació als termes emprats per a referir-se a les persones amb discapacitat",
+          "n_13grams": 3068,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0173,
+          "overlap_any": 0.0173,
+          "flagged": true
+        },
+        {
+          "id": "wiki-ca-39022904",
+          "source_set": "persus_v1",
+          "title": "Full Phil",
+          "n_13grams": 440,
+          "overlap_wiki": 0.0114,
+          "overlap_web": 0.0,
+          "overlap_any": 0.0114,
+          "flagged": true
+        }
+      ],
+      "top10_overlap": [
+        {
+          "id": "DOGC-26356136",
+          "source_set": "boletines_v0",
+          "title": "Decret llei 9/2026, de 22 de desembre, de necessitats financeres del sector públic en pròrroga pressupostària i altres mesures",
+          "n_13grams": 3034,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0498,
+          "overlap_any": 0.0498,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26321096",
+          "source_set": "boletines_v0",
+          "title": "Decret 214/2026, de 17 de novembre, dels Premis Nacionals de Comunicació de la Generalitat de Catalunya",
+          "n_13grams": 2946,
+          "overlap_wiki": 0.0014,
+          "overlap_web": 0.0322,
+          "overlap_any": 0.0322,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26356137",
+          "source_set": "boletines_v0",
+          "title": "Decret 241/2026, de 22 de desembre, pel qual s'estableixen els criteris d'aplicació de la pròrroga dels pressupostos de la Generalitat de Catalunya per al 2026, mentre no entrin en vigor els del 2027",
+          "n_13grams": 2337,
+          "overlap_wiki": 0.0009,
+          "overlap_web": 0.0257,
+          "overlap_any": 0.0257,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26324015",
+          "source_set": "boletines_v0",
+          "title": "Llei 16/2026, de 20 de novembre, de protecció de l'agricultura professional directa",
+          "n_13grams": 2560,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0227,
+          "overlap_any": 0.0227,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26335074",
+          "source_set": "boletines_v0",
+          "title": "Decret llei 7/2026, d'1 de desembre, de mesures urgents en l'àmbit de la discapacitat i de la dependència",
+          "n_13grams": 3112,
+          "overlap_wiki": 0.0016,
+          "overlap_web": 0.0222,
+          "overlap_any": 0.0222,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26343088",
+          "source_set": "boletines_v0",
+          "title": "Decret 237/2026, de 9 de desembre, de reestructuració del Departament d'Igualtat i Feminisme",
+          "n_13grams": 3100,
+          "overlap_wiki": 0.0013,
+          "overlap_web": 0.0197,
+          "overlap_any": 0.0197,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26343082",
+          "source_set": "boletines_v0",
+          "title": "Decret 236/2026, de 9 de desembre, de creació de l'Oficina d'Atenció Ciutadana Integrada de la Generalitat de Catalunya a Sabadell",
+          "n_13grams": 2024,
+          "overlap_wiki": 0.002,
+          "overlap_web": 0.0188,
+          "overlap_any": 0.0188,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26336084",
+          "source_set": "boletines_v0",
+          "title": "Decret llei 8/2026, d'1 de desembre, de mesures urgents d'aplicació en matèria d'autoritzacions per a l'exercici de l'activitat de lloguer de vehicles amb conductor",
+          "n_13grams": 2484,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0177,
+          "overlap_any": 0.0177,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26328076",
+          "source_set": "boletines_v0",
+          "title": "Decret 220/2026, de 24 de novembre, pel qual es regula el procés de valoració de les persones que s'ofereixen per acollir o adoptar un infant o adolescent tutelat per l'Administració pública",
+          "n_13grams": 3287,
+          "overlap_wiki": 0.0012,
+          "overlap_web": 0.0173,
+          "overlap_any": 0.0173,
+          "flagged": true
+        },
+        {
+          "id": "DOGC-26310019",
+          "source_set": "boletines_v0",
+          "title": "Llei 15/2026, de 6 de novembre, d'actualització de la legislació amb relació als termes emprats per a referir-se a les persones amb discapacitat",
+          "n_13grams": 3068,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0173,
+          "overlap_any": 0.0173,
+          "flagged": true
+        }
+      ],
+      "seconds": 509.8
+    },
+    "gl": {
+      "reserve": {
+        "wiki": {
+          "files": 13,
+          "reserve_docs": 135752
+        },
+        "web": {
+          "files": 27,
+          "reserve_docs": 680416
+        }
+      },
+      "n_docs": 153,
+      "n_flagged": 34,
+      "flagged": [
+        {
+          "id": "DOG-AnuncioG0759-171226-0004",
+          "source_set": "boletines_v0",
+          "title": "DECRETO 149/2026, do 14 de decembro, polo que se asumen e asignan funcións e servizos da Administración xeral do Estado á Comunidade Autónoma de Galicia en materia de aeroportos e heliportos non cualificados de interese xeral polo Estado e deportivos.",
+          "n_13grams": 599,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0634,
+          "overlap_any": 0.0634,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0761-151226-0001",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 14 de decembro de 2026 pola que se renova a composición do Consello para a Convivencia Escolar da Comunidade Autónoma de Galicia.",
+          "n_13grams": 988,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0233,
+          "overlap_any": 0.0233,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-171226-0003",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 16 de decembro de 2026 pola que se modifica parcialmente a Orde do 20 de novembro de 2026 pola que se recoñecen as persoas deportistas de alto nivel, alto rendemento, rendemento deportivo de base e vitalicias, persoas adestradoras ou técnicas, xuízas e árbitras recoñecidas de alto nivel, e se relacionan as solicitudes desacollidas e a causa.",
+          "n_13grams": 779,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0719,
+          "overlap_any": 0.0719,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-171226-0002",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 16 de decembro de 2026, da Dirección Xeral de Mobilidade, pola que se amplía o prazo de vixencia da tarifa específica Xente Nova no transporte público interurbano de competencia da Xunta de Galicia para o ano 2027.",
+          "n_13grams": 412,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0922,
+          "overlap_any": 0.0922,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-171226-0001",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 16 de decembro de 2026, da Dirección Xeral de Mobilidade, pola que se amplía o prazo de vixencia da tarifa específica +65 no transporte público interurbano de competencia da Xunta de Galicia para o ano 2027.",
+          "n_13grams": 412,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0801,
+          "overlap_any": 0.0801,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0760-151226-0008",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 15 de decembro de 2026, da Dirección Xeral de Patrimonio Natural, pola que se lles dá publicidade ás axudas concedidas ao abeiro da Orde do 20 de novembro de 2025 pola que se establecen as bases reguladoras das axudas para paliar os danos ocasionados polo oso pardo e se convocan axudas para o ano 2026 (código de procedemento MT815A) (Diario Oficial de Galicia número 233, do 2 de decembro de 2025).",
+          "n_13grams": 1535,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0137,
+          "overlap_any": 0.0137,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0765-141226-0001",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 11 de decembro de 2026, da Dirección Xeral de Urbanismo, pola que se fai pública a aprobación definitiva do Plan básico municipal de Negueira de Muñiz (Lugo).",
+          "n_13grams": 3051,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0279,
+          "overlap_any": 0.0279,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0766-151226-0002",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 10 de decembro de 2026, da Dirección Xeral de Patrimonio Cultural, pola que se acorda a inscrición no Censo do patrimonio cultural de Galicia do ben denominado Fonte do Souto, no lugar de Roxen (concello de Verea).",
+          "n_13grams": 500,
+          "overlap_wiki": 0.004,
+          "overlap_web": 0.03,
+          "overlap_any": 0.03,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0426-141226-0005",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 4 de decembro de 2026 pola que se lles dá publicidade ás axudas concedidas e denegadas para a reestruturación e a reconversión da viña en Galicia, da convocatoria do ano 2026, ao abeiro da Orde do 13 de marzo de 2026 (código de procedemento MR446A).",
+          "n_13grams": 2934,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.031,
+          "overlap_any": 0.031,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0765-171226-0002",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 15 de decembro de 2026 pola que se resolve a convocatoria pública para a provisión, polo sistema de libre designación, dun posto de traballo vacante nesta consellería, anunciada pola Orde do 5 de novembro de 2026 (código do posto IV.201.00.000.15770.003).",
+          "n_13grams": 665,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0977,
+          "overlap_any": 0.0977,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0427-161226-0002",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 14 de decembro de 2026 pola que se lle dá publicidade á convocatoria do proceso selectivo para a cobertura temporal por persoal funcionario interino de tres postos reservados á escala de profesorado numerario de institutos politécnicos marítimo-pesqueiros dependentes desta consellería.",
+          "n_13grams": 452,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0796,
+          "overlap_any": 0.0796,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0003-171226-0001",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 16 de decembro de 2026, da Xerencia da Área Sanitaria de Pontevedra e O Salnés, pola que se resolve a provisión, polo sistema de avaliación colexiada, do posto de xefe/a do Servizo de Uroloxía.",
+          "n_13grams": 499,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0842,
+          "overlap_any": 0.0842,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0762-111226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Departamento Territorial da Coruña, polo que se notifica o acto administrativo ditado no procedemento BS611A (expediente 2024/13870-1).",
+          "n_13grams": 353,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0227,
+          "overlap_any": 0.0227,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0763-151226-0003",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 15 de decembro de 2026, do Departamento Territorial de Lugo, pola que se concede a autorización administrativa previa e de construción dunha instalación eléctrica no concello de Lugo (expediente IN407A 2026/144-2).",
+          "n_13grams": 669,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1166,
+          "overlap_any": 0.1166,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0763-101226-0004",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Departamento Territorial da Coruña, de consignación do prezo xusto determinado polo Xurado de Expropiación de Galicia no expediente IN407A 2022/078-1, no concello de Sada.",
+          "n_13grams": 209,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0335,
+          "overlap_any": 0.0335,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0763-111226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 11 de decembro de 2026, do Departamento Territorial da Coruña, de consignación do prezo xusto determinado polo Xurado de Expropiación de Galicia no expediente IN407A 2020/204-1, no concello do Porto do Son.",
+          "n_13grams": 219,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.032,
+          "overlap_any": 0.032,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0760-031226-0004",
+          "source_set": "boletines_v0",
+          "title": "ACORDO do 3 de decembro de 2026, do Departamento Territorial da Coruña, polo que se somete a información pública a solicitude de autorización administrativa previa e de construción, e o estudo de impacto ambiental (EIA) do proxecto do parque eólico Serra da Panda Repotenciación II (modificación substancial) nos concellos de Mañón e Ortigueira (A Coruña) (expediente IN408A 2024/008).",
+          "n_13grams": 1464,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0314,
+          "overlap_any": 0.0314,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0766-111226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Servizo de Patrimonio Cultural de Ourense, polo que se notifica a proposta de resolución do procedemento sancionador S-O-01.26.",
+          "n_13grams": 265,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0226,
+          "overlap_any": 0.0226,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0767-101226-0005",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Departamento Territorial de Pontevedra, polo que se notifican diversos expedientes sancionadores por infraccións de persoas traballadoras ou asimiladas, non perceptoras de prestacións por desemprego (lote 563).",
+          "n_13grams": 502,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0339,
+          "overlap_any": 0.0339,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0767-101226-0004",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, da Secretaría Xeral da Emigración, polo que se lles notifica ás persoas interesadas o requirimento de documentación no expediente PR905A 2026/1399 e catro máis.",
+          "n_13grams": 301,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0465,
+          "overlap_any": 0.0465,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0426-111226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Xurado Provincial de Clasificación de Montes Veciñais en Man Común de Lugo, polo que se lles comunica ás posibles persoas titulares de dereitos e intereses o acordo adoptado por este xurado relativo ao deslindamento parcial do monte Camilo con propiedades particulares (expediente 14_75/2024_22DES).",
+          "n_13grams": 554,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0505,
+          "overlap_any": 0.0505,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0426-101226-0005",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Xurado Provincial de Clasificación de Montes Veciñais en Man Común de Lugo, polo que se lles comunica ás posibles persoas titulares de dereitos e intereses os acordos adoptados por este xurado relativos ao monte de Lea, concello de Friol (expediente 29_76).",
+          "n_13grams": 673,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0253,
+          "overlap_any": 0.0253,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0426-101226-0004",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 10 de decembro de 2026, do Xurado Provincial de Clasificación de Montes Veciñais en Man Común de Lugo, polo que se lles comunica ás posibles persoas titulares de dereitos e intereses os acordos adoptados por este xurado relativos ao monte de Guldriz, concello de Friol (expediente 92_80).",
+          "n_13grams": 777,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0167,
+          "overlap_any": 0.0167,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0427-111226-0004",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 11 de decembro de 2026, do Departamento Territorial da Coruña, polo que se notifica o inicio do expediente PSC-CO-0533/2026-PPM e dous máis.",
+          "n_13grams": 303,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0198,
+          "overlap_any": 0.0198,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioO143-251126-0017",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 25 de novembro de 2026, do Servizo Territorial da Zona Hidrográfica da Mariña, polo que se somete a información pública unha solicitude de autorización de obras no concello de Mondoñedo (expediente DH.W27.117262).",
+          "n_13grams": 231,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0693,
+          "overlap_any": 0.0693,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioO143-301126-0006",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 30 de novembro de 2026, do Servizo Territorial da Zona Hidrográfica de Galicia Sur, polo que se somete a información pública unha solicitude de concesión de augas no concello de Pontevedra (expediente DH.A36.116149).",
+          "n_13grams": 273,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0659,
+          "overlap_any": 0.0659,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0256-151226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 14 de decembro de 2026 polo que se somete ao trámite de información pública o proxecto modificado M1 do trazado do itinerario peonil e pasarela peonil no treito do Camiño de Santiago (Camiño Inglés) en Abegondo, de clave 2024/118, así como a relación individual de bens, dereitos e propietarios afectados polo proxecto referido.",
+          "n_13grams": 626,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0256,
+          "overlap_any": 0.0256,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioL104-101226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO de notificación en procedementos de xestión de biomasa.",
+          "n_13grams": 456,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0395,
+          "overlap_any": 0.0395,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0477-031226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 2 de decembro de 2026 de notificación ás persoas titulares descoñecidas, con enderezo descoñecido ou notificación infrutuosa para lembrarlles que teñen que cumprir a obriga de xestionar a biomasa vexetal e retirar especies arbóreas.",
+          "n_13grams": 1340,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1075,
+          "overlap_any": 0.1075,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG1547-181226-0001",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 18 de decembro de 2026 pola que se fai pública a baremación definitiva dos méritos acreditados polas persoas aspirantes e a proposta das persoas seleccionadas no proceso selectivo para a cobertura definitiva de dúas prazas de persoal laboral fixo, correspondentes á categoría de técnico superior de investigación, polo sistema de concurso e pola quenda de acceso libre.",
+          "n_13grams": 370,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0189,
+          "overlap_any": 0.0189,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-111226-0005",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 11 de decembro de 2026 pola que se establecen as bases reguladoras e se convocan subvencións para a creación e/ou mellora das infraestruturas, dotacións, instalacións e equipamentos vinculados á prestación de servizos municipais, destinadas a concellos de Galicia para o ano 2027, de forma individual e mediante o sistema de xestión compartida (código de procedemento PR486A).",
+          "n_13grams": 2858,
+          "overlap_wiki": 0.0007,
+          "overlap_web": 0.3352,
+          "overlap_any": 0.3352,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-111226-0006",
+          "source_set": "boletines_v0",
+          "title": "EXTRACTO da Orde do 11 de decembro de 2026 pola que se establecen as bases reguladoras e se convocan subvencións para a creación e/ou a mellora das infraestruturas, dotacións, instalacións e equipamentos vinculados á prestación de servizos municipais, destinadas a concellos de Galicia para o ano 2027, de forma individual e mediante o sistema de xestión compartida (código de procedemento PR486A).",
+          "n_13grams": 355,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.3746,
+          "overlap_any": 0.3746,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0762-161226-0001",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 15 de decembro de 2026 pola que se aproban as bases reguladoras para a concesión da prestación periódica para mulleres que sofren violencia de xénero e se procede á súa convocatoria para o ano 2027 (código de procedemento SI434A).",
+          "n_13grams": 2834,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1778,
+          "overlap_any": 0.1778,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0762-161226-0002",
+          "source_set": "boletines_v0",
+          "title": "EXTRACTO da Orde do 15 de decembro de 2026 pola que se aproban as bases reguladoras para a concesión da prestación periódica para mulleres que sofren violencia de xénero e se procede á súa convocatoria para o ano 2027 (código de procedemento SI434A).",
+          "n_13grams": 839,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2563,
+          "overlap_any": 0.2563,
+          "flagged": true
+        }
+      ],
+      "top10_overlap": [
+        {
+          "id": "DOG-AnuncioG0759-111226-0006",
+          "source_set": "boletines_v0",
+          "title": "EXTRACTO da Orde do 11 de decembro de 2026 pola que se establecen as bases reguladoras e se convocan subvencións para a creación e/ou a mellora das infraestruturas, dotacións, instalacións e equipamentos vinculados á prestación de servizos municipais, destinadas a concellos de Galicia para o ano 2027, de forma individual e mediante o sistema de xestión compartida (código de procedemento PR486A).",
+          "n_13grams": 355,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.3746,
+          "overlap_any": 0.3746,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-111226-0005",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 11 de decembro de 2026 pola que se establecen as bases reguladoras e se convocan subvencións para a creación e/ou mellora das infraestruturas, dotacións, instalacións e equipamentos vinculados á prestación de servizos municipais, destinadas a concellos de Galicia para o ano 2027, de forma individual e mediante o sistema de xestión compartida (código de procedemento PR486A).",
+          "n_13grams": 2858,
+          "overlap_wiki": 0.0007,
+          "overlap_web": 0.3352,
+          "overlap_any": 0.3352,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0762-161226-0002",
+          "source_set": "boletines_v0",
+          "title": "EXTRACTO da Orde do 15 de decembro de 2026 pola que se aproban as bases reguladoras para a concesión da prestación periódica para mulleres que sofren violencia de xénero e se procede á súa convocatoria para o ano 2027 (código de procedemento SI434A).",
+          "n_13grams": 839,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2563,
+          "overlap_any": 0.2563,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0762-161226-0001",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 15 de decembro de 2026 pola que se aproban as bases reguladoras para a concesión da prestación periódica para mulleres que sofren violencia de xénero e se procede á súa convocatoria para o ano 2027 (código de procedemento SI434A).",
+          "n_13grams": 2834,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1778,
+          "overlap_any": 0.1778,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0763-151226-0003",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 15 de decembro de 2026, do Departamento Territorial de Lugo, pola que se concede a autorización administrativa previa e de construción dunha instalación eléctrica no concello de Lugo (expediente IN407A 2026/144-2).",
+          "n_13grams": 669,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1166,
+          "overlap_any": 0.1166,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0477-031226-0001",
+          "source_set": "boletines_v0",
+          "title": "ANUNCIO do 2 de decembro de 2026 de notificación ás persoas titulares descoñecidas, con enderezo descoñecido ou notificación infrutuosa para lembrarlles que teñen que cumprir a obriga de xestionar a biomasa vexetal e retirar especies arbóreas.",
+          "n_13grams": 1340,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1075,
+          "overlap_any": 0.1075,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0765-171226-0002",
+          "source_set": "boletines_v0",
+          "title": "ORDE do 15 de decembro de 2026 pola que se resolve a convocatoria pública para a provisión, polo sistema de libre designación, dun posto de traballo vacante nesta consellería, anunciada pola Orde do 5 de novembro de 2026 (código do posto IV.201.00.000.15770.003).",
+          "n_13grams": 665,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0977,
+          "overlap_any": 0.0977,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-171226-0002",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 16 de decembro de 2026, da Dirección Xeral de Mobilidade, pola que se amplía o prazo de vixencia da tarifa específica Xente Nova no transporte público interurbano de competencia da Xunta de Galicia para o ano 2027.",
+          "n_13grams": 412,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0922,
+          "overlap_any": 0.0922,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0003-171226-0001",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 16 de decembro de 2026, da Xerencia da Área Sanitaria de Pontevedra e O Salnés, pola que se resolve a provisión, polo sistema de avaliación colexiada, do posto de xefe/a do Servizo de Uroloxía.",
+          "n_13grams": 499,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0842,
+          "overlap_any": 0.0842,
+          "flagged": true
+        },
+        {
+          "id": "DOG-AnuncioG0759-171226-0001",
+          "source_set": "boletines_v0",
+          "title": "RESOLUCIÓN do 16 de decembro de 2026, da Dirección Xeral de Mobilidade, pola que se amplía o prazo de vixencia da tarifa específica +65 no transporte público interurbano de competencia da Xunta de Galicia para o ano 2027.",
+          "n_13grams": 412,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0801,
+          "overlap_any": 0.0801,
+          "flagged": true
+        }
+      ],
+      "seconds": 460.2
+    },
+    "eu": {
+      "reserve": {
+        "wiki": {
+          "files": 17,
+          "reserve_docs": 339042
+        },
+        "web": {
+          "files": 32,
+          "reserve_docs": 797264
+        }
+      },
+      "n_docs": 190,
+      "n_flagged": 22,
+      "flagged": [
+        {
+          "id": "BOPV-2605453",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 16koa, Industria, Trantsizio Energetiko eta Jasangarritasuneko sailburuarena, zeinaren bidez onartzen eta deitzen baita elkarlaneko ikerketa sustatzeko laguntza-programa (Elkartek Programa – 2027).",
+          "n_13grams": 2265,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0168,
+          "overlap_any": 0.0168,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605454",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 16koa, Garraio Azpiegituren zuzendariarena, zeinaren bidez ontzat ematen baita «Vitoria-Gasteiztik Zabalganarako tranbia erdialdeko adarrera zabaltzeko eraikuntza proiektua».",
+          "n_13grams": 1337,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0733,
+          "overlap_any": 0.0733,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605455",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 9koa, Uraren Euskal Agentziako zuzendari nagusiarena, «Oria ibaia Tolosatik igarotzean uholdeen aurka babesteko proiektua» jendaurrean jartzeko izapidea ebatzi eta behin betiko onartzen duena.",
+          "n_13grams": 261,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0421,
+          "overlap_any": 0.0421,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605457",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, zeinaren bidez jakinarazten baitira Segurtasuna Koordinatzeko zuzendariak hainbat zehapen espediente irekitzeko eman dituen ebazpenak, honako lege honetan ezarritakoa haustearekin lotuta: 4/2015 Lege Organikoa, martxoaren 30ekoa, Herritarren Segurtasuna Babestekoa (HSBLO).",
+          "n_13grams": 220,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0636,
+          "overlap_any": 0.0636,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605460",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, zeinaren bidez Osasun Publikoaren eta Adikzioen zuzendariak 5/2026 zehapen-prozeduran emandako ebazpena jakinarazten baita.",
+          "n_13grams": 181,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0939,
+          "overlap_any": 0.0939,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605461",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, 2026ko abenduaren 14koa, Lanbide-Euskal Enplegu Zerbitzu Publikoaren zuzendari nagusiarena, Bizitzeko Gutxieneko Diru-sarrera izapidetzeko prozeduren 5401. zenbakiko jakinarazpenei buruzkoa.",
+          "n_13grams": 156,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2949,
+          "overlap_any": 0.2949,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605462",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, 2026ko abenduaren 14koa, Lanbide-Euskal Enplegu Zerbitzu Publikoaren zuzendari nagusiarena, zorraren ordainketa zatikatzeko eskatzeko prozeduren 5402. zenbakiko jakinarazpenei buruzkoa.",
+          "n_13grams": 155,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2968,
+          "overlap_any": 0.2968,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605439",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 15ekoa, Osalan-Laneko Segurtasun eta Osasunerako Euskal Erakundeko zuzendari nagusiarena. Honen bidez, 2027. urterako dirulaguntzen deialdia egiten da, ekitaldi horretan Euskal Autonomia Erkidegoko enpresetako edo lantokietako prebentzio-delegatuak trebatzeko oinarrizko prestakuntza ematen duten entitate publiko nahiz pribatuentzat.",
+          "n_13grams": 2289,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0183,
+          "overlap_any": 0.0183,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605440",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 4koa, Industria, Trantsizio Energetiko eta Jasangarritasuneko Bizkaiko lurralde-ordezkariarena, I.P. Control S.L. makina finko eta mugikorren meatze-makinistaren txartela lortzeko azterketa-zentro gisa duen aitorpena berritzeko dena.",
+          "n_13grams": 560,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0143,
+          "overlap_any": 0.0143,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605443",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 11koa, Osasuneko eta Eraldaketa Digitaleko sailburuordearena, 2026ko ekitaldian Euskal Autonomia Erkidegoko toki-esparruan osasuna sustatzeko partaidetza-proiektuak garatzeko dirulaguntzak ematen dituena.",
+          "n_13grams": 174,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0632,
+          "overlap_any": 0.0632,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605445",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 9koa, Zientzia, Unibertsitate eta Berrikuntzako sailburuarena, zeinaren bidez onartzen baitira Cambridgeko Unibertsitateko Clare Hall-en ikertzaile bisitarientzako laguntzen oinarri arautzaileak eta 2027-2028 ikasturterako deialdia.",
+          "n_13grams": 2294,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0262,
+          "overlap_any": 0.0262,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605446",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 15ekoa, Elikadura, Landa Garapen, Nekazaritza eta Arrantzako sailburuarena. Agindu horren bidez, ezohiko laguntzen oinarri arautzaileak onartzen dira arrastea eta inguraketa ez diren arrantza-arteak erabiltzen dituzten arrantza-enpresentzat, baldin 2026ko berdelaren arrantza-aldian harrapaketa-murrizketak jasan badituzte, eta, horrez gain, 2027ko ekitaldirako deialdi aurreratua egiten da.",
+          "n_13grams": 2292,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0336,
+          "overlap_any": 0.0336,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605420",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 1ekoa, Gobernantza, Administrazio Digital eta Autogobernuko sailburuarena, zeinaren bidez iragartzen baitira Euskal Autonomia Erkidegoko Administrazioko Lan Kontratudunen Kolektiboentzako hitzarmeneko lan-kontratudunentzat gordetako lanpostuak betetzeko hautaketa-prozesuak, eta haien oinarri espezifikoak onartzen dituena.",
+          "n_13grams": 2155,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.032,
+          "overlap_any": 0.032,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605421",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 7koa, Gobernantza, Administrazio Digital eta Autogobernuko sailburuarena. Agindu honen bidez, deialdia egiten da Euskal Autonomia Erkidegoko Administrazio Orokorreko kidego eta eskaletan sartzeko hautaketa-prozesuetarako eta oinarri espezifikoak onartzen dira.",
+          "n_13grams": 2222,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0374,
+          "overlap_any": 0.0374,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605423",
+          "source_set": "boletines_v0",
+          "title": "1849/2026 EBAZPENA, azaroaren 24koa, Osakidetza-Euskal osasun zerbitzuko Langileen eta Talentuaren zuzendariarena, zeinaren bidez deialdia argitaratzen baita Zerbitzu Korporatiboko 2. buruaren lanpostua izendapen askez hornitzeko Osakidetza-Euskal osasun zerbitzuko Zuzendaritza Nagusian, Estrategiako, Eraldaketako eta Komunikazioko Zuzendariordetzan, Komunikazioko Zerbitzuan.",
+          "n_13grams": 909,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0374,
+          "overlap_any": 0.0374,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605424",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 1ekoa, Emakunde-Emakumearen Euskal Erakundeko zuzendariarena, zeinaren bidez zuzentzen baitira 2026ko azaroaren 18ko Ebazpenean antzemandako akatsak. Ebazpen horren bidez, Emakunde-Emakumearen Euskal Erakundeak homologatutako aholkularitza-enpresak, entitate pribatuak, kooperatibak eta irabazi-asmorik gabeko entitateak kontratatzeko 2027ko ekitaldirako dirulaguntzak emateko oinarriak arautzen dira eta deialdia egiten da, emakumeen eta gizonen berdintasunari buruzko diagnostikoak eta berdintasun-planak egiteko, berdintasunaren arloko prestakuntza emateko eta plan horietan aurreikusitako neurriak ezar daitezen sustatzeko, minimis laguntzen araubidearen esparruan.",
+          "n_13grams": 565,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0885,
+          "overlap_any": 0.0885,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605425",
+          "source_set": "boletines_v0",
+          "title": "207/2026 DEKRETUA, abenduaren 9koa, SPRI-Enpresa Garapenerako Euskal Agentziari Parque Tecnológico-Teknologi Elkartegia S.A. sozietatearen kapital-zabalkuntzan parte hartzeko baimena ematekoa eta Euskal Autonomia Erkidegoko Administrazio Orokorraren eta Instituzionalaren zuzeneko edo zeharkako titulartasuneko akzioen ordezkariei sozietate horren estatutu sozialen 2. artikuluaren aldaketari baimena ematekoa.",
+          "n_13grams": 670,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0642,
+          "overlap_any": 0.0642,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605426",
+          "source_set": "boletines_v0",
+          "title": "205/2026 DEKRETUA, abenduaren 9koa, zeinaren bidez aldatzen baita Euskal Autonomia Erkidegoaren Administrazio Publikoko funtzionarioen lanpostuen zerrenda onartzen duen dekretua.",
+          "n_13grams": 301,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1063,
+          "overlap_any": 0.1063,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605427",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 14koa, Gobernantza, Administrazio Digital eta Autogobernuko sailburuarena, zeinaren bidez Fundación IMH Robotics Fundazioa izeneko fundazioaren eraketa inskribatzen baita Euskal Autonomia Erkidegoko Fundazioen Erregistroan.",
+          "n_13grams": 668,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0105,
+          "overlap_any": 0.0105,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605428",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 11koa, Industria Garapen eta Administrazioaren zuzendariarena, Industria eta Meatzaritza Administratzeko zuzendariaren 2000ko uztailaren 11ko Ebazpena aldatzeko eta dituen akats materialak zuzentzeko dena. Ebazpen horren bidez, Joiagileen, Zilarginen, Erlojugileen eta Bisuterien Euskal Federazioari metal preziatuekin egindako objektuen bermea egiaztatzeko laborategi gisa jarduteko baimena eman zitzaion.",
+          "n_13grams": 599,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0401,
+          "overlap_any": 0.0401,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605429",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 11koa, Hezkuntzako sailburuarena, Zallako (Bizkaia) «Maristak Zalla» Haur, Lehen eta Bigarren Hezkuntzako ikastetxe pribatuaren baimena aldatzeko dena.",
+          "n_13grams": 737,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1099,
+          "overlap_any": 0.1099,
+          "flagged": true
+        },
+        {
+          "id": "wiki-eu-11859876",
+          "source_set": "persus_v1",
+          "title": "Hargin bizkaitarrak",
+          "n_13grams": 788,
+          "overlap_wiki": 0.0025,
+          "overlap_web": 0.0127,
+          "overlap_any": 0.0127,
+          "flagged": true
+        }
+      ],
+      "top10_overlap": [
+        {
+          "id": "BOPV-2605462",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, 2026ko abenduaren 14koa, Lanbide-Euskal Enplegu Zerbitzu Publikoaren zuzendari nagusiarena, zorraren ordainketa zatikatzeko eskatzeko prozeduren 5402. zenbakiko jakinarazpenei buruzkoa.",
+          "n_13grams": 155,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2968,
+          "overlap_any": 0.2968,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605461",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, 2026ko abenduaren 14koa, Lanbide-Euskal Enplegu Zerbitzu Publikoaren zuzendari nagusiarena, Bizitzeko Gutxieneko Diru-sarrera izapidetzeko prozeduren 5401. zenbakiko jakinarazpenei buruzkoa.",
+          "n_13grams": 156,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.2949,
+          "overlap_any": 0.2949,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605429",
+          "source_set": "boletines_v0",
+          "title": "AGINDUA, 2026ko abenduaren 11koa, Hezkuntzako sailburuarena, Zallako (Bizkaia) «Maristak Zalla» Haur, Lehen eta Bigarren Hezkuntzako ikastetxe pribatuaren baimena aldatzeko dena.",
+          "n_13grams": 737,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1099,
+          "overlap_any": 0.1099,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605426",
+          "source_set": "boletines_v0",
+          "title": "205/2026 DEKRETUA, abenduaren 9koa, zeinaren bidez aldatzen baita Euskal Autonomia Erkidegoaren Administrazio Publikoko funtzionarioen lanpostuen zerrenda onartzen duen dekretua.",
+          "n_13grams": 301,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.1063,
+          "overlap_any": 0.1063,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605460",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, zeinaren bidez Osasun Publikoaren eta Adikzioen zuzendariak 5/2026 zehapen-prozeduran emandako ebazpena jakinarazten baita.",
+          "n_13grams": 181,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0939,
+          "overlap_any": 0.0939,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605424",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 1ekoa, Emakunde-Emakumearen Euskal Erakundeko zuzendariarena, zeinaren bidez zuzentzen baitira 2026ko azaroaren 18ko Ebazpenean antzemandako akatsak. Ebazpen horren bidez, Emakunde-Emakumearen Euskal Erakundeak homologatutako aholkularitza-enpresak, entitate pribatuak, kooperatibak eta irabazi-asmorik gabeko entitateak kontratatzeko 2027ko ekitaldirako dirulaguntzak emateko oinarriak arautzen dira eta deialdia egiten da, emakumeen eta gizonen berdintasunari buruzko diagnostikoak eta berdintasun-planak egiteko, berdintasunaren arloko prestakuntza emateko eta plan horietan aurreikusitako neurriak ezar daitezen sustatzeko, minimis laguntzen araubidearen esparruan.",
+          "n_13grams": 565,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0885,
+          "overlap_any": 0.0885,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605454",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 16koa, Garraio Azpiegituren zuzendariarena, zeinaren bidez ontzat ematen baita «Vitoria-Gasteiztik Zabalganarako tranbia erdialdeko adarrera zabaltzeko eraikuntza proiektua».",
+          "n_13grams": 1337,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0733,
+          "overlap_any": 0.0733,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605425",
+          "source_set": "boletines_v0",
+          "title": "207/2026 DEKRETUA, abenduaren 9koa, SPRI-Enpresa Garapenerako Euskal Agentziari Parque Tecnológico-Teknologi Elkartegia S.A. sozietatearen kapital-zabalkuntzan parte hartzeko baimena ematekoa eta Euskal Autonomia Erkidegoko Administrazio Orokorraren eta Instituzionalaren zuzeneko edo zeharkako titulartasuneko akzioen ordezkariei sozietate horren estatutu sozialen 2. artikuluaren aldaketari baimena ematekoa.",
+          "n_13grams": 670,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0642,
+          "overlap_any": 0.0642,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605457",
+          "source_set": "boletines_v0",
+          "title": "IRAGARKIA, zeinaren bidez jakinarazten baitira Segurtasuna Koordinatzeko zuzendariak hainbat zehapen espediente irekitzeko eman dituen ebazpenak, honako lege honetan ezarritakoa haustearekin lotuta: 4/2015 Lege Organikoa, martxoaren 30ekoa, Herritarren Segurtasuna Babestekoa (HSBLO).",
+          "n_13grams": 220,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0636,
+          "overlap_any": 0.0636,
+          "flagged": true
+        },
+        {
+          "id": "BOPV-2605443",
+          "source_set": "boletines_v0",
+          "title": "EBAZPENA, 2026ko abenduaren 11koa, Osasuneko eta Eraldaketa Digitaleko sailburuordearena, 2026ko ekitaldian Euskal Autonomia Erkidegoko toki-esparruan osasuna sustatzeko partaidetza-proiektuak garatzeko dirulaguntzak ematen dituena.",
+          "n_13grams": 174,
+          "overlap_wiki": 0.0,
+          "overlap_web": 0.0632,
+          "overlap_any": 0.0632,
+          "flagged": true
+        }
+      ],
+      "seconds": 456.8
+    }
+  }
+}

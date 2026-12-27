@@ -1,0 +1,8 @@
+group: spanislm_bpb_heldout
+task:
+  - spanislm_bpb_es
+  - spanislm_bpb_ca
+  - spanislm_bpb_gl
+  - spanislm_bpb_eu
+metadata:
+  version: 1.1
