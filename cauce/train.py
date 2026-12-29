@@ -20,8 +20,8 @@ REV = "afaac338583a34e7437504a26f2bfb12f7424285"
 T = 1000
 
 
-def plan(libre):
-    batch = 50 if libre else 100
+def plan(libre, lexico=False):
+    batch = 25 if lexico else 50 if libre else 100
     steps = 500000//batch
     return batch, steps, {steps*p//100: p for p in (10, 25, 50, 75, 100)}
 
@@ -42,20 +42,29 @@ def rows():
 def budget(model, opt):
     c = model.config
     n = sum(p.numel() for p in model.parameters())
-    batch, steps, _ = plan(not c.tie_word_embeddings)
+    batch, steps, _ = plan(not c.tie_word_embeddings, c.pairs)
     tokens = batch*T*steps
     # QK y AV causales, más QK de copia densa antes de enmascarar.
     attn = (T+1)*c.hidden_size*c.num_hidden_layers + T*c.pointer
     # La tabla de entrada independiente se indexa. La matriz de salida sí se multiplica.
     lookup = 0 if c.tie_word_embeddings else model.tokens.weight.numel()
+    if c.pairs:
+        lookup += model.pairs.weight.numel()
     parts = dict(modelo=6*(n-lookup)*tokens, atencion=6*attn*tokens, muon=opt.flops()*steps)
+    if c.pairs:
+        parts.update(ema=3*n*steps, indices=16*tokens)
     if max(6*n*tokens, sum(parts.values())) > 3*10**17 or tokens > 500_000_000:
         raise ValueError("Fuera del presupuesto de MiniGolfo")
     return dict(parametros=n, activos=n, tokens=tokens, flops_6nd=6*n*tokens, flops=sum(parts.values()), desglose=parts)
 
 
-def train(out, seed, micro, stop, compile_blocks, libre):
-    batch_size, steps, cuts = plan(libre)
+def configuration(libre, lexico=False):
+    extra = dict(intermediate_size=2176, pairs=65536) if lexico else {}
+    return CauceConfig(tie_word_embeddings=not libre, xsa=libre, gated=libre, **extra)
+
+
+def train(out, seed, micro, stop, compile_blocks, libre, lexico):
+    batch_size, steps, cuts = plan(libre, lexico)
     stop = steps if stop is None else stop
     if micro < 1 or batch_size % micro or not 1 <= stop <= steps:
         raise ValueError("Microlote o paso final inválido")
@@ -65,11 +74,11 @@ def train(out, seed, micro, stop, compile_blocks, libre):
                                   clean_up_tokenization_spaces=False)
     data = rows()
     torch.manual_seed(seed)
-    config = CauceConfig(tie_word_embeddings=False, xsa=True, gated=True) if libre else CauceConfig()
-    net = CauceLM(config).cuda().train()
+    net = CauceLM(configuration(libre, lexico)).cuda().train()
+    ema = {k: v.clone() for k, v in net.state_dict().items()} if lexico else None
     opt = Optim(net, batch_size)
     cfg = dict(semilla=seed, lote=batch_size, micro=micro, contexto=T, pasos=steps, compilar=compile_blocks, libre=libre,
-               dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
+               lexico=lexico, dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
                codigo={f: digest(Path(__file__).with_name(f)) for f in ("train.py", "modeling_cauce.py", "optim.py")},
                **budget(net, opt))
     out.mkdir(exist_ok=True, parents=True)
@@ -82,6 +91,8 @@ def train(out, seed, micro, stop, compile_blocks, libre):
         if saved["cfg"] != cfg:
             raise ValueError("Reanudación incompatible")
         net.load_state_dict(saved["model"])
+        if lexico:
+            ema = {k: v.cuda() for k, v in saved["ema"].items()}
         opt.adam.load_state_dict(saved["adam"])
         for dst, src in zip(opt.buffers, saved["muon"], strict=True):
             dst.copy_(src)
@@ -95,6 +106,7 @@ def train(out, seed, micro, stop, compile_blocks, libre):
         for layer in net.layers:
             layer.compile(dynamic=False)
     print(json.dumps(cfg), flush=True)
+    params = list(net.state_dict().values())
     (out/"receta.json").write_text(json.dumps(cfg, indent=2))
     t0 = time.monotonic() - elapsed
     with log.open("a", buffering=1) as stream:
@@ -110,6 +122,8 @@ def train(out, seed, micro, stop, compile_blocks, libre):
                 loss += part.detach()
             grad = torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
             lr = opt.step(i, steps)
+            if lexico:
+                torch._foreach_lerp_(list(ema.values()), params, max(1/step, .005))
             if step <= 3 or step % 25 == 0 or step in cuts or step == stop:
                 torch.cuda.synchronize()
                 elapsed = time.monotonic()-t0
@@ -121,11 +135,11 @@ def train(out, seed, micro, stop, compile_blocks, libre):
             if step in cuts or step == stop:
                 name = f"ck_{cuts[step]:03d}" if step in cuts else f"prueba_{step}"
                 tmp = out/(name+".tmp")
-                net.save_pretrained(tmp)
+                net.save_pretrained(tmp, state_dict=ema)
                 tok.save_pretrained(tmp)
                 tmp.rename(out/name)
                 if step != steps:
-                    torch.save(dict(cfg=cfg, step=step, elapsed=elapsed, model=net.state_dict(),
+                    torch.save(dict(cfg=cfg, step=step, elapsed=elapsed, model=net.state_dict(), ema=ema,
                                     adam=opt.adam.state_dict(), muon=opt.buffers), out/"resume.tmp")
                     (out/"resume.tmp").replace(resume)
                 print("checkpoint", name, flush=True)
@@ -139,12 +153,14 @@ def train(out, seed, micro, stop, compile_blocks, libre):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--semilla", type=int, default=101)
-    ap.add_argument("--micro", type=int, default=50)
+    ap.add_argument("--micro", type=int)
     ap.add_argument("--hasta", type=int)
     ap.add_argument("--libre", action="store_true")
+    ap.add_argument("--lexico", action="store_true")
     ap.add_argument("--salida", type=Path)
     ap.add_argument("--sin-compilar", action="store_true")
     args = ap.parse_args()
-    name = "cauce-libre" if args.libre else "cauce"
-    train(args.salida or ROOT/f"resultados/{name}/s{args.semilla}", args.semilla, args.micro,
-          args.hasta, not args.sin_compilar, args.libre)
+    name = "cauce-lexico" if args.lexico else "cauce-libre" if args.libre else "cauce"
+    micro = args.micro if args.micro is not None else 25 if args.lexico else 50
+    train(args.salida or ROOT/f"resultados/{name}/s{args.semilla}", args.semilla, micro,
+          args.hasta, not args.sin_compilar, args.libre or args.lexico, args.lexico)

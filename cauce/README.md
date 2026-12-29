@@ -2,6 +2,35 @@
 
 Cauce combina dos formas de predecir el siguiente token. Un Transformer propone una distribución sobre el vocabulario. Un puntero reparte probabilidad entre los tokens ya leídos del mismo documento. Una puerta aprendida mezcla las dos distribuciones. Si un nombre aparece varias veces, el puntero suma la masa de cada aparición.
 
+## Cauce Léxico · semilla 101
+
+**1,0387 BPB ponderado a 500 M de tokens.** Son 0,1301 BPB menos que el GPT-98M (−11,13 %) y 0,0074 menos que Cauce Libre con la misma semilla. El cambio combina memoria de pares, una puntuación de copia más concentrada, el tamaño del lote y la media de pesos. El resultado corresponde a la receta completa.
+
+| Corte y pesos | ES | CA | GL | EU | Léxico | GPT-98M | Δ | lm-eval |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [10 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/ck_010.zip) | 1,1226 | 1,2575 | 1,3142 | 1,4609 | 1,2555 | 1,8543 | −0,5988 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/results_ck_010.json) |
+| [25 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/ck_025.zip) | 1,0448 | 1,1702 | 1,2260 | 1,3614 | 1,1695 | 1,4128 | −0,2433 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/results_ck_025.json) |
+| [50 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/ck_050.zip) | 1,0086 | 1,1235 | 1,1810 | 1,3056 | 1,1255 | 1,2650 | −0,1395 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/results_ck_050.json) |
+| [75 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/ck_075.zip) | 0,9741 | 1,0838 | 1,1417 | 1,2594 | 1,0866 | 1,1976 | −0,1110 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/results_ck_075.json) |
+| [100 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/ck_100.zip) | 0,9351 | 1,0358 | 1,0909 | 1,1964 | 1,0387 | 1,1688 | −0,1301 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/results_ck_100.json) |
+
+[Archivos de Léxico](https://github.com/EduardGilM/parametro-golfo/releases/tag/cauce-lexico-s101) · [SHA-256](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-lexico-s101/SHA256SUMS) · [Resumen](resumen_lexico.json)
+
+En la entrada se combina el token actual con el anterior. Un hash del par selecciona una de 65.536 filas de 64 componentes. Una proyección y una puerta aprendida regulan la contribución del par. EOS reinicia el historial. En la salida se multiplica por 1,65 la puntuación del puntero antes del softmax.
+
+El MLP baja a 2.176 unidades. Son 20.000 pasos de 25 filas. Muon usa 0,010 y un momento que sube de 0,85 a 0,95 en 100 pasos. AdamW usa 0,007 para la entrada, 0,006 para pares, 0,0014 para las demás matrices y 0,008 para escalas y puertas por cabeza, con β₂ = 0,96^0,25. El calentamiento dura 30 pasos. Cada checkpoint exporta el promedio móvil de los pesos con fracción nueva máx(1/paso, 0,005). La reanudación conserva también los pesos de entrenamiento y el estado del optimizador.
+
+Son 97.989.712 parámetros y 293.969.136.000.000.000 FLOPs por 6 × N × D. Contando operaciones se indexan las dos tablas de entrada, se multiplica la salida completa y se suman 243.637.488.000.000.000 FLOPs de proyecciones y escalas, 27.867.648.000.000.000 de atención y copia, 25.367.150.592.000.000 de Muon y 5.887.382.720.000 de promedio e índices. Total de **296.878.173.974.720.000 FLOPs**.
+
+Una H200, 1102,17 s de entrenamiento (0,3062 h de GPU), 453.650 tokens/s y 15,15 GiB asignados de pico al entrenador. Se usa el mismo entorno y bucle de evaluación de abajo.
+
+```bash
+python cauce/train.py --lexico --semilla 101 --micro 25
+run=resultados/cauce-lexico/s101
+```
+
+La representación de pares se inspira en [Bigram Hash y SmearGate](https://github.com/openai/parameter-golf/blob/main/records/track_10min_16mb/2026-03-19_smeargate_orthoinit_muonwd/README.md) y el promedio móvil en [XSA y EMA](https://github.com/openai/parameter-golf/blob/main/records/track_10min_16mb/2026-03-20_11L_XSA4_EMA_Int6_MLP3x_WD04_1.1271/README.md). [Receta anterior con sus fuentes exactas](https://github.com/EduardGilM/parametro-golfo/tree/2bc06e2b3f5460c628b4a6c91e9e1dbe71f39c10/cauce).
+
 ## Cauce Libre · semilla 101
 
 **1,0461 BPB ponderado a 500 M de tokens.** Mejora en 0,0304 BPB a Cauce con la misma semilla y en 0,1227 al GPT-98M (10,50 %). La comparación incluye cambios de modelo, optimizador y lote.

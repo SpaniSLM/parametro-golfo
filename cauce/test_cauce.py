@@ -5,17 +5,18 @@ import unittest
 import torch
 from transformers import AutoModelForCausalLM
 
-from train import T, CauceConfig, CauceLM, Optim, budget, plan
+from train import T, CauceConfig, CauceLM, Optim, budget, configuration, plan
 
 
 class CauceTests(unittest.TestCase):
     libre = False
+    lexico = False
 
     def setUp(self):
         torch.manual_seed(101)
         self.model = CauceLM(CauceConfig(vocab_size=32, hidden_size=64, head_dim=16, num_hidden_layers=2,
                                          intermediate_size=128, pointer=16, tie_word_embeddings=not self.libre,
-                                         xsa=self.libre, gated=self.libre))
+                                         xsa=self.libre, gated=self.libre, pairs=128 if self.lexico else 0))
         self.ids = torch.tensor([[1, 4, 7, 4, 7, 8, 1, 1], [1, 8, 8, 8, 1, 7, 7, 9]])
 
     def test_causal(self):
@@ -43,9 +44,9 @@ class CauceTests(unittest.TestCase):
             torch.testing.assert_close(net(self.ids).logits, self.model(self.ids).logits)
 
     def test_budget(self):
-        batch, steps, cuts = plan(self.libre)
+        batch, steps, cuts = plan(self.libre, self.lexico)
         with torch.device("meta"):
-            net = CauceLM(CauceConfig(tie_word_embeddings=not self.libre, xsa=self.libre, gated=self.libre))
+            net = CauceLM(configuration(self.libre, self.lexico))
             cost = budget(net, Optim(net, batch))
         self.assertLessEqual(cost["flops_6nd"], 3*10**17)
         self.assertLessEqual(cost["flops"], 3*10**17)
@@ -55,6 +56,20 @@ class CauceTests(unittest.TestCase):
 
 class LibreTests(CauceTests):
     libre = True
+
+
+class LexicoTests(LibreTests):
+    lexico = True
+
+    def test_ema(self):
+        state = self.model.state_dict()
+        ema = {k: torch.zeros_like(v) for k, v in state.items()}
+        torch._foreach_lerp_(list(ema.values()), list(state.values()), .5)
+        with tempfile.TemporaryDirectory() as d:
+            self.model.save_pretrained(d, state_dict=ema)
+            net = AutoModelForCausalLM.from_pretrained(d, trust_remote_code=True)
+            for name, value in net.state_dict().items():
+                torch.testing.assert_close(value, .5*state[name])
 
 
 if __name__ == "__main__":

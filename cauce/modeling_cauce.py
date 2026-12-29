@@ -11,7 +11,7 @@ class CauceConfig(PretrainedConfig):
 
     def __init__(self, **kw):
         super().__init__(**(dict(vocab_size=16384, hidden_size=768, num_hidden_layers=12,
-                                 intermediate_size=2432, head_dim=64, pointer=64, xsa=False, gated=False,
+                                 intermediate_size=2432, head_dim=64, pointer=64, xsa=False, gated=False, pairs=0,
                                  max_position_embeddings=1000, bos_token_id=0, eos_token_id=1,
                                  use_cache=False, tie_word_embeddings=True) | kw))
 
@@ -70,11 +70,16 @@ class CauceLM(PreTrainedModel):
         self.head = nn.Linear(d, c.vocab_size, False)
         self.pointer = nn.Linear(d, 3*c.pointer, False)
         self.gate = nn.Linear(d, 1, False)
+        if c.pairs:
+            self.pairs = nn.Embedding(c.pairs, 64)
+            self.lexproj, self.lexgate = nn.Linear(64, d, False), nn.Linear(d, 1, False)
         self.post_init()
         for layer in self.layers:
             for proj in (layer.proj, layer.down):
                 nn.init.normal_(proj.weight, std=.02/(2*c.num_hidden_layers)**.5)
         nn.init.zeros_(self.gate.weight)
+        if c.pairs:
+            nn.init.zeros_(self.lexgate.weight)
         if not c.tie_word_embeddings:
             nn.init.normal_(self.head.weight, std=.007)
 
@@ -99,6 +104,12 @@ class CauceLM(PreTrainedModel):
         if self.lag is not None:
             prev = F.pad(x[:, :-1], (0, 0, 1, 0))
             x = x + self.lag.to(x.dtype)*prev*ids.ne(self.config.eos_token_id).unsqueeze(-1)
+        if self.config.pairs:
+            eos = self.config.eos_token_id
+            prev = F.pad(ids[:, :-1], (1, 0), value=eos).masked_fill(ids.eq(eos), eos)
+            pair = ((prev*64513) ^ (ids*92821)) % self.config.pairs
+            extra = norm(self.lexproj(norm(self.pairs(pair).to(x.dtype))))
+            x = x + extra*(self.lexgate(x)-1.5).sigmoid()
         start = x
         cos, sin = phase.cos().to(x.dtype), phase.sin().to(x.dtype)
         for layer in self.layers:
@@ -108,6 +119,8 @@ class CauceLM(PreTrainedModel):
         # La clave de j combina el prefijo anterior y el token j, que es también su valor.
         key = current + F.pad(before[:, :-1], (0, 0, 1, 0))
         score = (norm(q) @ norm(key).mT).float() * self.config.pointer**-.5
+        if self.config.pairs:
+            score = 1.65*score
         doc = ids.eq(self.config.eos_token_id).cumsum(-1)
         allowed = (doc[:, :, None] == doc[:, None, :]).tril()
         copy = score.masked_fill(~allowed, -torch.inf).softmax(-1)
