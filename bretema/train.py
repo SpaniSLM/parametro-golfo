@@ -83,12 +83,27 @@ def export(net, path):
                             clean_up_tokenization_spaces=False).save_pretrained(path)
 
 
+def initialize(seed, double_pair):
+    # Reutilizar la misma inicialización aleatoria fuera de la memoria léxica.
+    torch.manual_seed(seed)
+    base = BretemaLM(BretemaConfig())
+    base.start()
+    if not double_pair:
+        return base
+    net = BretemaLM(BretemaConfig(double_pair=True, buckets=(65521, 65519)))
+    common = {k: v for k, v in base.state_dict().items() if not k.startswith(("mem.", "blend.", "lex."))}
+    missing, extra = net.load_state_dict(common, strict=False)
+    assert not extra and set(missing) == {"mem.0.weight", "mem.1.weight", "blend.weight", "lex.weight"}
+    return net
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--semilla", type=int, default=101)
     parser.add_argument("--pasos", type=int)
     parser.add_argument("--alpha", type=float, default=.5)
     parser.add_argument("--salida", type=Path, required=True)
+    parser.add_argument("--doble-par", action="store_true", help="memoria de parejas de Brétema v2.1")
     args = parser.parse_args()
     total = STEPS if args.pasos is None else args.pasos
     if not 10 <= total <= STEPS or not 0 <= args.alpha <= 1:
@@ -100,11 +115,9 @@ def main():
     torch.cuda.set_device(rank)
     if world > 1:
         dist.init_process_group("nccl")
-    torch.manual_seed(args.semilla)
-    net = BretemaLM(BretemaConfig()).cuda()
-    net.start()
+    net = initialize(args.semilla, args.doble_par).cuda()
     info = audit(net, total)
-    config = dict(dataset=DATASET, revision=REV, sha256=SHA, semilla=args.semilla,
+    config = dict(doble_par=args.doble_par, dataset=DATASET, revision=REV, sha256=SHA, semilla=args.semilla,
                   lote=BATCH, pasos=total, parcial=args.pasos is not None, alpha=args.alpha,
                   gpus=world, torch=str(torch.__version__), gpu=torch.cuda.get_device_name(),
                   codigo={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
@@ -186,7 +199,7 @@ def main():
                 dist.barrier()
     if rank == 0:
         seconds = elapsed + time.monotonic()-t0
-        summary = dict(**config, **info, etapa="minigolfo", variante="bretema",
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v21" if args.doble_par else "bretema",
                        segundos=seconds, horas_gpu=world*seconds/3600,
                        tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))

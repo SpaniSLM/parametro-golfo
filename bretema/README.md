@@ -45,3 +45,43 @@ python evals/bpb_heldout/tools/evaluar_ejecucion.py resultados/bretema/s101 \
 ```
 
 Los cinco cortes se puntúan con el tokenizador oficial, prefijo 1 y ventana de 1.000. La prueba corta queda excluida. Para estimar la variación entre semillas se necesitan ejecuciones independientes.
+
+## Brétema v2.1
+
+Esta variante cambia la memoria léxica de entrada. Para la pareja formada por el token anterior `a` y el actual `b` calculamos dos índices.
+
+```text
+u = (65599 b + a) mod 65521
+v = (32771 a + b) mod 65519
+```
+
+Cada índice recupera un vector de 48 componentes en su propia tabla. Aplicamos una puerta a cada vector, concatenamos ambos y proyectamos las 96 componentes al ancho del modelo. La aportación se anula al comienzo del bloque y para cualquier pareja que incluya EOS. La salida conserva la recuperación de continuaciones de hasta cuatro tokens.
+
+En el vocabulario de 16.384 tokens dos parejas distintas pueden compartir una fila, pero nunca las dos. La prueba `test_indices` recorre las posibles diferencias entre tokens actuales. Para cada diferencia, el primer residuo restringe las diferencias posibles entre tokens anteriores y el segundo descarta las que quedan. Este resultado concierne a los índices. Los vectores siguen compartiendo parámetros y su proyección puede perder información.
+
+### Reproducción
+
+```bash
+torchrun --standalone --nproc_per_node=4 -m bretema.train --doble-par --semilla 101 --salida resultados/bretema-v21/s101
+```
+
+Sin `--doble-par` se usa la receta inicial. Entrenamos desde cero. Para la misma semilla, los 91.326.897 parámetros compartidos fuera del módulo léxico tienen idénticos valores iniciales en ambas versiones. Se mantienen 12.500 pasos de 40 filas. El número de parámetros de las tablas, las puertas y la proyección cambia junto con la forma de representar las parejas.
+
+| Magnitud | Brétema v2.1 |
+|---|---:|
+| Parámetros | 97.692.081 |
+| FLOPs 6ND | 293.076.243.000.000.000 |
+| Proyecciones y parámetros distintos de las tablas de consulta | 236.457.747.000.000.000 |
+| Atención y recuperación | 27.867.648.000.000.000 |
+| Muon | 19.568.944.742.400.000 |
+| Total matricial alternativo | 283.894.339.742.400.000 |
+
+En el entorno aislado, evalúa cada corte con el siguiente comando. Sustituye el valor de `corte` por `ck_010`, `ck_025`, `ck_050`, `ck_075` o `ck_100`. Usa un destino vacío por corte.
+
+```bash
+corte=ck_100
+lm_eval --model hf --model_args "pretrained=resultados/bretema-v21/s101/$corte,prefix_token_id=1,max_length=1000,trust_remote_code=True" \
+  --tasks spanislm_bpb_heldout --include_path evals/bpb_heldout/tasks \
+  --batch_size 8 --output_path "resultados/bretema-v21/eval101/$corte"
+python evals/bpb_heldout/tools/bpb_ponderado.py "resultados/bretema-v21/eval101/$corte"
+```

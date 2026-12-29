@@ -42,5 +42,29 @@ class ModelTest(unittest.TestCase):
             torch.testing.assert_close(g, expected, rtol=1e-4, atol=1e-5)
 
 
+class PairTest(ModelTest):
+    def setUp(self):
+        super().setUp()
+        torch.manual_seed(101)
+        self.model = BretemaLM(BretemaConfig(width=32, heads=2, layers=2, mlp=64,
+            lexical=8, buckets=[61, 59], double_pair=True, vocab_size=128, pointer=8))
+
+    def test_indices(self):
+        from .modeling_bretema import pair_indices
+        buckets = (65521, 65519)
+        ids = torch.tensor([[10, 4, 1, 2, 4]])
+        (u, v), valid = pair_indices(ids, buckets)
+        self.assertEqual(valid.tolist(), [[False, True, False, False, True]])
+        self.assertEqual(u[0, 1].item(), (65599*4 + 10) % 65521)
+        self.assertEqual(v[0, 1].item(), (32771*10 + 4) % 65519)
+        # Una colisión exigiría diferencias dx, dy de dos parejas que anulen
+        # ambos residuos. Basta dx positivo por simetría. Si dx=0, dy=0.
+        for dx in range(1, 16384):
+            dy = (-65599*dx) % buckets[0]
+            for delta in (dy, dy-buckets[0]):
+                if abs(delta) < 16384:
+                    self.assertNotEqual((32771*delta + dx) % buckets[1], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

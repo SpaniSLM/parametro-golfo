@@ -12,7 +12,7 @@ class BretemaConfig(PretrainedConfig):
     model_type = "bretema"
 
     def __init__(self, width=768, layers=12, heads=12, mlp=2048, vocab_size=16384,
-                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, **kwargs):
+                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, **kwargs):
         kwargs.setdefault("tie_word_embeddings", False)
         kwargs.setdefault("bos_token_id", 0)
         kwargs.setdefault("eos_token_id", 1)
@@ -23,6 +23,9 @@ class BretemaConfig(PretrainedConfig):
         self.mlp = mlp
         self.vocab_size = vocab_size
         self.buckets = list(buckets)
+        self.double_pair = double_pair
+        if double_pair and len(self.buckets) != 2:
+            raise ValueError("El doble índice necesita dos tablas")
         self.lexical = lexical
         self.pointer = pointer
         self.max_position_embeddings = 1000
@@ -46,6 +49,13 @@ def rotate(x, cos, sin):
 
 def lag(x):
     return F.pad(x[:, :-1], (1, 0), value=-1)
+
+
+def pair_indices(ids, buckets):
+    """Dos índices de una misma pareja, anulados al inicio y en fronteras EOS."""
+    prev = lag(ids)
+    valid = (prev >= 0) & (prev != 1) & (ids != 1)
+    return ((65599 * ids + prev) % buckets[0], (32771 * prev + ids) % buckets[1]), valid
 
 
 class Layer(nn.Module):
@@ -110,16 +120,21 @@ class BretemaLM(PreTrainedModel):
     def encode(self, ids):
         x = norm(self.emb(ids))
         gates = self.blend(x).sigmoid()
-        key = ids
-        prev = ids
-        valid = ids != 1
-        parts = []
-        for i, table in enumerate(self.mem):
-            prev = lag(prev)
-            valid = valid & (prev >= 0) & (prev != 1)
-            key = (key * 65599 + prev) % 2147483647
-            vec = norm(table(key % table.num_embeddings))
-            parts.append(vec * (valid * gates[..., i]).unsqueeze(-1))
+        if self.config.double_pair:
+            indices, valid = pair_indices(ids, self.config.buckets)
+            parts = [norm(table(indices[i])) * (valid * gates[..., i]).unsqueeze(-1)
+                     for i, table in enumerate(self.mem)]
+        else:
+            key = ids
+            prev = ids
+            valid = ids != 1
+            parts = []
+            for i, table in enumerate(self.mem):
+                prev = lag(prev)
+                valid = valid & (prev >= 0) & (prev != 1)
+                key = (key * 65599 + prev) % 2147483647
+                vec = norm(table(key % table.num_embeddings))
+                parts.append(vec * (valid * gates[..., i]).unsqueeze(-1))
         x = initial = norm(x + self.lex(torch.cat(parts, dim=-1)))
         dim = x.size(-1)//self.config.num_attention_heads
         freq = 10000. ** (-torch.arange(0, dim, 2, device=x.device).float()/dim)
