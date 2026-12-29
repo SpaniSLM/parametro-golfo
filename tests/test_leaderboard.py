@@ -121,6 +121,33 @@ class LeaderboardTest(unittest.TestCase):
         self.assertNotIn("/home/alguien", todo)
         self.assertNotIn("datos del entorno", todo)
 
+    def test_preparar_conserva_el_computo_explicito(self):
+        evaluaciones = self.tmp / "eval"
+        for corte in comun.CORTES:
+            carpeta = evaluaciones / corte
+            carpeta.mkdir(parents=True)
+            shutil.copyfile(BASE / "bpb" / f"{corte}.json", carpeta / "results_1.json")
+        resumen = {
+            "parametros": 100,
+            "parametros_activos": 90,
+            "flops_6nd": 1000,
+            "flops": 1500,
+            "como_se_cuentan_los_flops": "6ND más atención y optimizador",
+            "hiperparametros": {"optimizador": "muon"},
+        }
+        (self.tmp / "resumen.json").write_text(json.dumps(resumen), encoding="utf-8")
+        salida = self.tmp / "nuevo"
+        subprocess.run(
+            [sys.executable, str(ROOT / "leaderboard" / "preparar_envio.py"), "--nombre", "nuevo",
+             "--run", str(self.tmp), "--eval", str(evaluaciones), "--salida", str(salida)],
+            check=True, capture_output=True,
+        )
+        envio = json.loads((salida / "envio.json").read_text(encoding="utf-8"))
+        self.assertEqual(envio["flops"], resumen["flops"])
+        self.assertEqual(envio["como_se_cuentan_los_flops"], resumen["como_se_cuentan_los_flops"])
+        self.assertEqual(envio["parametros"], {"activos": 90, "totales": 100})
+        self.assertEqual(envio["hiperparametros"], resumen["hiperparametros"])
+
 
 if __name__ == "__main__":
     unittest.main()

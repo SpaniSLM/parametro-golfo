@@ -377,6 +377,7 @@ def construir_comando(
     model_args = construir_model_args(ruta_modelo, model_args_extra)
     cmd = [
         python_exe,
+        "-X", "utf8",  # lm-eval imprime símbolos Unicode en la tabla de resultados.
         "-m",
         "lm_eval",
         "--model",

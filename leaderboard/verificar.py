@@ -62,7 +62,7 @@ def contar_parametros(carpeta):
 
 def evaluar(modelo, salida, con_codigo=False, lote="auto"):
     argumentos = f"pretrained={modelo},prefix_token_id=1" + (",trust_remote_code=True" if con_codigo else "")
-    subprocess.run([sys.executable, "-m", "lm_eval", "--model", "hf", "--model_args", argumentos,
+    subprocess.run([sys.executable, "-X", "utf8", "-m", "lm_eval", "--model", "hf", "--model_args", argumentos,
                     "--tasks", "spanislm_bpb_heldout",
                     "--include_path", str(PROYECTO / "evals" / "bpb_heldout" / "tasks"),
                     "--batch_size", lote, "--output_path", str(salida)], check=True, cwd=PROYECTO)

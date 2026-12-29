@@ -71,17 +71,25 @@ def main():
         "cambios": [PENDIENTE + " un cambio por línea respecto a la base"],
         "codigo": PENDIENTE + " enlace a un commit",
         "pesos": {"repo": PENDIENTE, "revision": PENDIENTE},
-        "parametros": {"totales": r.get("parametros", PENDIENTE), "activos": r.get("parametros", PENDIENTE)},
+        "parametros": {
+            "totales": r.get("parametros", PENDIENTE),
+            "activos": r.get("parametros_activos", r.get("parametros", PENDIENTE)),
+        },
         "tokens": r.get("tokens", PENDIENTE),
-        "flops": r.get("flops_6nd", PENDIENTE),
-        "como_se_cuentan_los_flops": "6ND" if "flops_6nd" in r else PENDIENTE,
+        "flops": r.get("flops", r.get("flops_6nd", PENDIENTE)),
+        "como_se_cuentan_los_flops": r.get(
+            "como_se_cuentan_los_flops",
+            "6ND" if "flops_6nd" in r and "flops" not in r else PENDIENTE,
+        ),
         "semilla": r.get("semilla", PENDIENTE),
         "revision_datos": r.get("revision", PENDIENTE),
         "gpu": r.get("gpu", PENDIENTE),
         "horas_gpu": r.get("horas_gpu", PENDIENTE),
         "tokens_por_s": r.get("tokens_por_s", PENDIENTE),
         "vram_max_gb": r.get("vram_max_gb", PENDIENTE),
-        "hiperparametros": {PENDIENTE: "optimizador, learning rate, lote, contexto, capas, ancho"},
+        "hiperparametros": r.get(
+            "hiperparametros", {PENDIENTE: "optimizador, learning rate, lote, contexto, capas, ancho"},
+        ),
     }
     (carpeta / "bpb").mkdir(parents=True)
     for corte, datos in resultados.items():

@@ -28,7 +28,10 @@ import torch.nn.functional as F
 from huggingface_hub import hf_hub_download
 from transformers import GPTNeoXConfig, GPTNeoXForCausalLM, PreTrainedTokenizerFast
 
-from model import GPT, n_params
+if __package__:
+    from .model import GPT, n_params
+else:
+    from model import GPT, n_params
 
 ROOT = Path(__file__).resolve().parent.parent
 DATASET = "rubenfb23/parametro-golfo-train"
@@ -65,12 +68,13 @@ def build_optimizer(net):
                              lr=LR, betas=BETAS, fused=True)
 
 
-def save_hf(net, out):
+def save_hf(net, out, *, model_config=None):
     """Exporta a GPT-NeoX de Hugging Face junto con el tokenizador oficial."""
-    layers, width, heads = MODEL["layers"], MODEL["width"], MODEL["heads"]
+    model_config = MODEL if model_config is None else model_config
+    layers, width, heads = model_config["layers"], model_config["width"], model_config["heads"]
     cfg = GPTNeoXConfig(
         vocab_size=VOCAB, hidden_size=width, num_hidden_layers=layers, num_attention_heads=heads,
-        intermediate_size=MODEL["mlp"], hidden_act="gelu", max_position_embeddings=CTX, use_parallel_residual=False,
+        intermediate_size=model_config["mlp"], hidden_act="gelu", max_position_embeddings=CTX, use_parallel_residual=False,
         tie_word_embeddings=True, rope_theta=10000.0, rotary_pct=1.0, attention_bias=True, layer_norm_eps=1e-5,
         attention_dropout=0.0, hidden_dropout=0.0, bos_token_id=0, eos_token_id=1)
     sd = {k: v.detach().cpu() for k, v in net.state_dict().items()}
