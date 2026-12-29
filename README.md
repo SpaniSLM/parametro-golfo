@@ -87,11 +87,14 @@ python evals/bpb_heldout/tools/bpb_ponderado.py resultados/NOMBRE
 
 ### Docker
 
-Si prefieres un entorno aislado y reproducible con CUDA 13.2 y Python 3.12, puedes construir la imagen del repositorio y montar `resultados/` para guardar los checkpoints.
+Si prefieres un entorno aislado y reproducible con CUDA 13.2 y Python 3.12, puedes construir la imagen del repositorio y montar `resultados/` y la caché de Hugging Face para conservar checkpoints y evitar descargas repetidas.
 
 ```bash
 docker build -t parametro-golfo .
-docker run --rm -it --gpus all --ipc=host -v "$PWD/resultados:/workspace/resultados" parametro-golfo
+docker run --rm -it --gpus all --ipc=host \
+  -v "$PWD/resultados:/workspace/resultados" \
+  -v "$HOME/.cache/huggingface:/workspace/.cache/huggingface" \
+  parametro-golfo
 ```
 
 Si tu servidor usa otra versión de CUDA, puedes sobrescribir `CUDA_IMAGE`, `TORCH_VERSION` y `TORCH_INDEX_URL` con `--build-arg`.
