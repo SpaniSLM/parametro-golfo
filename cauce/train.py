@@ -44,17 +44,27 @@ def budget(model, opt):
     n = sum(p.numel() for p in model.parameters())
     batch, steps, _ = plan(not c.tie_word_embeddings)
     tokens = batch*T*steps
-    # QK y AV causales, más QK de copia densa antes de enmascarar.
-    attn = (T+1)*c.hidden_size*c.num_hidden_layers + T*c.pointer
-    # La tabla de entrada independiente se indexa. La matriz de salida sí se multiplica.
+    # El interior opera sobre T/2 posiciones. Muon actualiza todas las matrices en cada paso.
+    k = c.outer
+    inner = (model.pack, model.unpack, *model.layers[k:-k]) if k else ()
+    sparse = sum(p.numel() for m in inner for p in m.parameters())
+    full = 2*k if k else c.num_hidden_layers
+    attn = (T+1)*c.hidden_size*full + T*c.pointer
+    attn += (T//2+1)*c.hidden_size*(c.num_hidden_layers-full)//2
     lookup = 0 if c.tie_word_embeddings else model.tokens.weight.numel()
-    parts = dict(modelo=6*(n-lookup)*tokens, atencion=6*attn*tokens, muon=opt.flops()*steps)
-    if max(6*n*tokens, sum(parts.values())) > 3*10**17 or tokens > 500_000_000:
+    active = n - sparse//2
+    parts = dict(modelo=6*(active-lookup)*tokens, atencion=6*attn*tokens, muon=opt.flops()*steps)
+    if max(6*active*tokens, sum(parts.values())) > 3*10**17 or tokens > 500_000_000:
         raise ValueError("Fuera del presupuesto de MiniGolfo")
-    return dict(parametros=n, activos=n, tokens=tokens, flops_6nd=6*n*tokens, flops=sum(parts.values()), desglose=parts)
+    return dict(parametros=n, activos=active, tokens=tokens, flops_6nd=6*active*tokens, flops=sum(parts.values()), desglose=parts)
 
 
-def train(out, seed, micro, stop, compile_blocks, libre):
+def configuration(libre, pares=False):
+    extra = dict(num_hidden_layers=16, outer=3, intermediate_size=2752) if pares else {}
+    return CauceConfig(tie_word_embeddings=not libre, xsa=libre, gated=libre, **extra)
+
+
+def train(out, seed, micro, stop, compile_blocks, libre, pares):
     batch_size, steps, cuts = plan(libre)
     stop = steps if stop is None else stop
     if micro < 1 or batch_size % micro or not 1 <= stop <= steps:
@@ -65,11 +75,10 @@ def train(out, seed, micro, stop, compile_blocks, libre):
                                   clean_up_tokenization_spaces=False)
     data = rows()
     torch.manual_seed(seed)
-    config = CauceConfig(tie_word_embeddings=False, xsa=True, gated=True) if libre else CauceConfig()
-    net = CauceLM(config).cuda().train()
+    net = CauceLM(configuration(libre, pares)).cuda().train()
     opt = Optim(net, batch_size)
     cfg = dict(semilla=seed, lote=batch_size, micro=micro, contexto=T, pasos=steps, compilar=compile_blocks, libre=libre,
-               dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
+               pares=pares, dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
                codigo={f: digest(Path(__file__).with_name(f)) for f in ("train.py", "modeling_cauce.py", "optim.py")},
                **budget(net, opt))
     out.mkdir(exist_ok=True, parents=True)
@@ -142,9 +151,10 @@ if __name__ == "__main__":
     ap.add_argument("--micro", type=int, default=50)
     ap.add_argument("--hasta", type=int)
     ap.add_argument("--libre", action="store_true")
+    ap.add_argument("--pares", action="store_true")
     ap.add_argument("--salida", type=Path)
     ap.add_argument("--sin-compilar", action="store_true")
     args = ap.parse_args()
-    name = "cauce-libre" if args.libre else "cauce"
+    name = "cauce-pares" if args.pares else "cauce-libre" if args.libre else "cauce"
     train(args.salida or ROOT/f"resultados/{name}/s{args.semilla}", args.semilla, args.micro,
-          args.hasta, not args.sin_compilar, args.libre)
+          args.hasta, not args.sin_compilar, args.libre or args.pares, args.pares)

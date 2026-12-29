@@ -1,0 +1,40 @@
+{
+  "semilla": 101,
+  "lote": 50,
+  "micro": 50,
+  "contexto": 1000,
+  "pasos": 10000,
+  "compilar": true,
+  "libre": true,
+  "pares": true,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA H200",
+  "torch": "2.16.0+cu132",
+  "codigo": {
+    "train.py": "fbb0115e6fffed0e48a1809139cc4237dcc68d92f5ff47582b05d256f02d83dd",
+    "modeling_cauce.py": "0a1aa63df65f3a25170c0f486e0a4150a7f4b4f8395b7735e26541d2465cb22b",
+    "optim.py": "0d737b680ade24fb272bf1c306eb40abebc72efa61a514275b0461f84aa052ff"
+  },
+  "parametros": 133070784,
+  "activos": 98954676,
+  "tokens": 500000000,
+  "flops_6nd": 296864028000000000,
+  "flops": 298455381753600000,
+  "desglose": {
+    "modelo": 259115292000000000,
+    "atencion": 19801344000000000,
+    "muon": 19538745753600000
+  },
+  "segundos": 1009.6554013190325,
+  "horas_gpu": 0.28045983369973126,
+  "tokens_por_s": 495218,
+  "vram_max_gib": 28.752496242523193,
+  "sha256_safetensors": {
+    "ck_010": "d90a52708e1988ff79d4d49c8c30ec08644c91c01e1e3c40a2cd3915360c7496",
+    "ck_025": "3f644202bbb8a92968b1f95c477afe557ac0b5f99c69f47e1471c95060ba381f",
+    "ck_050": "5f68e6b96053bfa8eebd859485a041cd37298ad856902a4fa0a95a8708461654",
+    "ck_075": "b7d220c867322446541c568cf6d60b71d8647df050d840df5a7b9f8f5aff4596",
+    "ck_100": "21b70c6f20dfa439c144ec57b174c7cba990cde1cd7eeb494027b3215e400ac5"
+  }
+}

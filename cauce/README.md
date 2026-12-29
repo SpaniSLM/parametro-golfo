@@ -2,6 +2,35 @@
 
 Cauce combina dos formas de predecir el siguiente token. Un Transformer propone una distribución sobre el vocabulario. Un puntero reparte probabilidad entre los tokens ya leídos del mismo documento. Una puerta aprendida mezcla las dos distribuciones. Si un nombre aparece varias veces, el puntero suma la masa de cada aparición.
 
+## Cauce Pares · semilla 101
+
+**1,0626 BPB ponderado a 500 M de tokens.** Son 0,1062 BPB menos que el GPT-98M (−9,08 %) y 0,0165 más que Cauce Libre con la misma semilla. La mejora sobre H-Net #36 es de 0,0072 BPB. Frente a Libre aumenta el BPB en los cuatro idiomas. Esta prueba no da motivos para preferir el agrupamiento fijo a la ruta de frecuencia completa.
+
+| Corte y pesos | ES | CA | GL | EU | Pares | GPT-98M | Δ | lm-eval |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [10 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/ck_010.zip) | 1,2054 | 1,3645 | 1,4195 | 1,5780 | 1,3546 | 1,8543 | −0,4997 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/results_ck_010.json) |
+| [25 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/ck_025.zip) | 1,1220 | 1,2642 | 1,3230 | 1,4722 | 1,2607 | 1,4128 | −0,1521 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/results_ck_025.json) |
+| [50 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/ck_050.zip) | 1,0797 | 1,2112 | 1,2693 | 1,4081 | 1,2096 | 1,2650 | −0,0554 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/results_ck_050.json) |
+| [75 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/ck_075.zip) | 1,0213 | 1,1411 | 1,2006 | 1,3258 | 1,1420 | 1,1976 | −0,0556 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/results_ck_075.json) |
+| [100 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/ck_100.zip) | 0,9562 | 1,0606 | 1,1174 | 1,2229 | 1,0626 | 1,1688 | −0,1062 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/results_ck_100.json) |
+
+[Archivos de Pares](https://github.com/EduardGilM/parametro-golfo/releases/tag/cauce-pares-s101) · [SHA-256](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-pares-s101/SHA256SUMS) · [Resumen](resumen_pares.json)
+
+Tres bloques procesan los 1.000 tokens. Para cada j se proyectan juntos los estados de 2j−1 y 2j, con cero para −1. Diez bloques trabajan sobre esas 500 posiciones. Una proyección devuelve dos vectores distintos a 2j y 2j+1. Los tres bloques finales y el puntero operan sobre la secuencia completa. La rama de cada par solo ve hasta 2j inclusive.
+
+Conserva la receta de Libre, salvo el número de capas y el MLP, ahora de 2.752 unidades. Muon se aplica también a las proyecciones de entrada y salida de los pares.
+
+De 133.070.784 parámetros, 68.232.216 se aplican cada dos posiciones. La media es 98.954.676 incluyendo la tabla de entrada completa, o 86.372.532 contando solo la fila indexada. En 500 M de tokens se estiman 259.115.292.000.000.000 FLOPs en proyecciones y escalas, 19.801.344.000.000.000 en atención causal y copia y 19.538.745.753.600.000 en Muon. Total de **298.455.381.753.600.000 FLOPs**. El interior usa longitud 500 y Muon actualiza todas sus matrices en cada paso.
+
+Una H200, 1009,66 s de entrenamiento (0,2805 h de GPU), 495.218 tokens/s y 28,75 GiB asignados de pico al entrenador. Se usa el mismo entorno y bucle de evaluación de abajo.
+
+```bash
+python cauce/train.py --pares --semilla 101 --micro 50
+run=resultados/cauce-pares/s101
+```
+
+El agrupamiento fijo se inspira en [H-Net](https://github.com/goombalab/hnet) y en [la prueba de H-Net con el BPE de MiniGolfo](https://github.com/cervanteslabs/parametro-golfo/pull/36). [Receta anterior con sus fuentes exactas](https://github.com/EduardGilM/parametro-golfo/tree/2bc06e2b3f5460c628b4a6c91e9e1dbe71f39c10/cauce).
+
 ## Cauce Libre · semilla 101
 
 **1,0461 BPB ponderado a 500 M de tokens.** Mejora en 0,0304 BPB a Cauce con la misma semilla y en 0,1227 al GPT-98M (10,50 %). La comparación incluye cambios de modelo, optimizador y lote.

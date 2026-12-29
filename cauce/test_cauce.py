@@ -5,22 +5,24 @@ import unittest
 import torch
 from transformers import AutoModelForCausalLM
 
-from train import T, CauceConfig, CauceLM, Optim, budget, plan
+from train import T, CauceConfig, CauceLM, Optim, budget, configuration, plan
 
 
 class CauceTests(unittest.TestCase):
     libre = False
+    pares = False
 
     def setUp(self):
         torch.manual_seed(101)
-        self.model = CauceLM(CauceConfig(vocab_size=32, hidden_size=64, head_dim=16, num_hidden_layers=2,
+        self.model = CauceLM(CauceConfig(vocab_size=32, hidden_size=64, head_dim=16, num_hidden_layers=4,
+                                         outer=int(self.pares),
                                          intermediate_size=128, pointer=16, tie_word_embeddings=not self.libre,
                                          xsa=self.libre, gated=self.libre))
         self.ids = torch.tensor([[1, 4, 7, 4, 7, 8, 1, 1], [1, 8, 8, 8, 1, 7, 7, 9]])
 
     def test_causal(self):
         logits = self.model(self.ids).logits
-        for n in (1, 3, 6):
+        for n in range(1, self.ids.size(1)):
             torch.testing.assert_close(logits[:, :n], self.model(self.ids[:, :n]).logits)
         torch.testing.assert_close(logits.exp().sum(-1), torch.ones_like(self.ids, dtype=torch.float))
         _, copy, _ = self.model.distributions(self.ids)
@@ -45,7 +47,7 @@ class CauceTests(unittest.TestCase):
     def test_budget(self):
         batch, steps, cuts = plan(self.libre)
         with torch.device("meta"):
-            net = CauceLM(CauceConfig(tie_word_embeddings=not self.libre, xsa=self.libre, gated=self.libre))
+            net = CauceLM(configuration(self.libre, self.pares))
             cost = budget(net, Optim(net, batch))
         self.assertLessEqual(cost["flops_6nd"], 3*10**17)
         self.assertLessEqual(cost["flops"], 3*10**17)
@@ -55,6 +57,10 @@ class CauceTests(unittest.TestCase):
 
 class LibreTests(CauceTests):
     libre = True
+
+
+class ParesTests(LibreTests):
+    pares = True
 
 
 if __name__ == "__main__":

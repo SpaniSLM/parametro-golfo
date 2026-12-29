@@ -9,7 +9,7 @@ class Optim:
         self.libre = not model.config.tie_word_embeddings
         self.groups, adam = {}, {}
         for name, p in model.named_parameters():
-            if p.ndim == 2 and name.startswith(("layers.", "read.")):
+            if p.ndim == 2 and name.startswith(("layers.", "read.", "pack.", "unpack.")):
                 self.groups.setdefault(tuple(p.shape), []).append(p)
             else:
                 emb, head = (.01, .002) if self.libre else (.0025, .0015)

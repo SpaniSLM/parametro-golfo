@@ -11,7 +11,7 @@ class CauceConfig(PretrainedConfig):
 
     def __init__(self, **kw):
         super().__init__(**(dict(vocab_size=16384, hidden_size=768, num_hidden_layers=12,
-                                 intermediate_size=2432, head_dim=64, pointer=64, xsa=False, gated=False,
+                                 intermediate_size=2432, head_dim=64, pointer=64, xsa=False, gated=False, outer=0,
                                  max_position_embeddings=1000, bos_token_id=0, eos_token_id=1,
                                  use_cache=False, tie_word_embeddings=True) | kw))
 
@@ -66,6 +66,8 @@ class CauceLM(PreTrainedModel):
         self.tokens = nn.Embedding(c.vocab_size, d)
         self.lag = None if c.tie_word_embeddings else nn.Parameter(torch.zeros(d))
         self.layers = nn.ModuleList(Block(c) for _ in range(c.num_hidden_layers))
+        if c.outer:
+            self.pack, self.unpack = nn.Linear(2*d, d, False), nn.Linear(d, 2*d, False)
         self.read = nn.Linear(d, d, False) if c.tie_word_embeddings else nn.Identity()
         self.head = nn.Linear(d, c.vocab_size, False)
         self.pointer = nn.Linear(d, 3*c.pointer, False)
@@ -101,7 +103,17 @@ class CauceLM(PreTrainedModel):
             x = x + self.lag.to(x.dtype)*prev*ids.ne(self.config.eos_token_id).unsqueeze(-1)
         start = x
         cos, sin = phase.cos().to(x.dtype), phase.sin().to(x.dtype)
-        for layer in self.layers:
+        k = self.config.outer
+        if k:
+            for layer in self.layers[:k]:
+                x = layer(x, start, cos, sin)
+            # El par j acaba en 2j. Sus dos salidas se suman en 2j y 2j+1.
+            prev = F.pad(x[:, 1:-1:2], (0, 0, 1, 0))
+            z = origin = norm(self.pack(norm(torch.cat((prev, x[:, ::2]), -1))))
+            for layer in self.layers[k:-k]:
+                z = layer(z, origin, cos[::2], sin[::2])
+            x = x + self.unpack(norm(z)).reshape(x.size(0), -1, x.size(2))[:, :x.size(1)]
+        for layer in self.layers[-k:]:
             x = layer(x, start, cos, sin)
         x = norm(x)
         q, before, current = self.pointer(x).chunk(3, -1)
