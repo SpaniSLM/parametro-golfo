@@ -1,0 +1,41 @@
+{
+  "experimento": "exp02_optimizadores",
+  "etapa": "minigolfo",
+  "variante": "mars-normuon-wsd-s101",
+  "optimizador": "mars_normuon",
+  "calendario": "wsd_1sqrt",
+  "opt_cfg": {
+    "lr_2d": 0.02,
+    "lr_emb": 0.0015,
+    "lr_1d": 0.001,
+    "wd_2d": 0.01,
+    "wd_emb": 0.0,
+    "betas_aux": [
+      0.8,
+      0.95
+    ],
+    "ortho_mode": "polar5",
+    "use_normuon": true,
+    "adaptive_red_dim": true,
+    "split_qkv": true,
+    "cautious_wd": true,
+    "scale_mode": "keller",
+    "mars_gamma": 0.025
+  },
+  "parcial": false,
+  "semilla": 101,
+  "parametros": 97638912,
+  "tokens": 499968000,
+  "flops_6nd": 292897989328896000,
+  "gpus": 1,
+  "gpu": "NVIDIA RTX A5000",
+  "segundos": 8946,
+  "horas_gpu": 2.48,
+  "tokens_por_s": 55889,
+  "vram_max_gb": 11.61,
+  "max_attn_cs_final": 94.49,
+  "total_qk_clips": 27,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "torch": "2.16.0+cu132"
+}
