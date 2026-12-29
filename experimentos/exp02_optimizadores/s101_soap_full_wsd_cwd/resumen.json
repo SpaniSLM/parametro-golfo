@@ -1,0 +1,43 @@
+{
+  "experimento": "exp02_optimizadores",
+  "etapa": "minigolfo",
+  "variante": "soap-full-wsd-cwd-s101",
+  "optimizador": "soap",
+  "calendario": "wsd_1sqrt",
+  "opt_cfg": {
+    "lr_2d": 0.002,
+    "lr_emb": 0.0015,
+    "lr_1d": 0.001,
+    "wd_2d": 0.1,
+    "wd_emb": 0.0,
+    "betas_aux": [
+      0.8,
+      0.95
+    ],
+    "betas_soap": [
+      0.95,
+      0.95
+    ],
+    "shampoo_beta": 0.95,
+    "precondition_frequency": 10,
+    "max_precond_dim": 4096,
+    "split_qkv": true,
+    "cautious_wd": true
+  },
+  "parcial": false,
+  "semilla": 101,
+  "parametros": 97638912,
+  "tokens": 499968000,
+  "flops_6nd": 292897989328896000,
+  "gpus": 1,
+  "gpu": "NVIDIA L4",
+  "segundos": 12624,
+  "horas_gpu": 3.51,
+  "tokens_por_s": 39603,
+  "vram_max_gb": 13.86,
+  "max_attn_cs_final": 64.84,
+  "total_qk_clips": 0,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "torch": "2.14.1+cu130"
+}
