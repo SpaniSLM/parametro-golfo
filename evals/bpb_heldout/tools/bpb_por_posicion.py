@@ -21,14 +21,17 @@ mismo que acompaña a los checkpoints; solo se usan ids para el forward.
 Uso (desde la raíz del repo):
   python evals/bpb_heldout/tools/bpb_por_posicion.py --modelo resultados/mi_ck_100 --repo . \
       [--salida pos.json] [--batch-size 16] [--device cuda] [--limite-docs 20] \
-      [--prefix-token-id 1] [--csv-tokens tokens.csv]
+      [--prefix-token-id 1] [--csv-tokens tokens.csv] [--dtype float32] [--trust-remote-code]
 
 Notas de fidelidad:
   - max_seq_len se resuelve como lm-eval: n_positions, luego max_position_embeddings,
     luego n_ctx (en el baseline, GPTNeoXConfig.max_position_embeddings=1000).
   - prefix_token_id=1 (<eos>) por defecto, como exige la guía (issue #13).
-  - El dtype se carga del checkpoint (torch_dtype="auto"), como lm-eval por defecto;
-    no se fuerza bf16 en GPU.
+  - Por defecto el dtype se carga del checkpoint (--dtype auto, torch_dtype="auto"), como
+    lm-eval; no se fuerza bf16 en GPU. --dtype float32|bfloat16|float16 lo fija a mano.
+  - --trust-remote-code carga checkpoints con arquitectura propia (auto_map en config.json),
+    como lm-eval con trust_remote_code=True. Ejecuta el código Python del checkpoint:
+    revísalo antes.
   - La codificación no añade tokens especiales (post_procesador null del tokenizador),
     igual que tok_encode de lm-eval con este tokenizador.
   - Los bytes de cada token se reconstruyen con la tabla ByteLevel (validado en los
@@ -66,6 +69,8 @@ def main():
     ap.add_argument("--limite-docs", type=int, default=None, help="solo los primeros N docs por lengua (pruebas)")
     ap.add_argument("--prefix-token-id", type=int, default=PREFIX_TOKEN_ID)
     ap.add_argument("--csv-tokens", default=None, help="CSV por token (lang, doc, ventana, pos, ctx_eff, bits, bytes)")
+    ap.add_argument("--dtype", default="auto", choices=["auto","float32","bfloat16","float16"])
+    ap.add_argument("--trust-remote-code", action="store_true")
     args = ap.parse_args()
 
     import torch
@@ -77,7 +82,8 @@ def main():
     byte_len = tabla_bytes_token(tok)
 
     print(f"cargando modelo de {args.modelo} en {args.device} ...", flush=True)
-    model = AutoModelForCausalLM.from_pretrained(args.modelo, torch_dtype="auto")
+    dtype = args.dtype if args.dtype == "auto" else getattr(torch, args.dtype)
+    model = AutoModelForCausalLM.from_pretrained(args.modelo, torch_dtype=dtype, trust_remote_code=args.trust_remote_code)
     model.to(args.device).eval()
     max_len = resolver_max_len(model.config)
     print(f"max_seq_len resuelto: {max_len} (baseline: {CTX}); prefix_token_id={args.prefix_token_id}")
@@ -200,6 +206,7 @@ def main():
         print(f"\ntotal: {t['n_tokens']} tokens, {t['bytes']} bytes, BPB={t['bpb']:.4f}")
 
     if args.salida:
+        Path(args.salida).parent.mkdir(parents=True, exist_ok=True)
         Path(args.salida).write_text(json.dumps(resultado, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"JSON guardado en {args.salida}")
     if args.csv_tokens:

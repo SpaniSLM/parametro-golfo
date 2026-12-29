@@ -11,7 +11,9 @@ examen v1.2 y loglikelihoods sintéticas con propiedades conocidas, y comprueba:
      (rechaza --limit, prefix_token_id ausente, recuentos incorrectos),
   4. bootstrap_pareado.py: detecta una mejora conocida en un estrato con IC que
      excluye el 0, y da ICs de una sola ejecución,
-  5. detección de cambio de ganador al excluir los top-K textos más largos.
+  5. detección de cambio de ganador al excluir los top-K textos más largos,
+  6. opciones de bpb_por_posicion.py (--dtype, --trust-remote-code, directorio de
+     --salida) y las tablas de comparar_posicion.py.
 
 Uso:  python -m unittest discover -s tests -v  (desde la raíz del repo).
       También vale: python tests/test_diagnosticos.py [--repo RUTA]
@@ -350,6 +352,120 @@ class TestDiagnosticoYBootstrap(unittest.TestCase):
         self.assertEqual(comp["gana"], "B")          # B gana con todo el examen
         self.assertEqual(comp["gana_sin_top"], "A")  # A gana sin los top-5
         self.assertTrue(comp["cambia_ganador"])
+
+
+class TestOpcionesBpbPorPosicion(unittest.TestCase):
+    """--dtype, --trust-remote-code y creación del directorio de --salida."""
+
+    def test_ayuda_lista_las_opciones(self):
+        # parse_args va antes de importar torch: --help funciona sin torch
+        r = ejecutar("bpb_por_posicion.py", "--help")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("--dtype", r.stdout)
+        self.assertIn("--trust-remote-code", r.stdout)
+
+    def test_dtype_invalido_se_rechaza(self):
+        r = ejecutar("bpb_por_posicion.py", "--modelo", "x", "--repo", str(REPO), "--dtype", "int8")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--dtype", r.stderr)
+
+    def test_extremo_a_extremo_con_modelo_pequeno(self):
+        try:
+            import torch
+            from transformers import GPTNeoXConfig, GPTNeoXForCausalLM
+        except ImportError:
+            self.skipTest("torch/transformers no disponibles")
+        torch.manual_seed(0)
+        cfg = GPTNeoXConfig(vocab_size=16384, hidden_size=32, num_hidden_layers=1,
+                            num_attention_heads=2, intermediate_size=64,
+                            max_position_embeddings=1000, rotary_pct=1.0)
+        with tempfile.TemporaryDirectory() as tmp:
+            modelo = Path(tmp) / "modelo"
+            GPTNeoXForCausalLM(cfg).to(torch.bfloat16).save_pretrained(modelo)
+            salida = Path(tmp) / "no" / "existe" / "pos.json"
+            r = ejecutar("bpb_por_posicion.py", "--modelo", str(modelo), "--repo", str(REPO),
+                         "--device", "cpu", "--dtype", "float32", "--trust-remote-code",
+                         "--limite-docs", "1", "--batch-size", "8", "--salida", str(salida))
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("AVISO", r.stdout)
+            res = json.loads(salida.read_text(encoding="utf-8"))
+            self.assertEqual(res["docs_procesados"], len(LANGS))
+            self.assertEqual(res["max_seq_len"], 1000)
+            for l in LANGS:
+                self.assertGreater(res["por_lengua"][l]["bpb"], 0)
+
+
+def json_posicion(bpb_lengua, factor_pos=None):
+    """JSON mínimo con la forma de la salida de bpb_por_posicion.py.
+
+    bpb_lengua: {lengua: bpb}. factor_pos: {grupo: factor} multiplica el BPB por decil."""
+    factor_pos = factor_pos or {}
+    bytes_lengua = {"es": 4000, "ca": 2000, "gl": 1000, "eu": 3000}
+
+    def celda(bpb, nbytes):
+        return {"bits": bpb * nbytes, "bytes": nbytes, "n_tokens": nbytes // 4, "bpb": bpb}
+
+    res = {"por_lengua": {}, "por_posicion_ventana": {}, "por_longitud_doc": {}}
+    bits = nbytes = 0
+    for l, b in bpb_lengua.items():
+        n = bytes_lengua[l]
+        res["por_lengua"][l] = celda(b, n)
+        bits, nbytes = bits + b * n, nbytes + n
+        for g in ("pos0-99", "pos900-999"):
+            res["por_posicion_ventana"][f"{l}/{g}"] = celda(b * factor_pos.get(g, 1.0), n // 2)
+        res["por_longitud_doc"][f"{l}/<=1000"] = celda(b, n)
+    res["total"] = {"bits": bits, "bytes": nbytes, "n_tokens": nbytes // 4, "bpb": bits / nbytes}
+    return res
+
+
+class TestCompararPosicion(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import comparar_posicion
+        cls.cp = comparar_posicion
+        cls.tmp = tempfile.TemporaryDirectory()
+        base = Path(cls.tmp.name)
+        cls.bpb_a = {"es": 1.0, "ca": 1.2, "gl": 1.3, "eu": 1.4}
+        cls.bpb_b = {l: b - 0.05 for l, b in cls.bpb_a.items()}
+        cls.a, cls.b = base / "a.json", base / "b.json"
+        cls.a.write_text(json.dumps(json_posicion(cls.bpb_a)), encoding="utf-8")
+        cls.b.write_text(json.dumps(json_posicion(cls.bpb_b, {"pos900-999": 1.1})), encoding="utf-8")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def fila(self, md, etiqueta):
+        filas = [x for x in md.splitlines() if x.startswith(f"| {etiqueta} |")]
+        self.assertTrue(filas, etiqueta)
+        return [c.strip() for c in filas[0].strip("|").split("|")][1:]
+
+    def test_ponderado_y_deltas(self):
+        md = self.cp.tablas(self.cp.cargar([f"Base={self.a}", f"Nuevo (W=0)={self.b}"]))
+        pond_a = sum(PESOS[l] * self.bpb_a[l] for l in LANGS)
+        celdas = self.fila(md, "**ponderado**")
+        self.assertEqual(celdas[0], f"**{pond_a:.4f}**".replace(".", ","))
+        self.assertEqual(celdas[2], "**-0,0500**")  # Δ = modelo − referencia
+        self.assertIn("Nuevo (W=0)", md)            # el nombre puede contener "="
+        for l in LANGS:
+            self.assertEqual(self.fila(md, l)[2], "-0,0500")
+
+    def test_vistas_por_posicion(self):
+        md = self.cp.tablas(self.cp.cargar([f"Base={self.a}", f"Nuevo={self.b}"]))
+        filas = [x for x in md.splitlines() if x.startswith("| pos900-999 |")]
+        self.assertEqual(len(filas), 3)  # agregado, ponderado y por lengua
+        # ponderado del decil: 0,4·0,95·1,1 + 0,2·(1,15 + 1,25 + 1,35)·1,1
+        esp = sum(PESOS[l] * self.bpb_b[l] * 1.1 for l in LANGS)
+        celdas = [c.strip() for c in filas[1].strip("|").split("|")]
+        self.assertEqual(celdas[2], f"{esp:.4f}".replace(".", ","))
+        # los deciles salen ordenados por posición
+        self.assertLess(md.index("| pos0-99 |"), md.index("| pos900-999 |"))
+
+    def test_argumentos_invalidos(self):
+        with self.assertRaises(SystemExit):
+            self.cp.cargar([f"Base={self.a}"])          # hace falta al menos dos modelos
+        with self.assertRaises(SystemExit):
+            self.cp.cargar([str(self.a), str(self.b)])  # falta NOMBRE=
 
 
 if __name__ == "__main__":
