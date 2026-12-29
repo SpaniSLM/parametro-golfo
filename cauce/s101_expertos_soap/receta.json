@@ -1,0 +1,48 @@
+{
+  "semilla": 101,
+  "lote": 25,
+  "micro": 25,
+  "contexto": 1000,
+  "pasos": 20000,
+  "compilar": true,
+  "libre": true,
+  "lexico": true,
+  "expertos": true,
+  "optimizador": "soap",
+  "soap": {
+    "lr": 0.0022,
+    "betas": [
+      0.95,
+      0.990032
+    ],
+    "shampoo_beta": 0.990032,
+    "weight_decay": 0.05,
+    "precondition_frequency": 25,
+    "max_precond_dim": 1024,
+    "split_qkv": true,
+    "cautious_wd": false,
+    "warm": 60
+  },
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA A40",
+  "torch": "2.11.0+cu128",
+  "codigo": {
+    "train.py": "37fc729cc1dd2ccb66ccf2d9d8cf610cb71286d0dc30dd8f7ac35b7c612bd7ab",
+    "modeling_cauce.py": "b7538ab38655f87ece6cdb960d93f0cb0eac9f15c00c31420265a210b349ac9a",
+    "optim.py": "8cab2b2d5a9f0d935f8444deea5afb3b8b931bb9ebca230c96f3c3a7d30cfff5"
+  },
+  "parametros": 119831632,
+  "activos": 93289552,
+  "tokens": 500000000,
+  "flops_6nd": 279868656000000000,
+  "flops": 279396001367682560,
+  "desglose": {
+    "modelo": 229481712000000000,
+    "atencion": 27867648000000000,
+    "soap": 21984147469762560,
+    "router": 55296000000000,
+    "ema": 7189897920000,
+    "indices": 8000000000
+  }
+}

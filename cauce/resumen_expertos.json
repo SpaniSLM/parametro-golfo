@@ -1,0 +1,44 @@
+{
+  "semilla": 101,
+  "lote": 25,
+  "micro": 25,
+  "contexto": 1000,
+  "pasos": 20000,
+  "compilar": true,
+  "libre": true,
+  "lexico": true,
+  "expertos": true,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA H200",
+  "torch": "2.16.0+cu132",
+  "codigo": {
+    "train.py": "f84663b540edf5651b519bface3f13b9d4eb7e6a7069cbe8602aabf36fb491c4",
+    "modeling_cauce.py": "b7538ab38655f87ece6cdb960d93f0cb0eac9f15c00c31420265a210b349ac9a",
+    "optim.py": "8ecbf77a46b0c8f1ef09c23e2488eba27b11daa7aefe0824cc2d61e841b366a6"
+  },
+  "parametros": 119831632,
+  "activos": 93289552,
+  "tokens": 500000000,
+  "flops_6nd": 279868656000000000,
+  "flops": 293831834390720000,
+  "desglose": {
+    "modelo": 229481712000000000,
+    "atencion": 27867648000000000,
+    "muon": 36419980492800000,
+    "router": 55296000000000,
+    "ema": 7189897920000,
+    "indices": 8000000000
+  },
+  "segundos": 1166.7742444750038,
+  "horas_gpu": 0.32410395679861215,
+  "tokens_por_s": 428532,
+  "vram_max_gib": 15.58526086807251,
+  "sha256_safetensors": {
+    "ck_010": "d72f31f53350dc6d0e1f4ec8265a28da60916cfd6283c04c8338b1a018c60b6e",
+    "ck_025": "563f3f2224cae92c98afde3dab1528e5883e394e6b1b62236cf1883d7a3c413a",
+    "ck_050": "1d10ae42ca0a6fc173846576c7f45a52ce9a16ce469d7d6108a07899f9edb85d",
+    "ck_075": "84677770422a63dbd6369ad8dc506baea22b39017a38f9c3e0dc11ca519426a7",
+    "ck_100": "0f6a43924b4794ba9405a820fdafc031d972a0d065ea810843e470c788d55555"
+  }
+}

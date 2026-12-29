@@ -1,0 +1,67 @@
+{
+  "ck_010": {
+    "tokens": "50 M",
+    "es": 1.1274348021889695,
+    "ca": 1.2614055212308308,
+    "gl": 1.3217500101808037,
+    "eu": 1.4610949301077092,
+    "ponderado": 1.2598240131794567,
+    "cauce_expertos_muon": 1.2587,
+    "cauce_lexico_muon": 1.2555,
+    "baseline_adamw": 1.8543,
+    "delta_vs_expertos_muon": 0.001124013179456762,
+    "delta_vs_adamw": -0.5944759868205434
+  },
+  "ck_025": {
+    "tokens": "125 M",
+    "es": 1.0455814730124213,
+    "ca": 1.1730202087096477,
+    "gl": 1.2308540330413449,
+    "eu": 1.3621166967329195,
+    "ponderado": 1.171430776901751,
+    "cauce_expertos_muon": 1.1718,
+    "cauce_lexico_muon": 1.1695,
+    "baseline_adamw": 1.4128,
+    "delta_vs_expertos_muon": -0.00036922309824904964,
+    "delta_vs_adamw": -0.24136922309824915
+  },
+  "ck_050": {
+    "tokens": "250 M",
+    "es": 1.003400447768576,
+    "ca": 1.117680794004489,
+    "gl": 1.1784298762808565,
+    "eu": 1.297559380638607,
+    "ponderado": 1.120094189292221,
+    "cauce_expertos_muon": 1.1261,
+    "cauce_lexico_muon": 1.1255,
+    "baseline_adamw": 1.265,
+    "delta_vs_expertos_muon": -0.006005810707779169,
+    "delta_vs_adamw": -0.14490581070777897
+  },
+  "ck_075": {
+    "tokens": "375 M",
+    "es": 0.9677937793036477,
+    "ca": 1.076078008636651,
+    "gl": 1.1383018665258267,
+    "eu": 1.2487690627326349,
+    "ponderado": 1.0797472993004817,
+    "cauce_expertos_muon": 1.0868,
+    "cauce_lexico_muon": 1.0866,
+    "baseline_adamw": 1.1976,
+    "delta_vs_expertos_muon": -0.007052700699518244,
+    "delta_vs_adamw": -0.11785270069951825
+  },
+  "ck_100": {
+    "tokens": "500 M",
+    "es": 0.9325072642554647,
+    "ca": 1.0319344770569625,
+    "gl": 1.090175205551234,
+    "eu": 1.1911261015737278,
+    "ponderado": 1.0356500625385707,
+    "cauce_expertos_muon": 1.0376,
+    "cauce_lexico_muon": 1.0387,
+    "baseline_adamw": 1.1688,
+    "delta_vs_expertos_muon": -0.0019499374614293519,
+    "delta_vs_adamw": -0.13314993746142934
+  }
+}
