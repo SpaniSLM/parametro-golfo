@@ -2,7 +2,36 @@
 
 Cauce combina dos formas de predecir el siguiente token. Un Transformer propone una distribución sobre el vocabulario. Un puntero reparte probabilidad entre los tokens ya leídos del mismo documento. Una puerta aprendida mezcla las dos distribuciones. Si un nombre aparece varias veces, el puntero suma la masa de cada aparición.
 
-## Resultado de la semilla 101
+## Cauce Libre · semilla 101
+
+**1,0461 BPB ponderado a 500 M de tokens.** Mejora en 0,0304 BPB a Cauce con la misma semilla y en 0,1227 al GPT-98M (10,50 %). La comparación incluye cambios de modelo, optimizador y lote.
+
+| Corte y pesos | ES | CA | GL | EU | Libre | GPT-98M | Δ | lm-eval |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [10 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/ck_010.zip) | 1,1968 | 1,3526 | 1,4090 | 1,5636 | 1,3438 | 1,8543 | −0,5105 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/results_ck_010.json) |
+| [25 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/ck_025.zip) | 1,1095 | 1,2480 | 1,3081 | 1,4566 | 1,2463 | 1,4128 | −0,1665 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/results_ck_025.json) |
+| [50 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/ck_050.zip) | 1,0668 | 1,1908 | 1,2502 | 1,3906 | 1,1930 | 1,2650 | −0,0720 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/results_ck_050.json) |
+| [75 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/ck_075.zip) | 1,0065 | 1,1212 | 1,1821 | 1,3052 | 1,1243 | 1,1976 | −0,0733 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/results_ck_075.json) |
+| [100 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/ck_100.zip) | 0,9425 | 1,0414 | 1,0998 | 1,2043 | 1,0461 | 1,1688 | −0,1227 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/results_ck_100.json) |
+
+[Archivos de Libre](https://github.com/EduardGilM/parametro-golfo/releases/tag/cauce-libre-s101) · [SHA-256](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-libre-s101/SHA256SUMS) · [Resumen](resumen_libre.json)
+
+Cauce Libre separa la tabla de entrada de la proyección al vocabulario. Cada canal aprende cuánto mezclar del token anterior, con reinicio en EOS. En cada cabeza se resta a la atención su componente paralela al valor actual y se regula la salida con una puerta aprendida. Se mantienen los 12 bloques de Cauce y el puntero causal. Inspirado en [XSA](https://github.com/openai/parameter-golf/pull/478), [atención con puertas](https://arxiv.org/abs/2505.06708) y [mezcla con el token anterior](https://github.com/openai/parameter-golf/pull/1851).
+
+Son 10.000 pasos de 50 filas. Muon usa 0,014 y alcanza su momento de 0,95 en 200 pasos. AdamW usa 0,01 para la entrada, 0,002 para salida y copia, 0,008 para escalas y puertas por cabeza, y β₂ = √0,96. El calentamiento dura 60 pasos y la caída lineal ocupa el último 45 %.
+
+Se cuentan los 98.464.080 parámetros en 6 × N × D, que da 2,9539224 × 10¹⁷ FLOPs. El cálculo por operaciones descuenta la tabla de entrada indexada y cuenta la salida completa. Suma 257.643.504.000.000.000 de proyecciones y escalas, 27.867.648.000.000.000 de atención y copia y 13.408.351.027.200.000 de Muon. El total estimado es **298.919.503.027.200.000 FLOPs**.
+
+Una H200, 1.012,39 s (0,2812 h de GPU), 493.883 tokens/s y 28,85 GiB asignados como máximo al entrenador, con el mismo cronómetro que Cauce. Para repetirlo, usa el entorno y el bucle de evaluación de abajo con estos cambios.
+
+```bash
+python cauce/train.py --libre --semilla 101 --micro 50
+run=resultados/cauce-libre/s101
+```
+
+## Cauce original · semilla 101
+
+[Versión exacta de esta primera receta](https://github.com/EduardGilM/parametro-golfo/tree/3da489b1836d6a141328f63d3aec79bf53a3ee0d/cauce) · [Otras semillas y repetición del examen](https://github.com/cervanteslabs/parametro-golfo/pull/37)
 
 **1,0765 BPB ponderado a 500 M de tokens.** La diferencia frente al [GPT-98M de referencia](../baseline/README.md#resultados-del-minigolfo) es −0,0923 BPB (−7,90 %). Se comparan las dos recetas completas. Esta ejecución por sí sola no permite atribuir la mejora a un componente.
 

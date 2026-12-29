@@ -11,7 +11,7 @@ class CauceConfig(PretrainedConfig):
 
     def __init__(self, **kw):
         super().__init__(**(dict(vocab_size=16384, hidden_size=768, num_hidden_layers=12,
-                                 intermediate_size=2432, head_dim=64, pointer=64,
+                                 intermediate_size=2432, head_dim=64, pointer=64, xsa=False, gated=False,
                                  max_position_embeddings=1000, bos_token_id=0, eos_token_id=1,
                                  use_cache=False, tie_word_embeddings=True) | kw))
 
@@ -30,6 +30,8 @@ class Block(nn.Module):
         super().__init__()
         d, h = c.hidden_size, c.intermediate_size
         self.heads = d // c.head_dim
+        self.xsa = c.xsa
+        self.gate = nn.Parameter(torch.zeros(self.heads**2)) if c.gated else None
         self.qkv, self.proj = nn.Linear(d, 3*d, False), nn.Linear(d, d, False)
         self.up, self.down = nn.Linear(d, h, False), nn.Linear(h, d, False)
         self.mix = nn.Parameter(torch.zeros(d))
@@ -38,10 +40,18 @@ class Block(nn.Module):
     def forward(self, x, start, cos, sin):
         b, t, d = x.shape
         x = x + self.mix.to(x.dtype)*start
-        q, k, v = self.qkv(norm(x)).view(b, t, 3, self.heads, -1).transpose(1, 3).unbind(2)
+        z = norm(x)
+        q, k, v = self.qkv(z).view(b, t, 3, self.heads, -1).transpose(1, 3).unbind(2)
         q = rotate(q, cos, sin)*self.gain.to(q.dtype)
         a = F.scaled_dot_product_attention(q, rotate(k, cos, sin), v, is_causal=True)
-        x = x + self.proj(a.transpose(1, 2).reshape(b, t, d))
+        if self.xsa:
+            u = F.normalize(v, dim=-1)
+            a = a - (a*u).sum(-1, keepdim=True)*u
+        a = a.transpose(1, 2)
+        if self.gate is not None:
+            gate = F.linear(z[..., :self.heads], self.gate.view(self.heads, self.heads))
+            a = a * (2*gate.sigmoid()).unsqueeze(-1)
+        x = x + self.proj(a.reshape(b, t, d))
         return x + self.down(F.relu(self.up(norm(x))).square())
 
 
@@ -54,8 +64,9 @@ class CauceLM(PreTrainedModel):
         super().__init__(config)
         c, d = config, config.hidden_size
         self.tokens = nn.Embedding(c.vocab_size, d)
+        self.lag = None if c.tie_word_embeddings else nn.Parameter(torch.zeros(d))
         self.layers = nn.ModuleList(Block(c) for _ in range(c.num_hidden_layers))
-        self.read = nn.Linear(d, d, False)
+        self.read = nn.Linear(d, d, False) if c.tie_word_embeddings else nn.Identity()
         self.head = nn.Linear(d, c.vocab_size, False)
         self.pointer = nn.Linear(d, 3*c.pointer, False)
         self.gate = nn.Linear(d, 1, False)
@@ -64,6 +75,8 @@ class CauceLM(PreTrainedModel):
             for proj in (layer.proj, layer.down):
                 nn.init.normal_(proj.weight, std=.02/(2*c.num_hidden_layers)**.5)
         nn.init.zeros_(self.gate.weight)
+        if not c.tie_word_embeddings:
+            nn.init.normal_(self.head.weight, std=.007)
 
     def _init_weights(self, module):
         if isinstance(module, (nn.Embedding, nn.Linear)):
@@ -80,9 +93,13 @@ class CauceLM(PreTrainedModel):
         half = self.config.head_dim // 2
         phase = pos[:, None] * 10000.**(-torch.arange(half, device=ids.device)/half)
         x = self.tokens(ids)
-        if torch.is_autocast_enabled(x.device.type):
+        if x.device.type != "meta" and torch.is_autocast_enabled(x.device.type):
             x = x.to(torch.get_autocast_dtype(x.device.type))
-        start = x = norm(x)
+        x = norm(x)
+        if self.lag is not None:
+            prev = F.pad(x[:, :-1], (0, 0, 1, 0))
+            x = x + self.lag.to(x.dtype)*prev*ids.ne(self.config.eos_token_id).unsqueeze(-1)
+        start = x
         cos, sin = phase.cos().to(x.dtype), phase.sin().to(x.dtype)
         for layer in self.layers:
             x = layer(x, start, cos, sin)

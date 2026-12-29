@@ -5,14 +5,17 @@ import unittest
 import torch
 from transformers import AutoModelForCausalLM
 
-from train import BATCH, CUTS, T, CauceConfig, CauceLM, Optim, budget
+from train import T, CauceConfig, CauceLM, Optim, budget, plan
 
 
 class CauceTests(unittest.TestCase):
+    libre = False
+
     def setUp(self):
         torch.manual_seed(101)
         self.model = CauceLM(CauceConfig(vocab_size=32, hidden_size=64, head_dim=16, num_hidden_layers=2,
-                                         intermediate_size=128, pointer=16))
+                                         intermediate_size=128, pointer=16, tie_word_embeddings=not self.libre,
+                                         xsa=self.libre, gated=self.libre))
         self.ids = torch.tensor([[1, 4, 7, 4, 7, 8, 1, 1], [1, 8, 8, 8, 1, 7, 7, 9]])
 
     def test_causal(self):
@@ -36,16 +39,22 @@ class CauceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.model.save_pretrained(d)
             net = AutoModelForCausalLM.from_pretrained(d, trust_remote_code=True)
-            self.assertIs(net.tokens.weight, net.head.weight)
+            self.assertEqual(net.tokens.weight is net.head.weight, not self.libre)
             torch.testing.assert_close(net(self.ids).logits, self.model(self.ids).logits)
 
     def test_budget(self):
+        batch, steps, cuts = plan(self.libre)
         with torch.device("meta"):
-            net = CauceLM(CauceConfig())
-            cost = budget(net, Optim(net))
+            net = CauceLM(CauceConfig(tie_word_embeddings=not self.libre, xsa=self.libre, gated=self.libre))
+            cost = budget(net, Optim(net, batch))
+        self.assertLessEqual(cost["flops_6nd"], 3*10**17)
         self.assertLessEqual(cost["flops"], 3*10**17)
         self.assertEqual(cost["tokens"], 500_000_000)
-        self.assertEqual([i*BATCH*T for i in CUTS], [p*5_000_000 for p in (10, 25, 50, 75, 100)])
+        self.assertEqual([i*batch*T for i in cuts], [p*5_000_000 for p in (10, 25, 50, 75, 100)])
+
+
+class LibreTests(CauceTests):
+    libre = True
 
 
 if __name__ == "__main__":

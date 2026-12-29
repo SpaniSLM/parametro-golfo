@@ -5,16 +5,18 @@ NS = 5
 
 
 class Optim:
-    def __init__(self, model):
+    def __init__(self, model, batch=100):
+        self.libre = not model.config.tie_word_embeddings
         self.groups, adam = {}, {}
         for name, p in model.named_parameters():
             if p.ndim == 2 and name.startswith(("layers.", "read.")):
                 self.groups.setdefault(tuple(p.shape), []).append(p)
             else:
-                lr = .008 if p.ndim != 2 else .0025 if name == "tokens.weight" else .0015
+                emb, head = (.01, .002) if self.libre else (.0025, .0015)
+                lr = .008 if p.ndim != 2 else emb if name == "tokens.weight" else head
                 adam.setdefault((lr, .1 if p.ndim == 2 else 0.), []).append(p)
         self.adam = torch.optim.AdamW([dict(params=g, peak=lr, weight_decay=wd) for (lr, wd), g in adam.items()],
-                                      betas=(.9, .96), fused=next(model.parameters()).is_cuda)
+                                      betas=(.9, .96**(batch/100)), fused=next(model.parameters()).is_cuda)
         self.buffers = [ps[0].new_zeros(len(ps), *shape) for shape, ps in self.groups.items()]
 
     def flops(self):
@@ -23,11 +25,12 @@ class Optim:
 
     @torch.no_grad()
     def step(self, i, steps):
-        scale = min((i+1)/100, 1., .03 + .97*(1-i/(steps-1))/.45)
+        warm, ramp = (60, 2000) if self.libre else (100, 3000)
+        scale = min((i+1)/warm, 1., .03 + .97*(1-i/(steps-1))/.45)
         for group in self.adam.param_groups:
             group["lr"] = group["peak"] * scale
         self.adam.step()
-        beta, lr = min(.95, .85 + i/3000), .014 * scale
+        beta, lr = min(.95, .85 + i/ramp), .014 * scale
         for buf, ((m, n), ps) in zip(self.buffers, self.groups.items(), strict=True):
             grad = torch.stack([p.grad for p in ps])
             buf.lerp_(grad, 1-beta)

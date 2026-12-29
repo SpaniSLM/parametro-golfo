@@ -17,8 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 TOKENIZER = ROOT / "tokenizer/spanislm-16k-baseline/tokenizer.json"
 DATA = "rubenfb23/parametro-golfo-train"
 REV = "afaac338583a34e7437504a26f2bfb12f7424285"
-BATCH, T, STEPS = 100, 1000, 5000
-CUTS = {STEPS*p//100: p for p in (10, 25, 50, 75, 100)}
+T = 1000
+
+
+def plan(libre):
+    batch = 50 if libre else 100
+    steps = 500000//batch
+    return batch, steps, {steps*p//100: p for p in (10, 25, 50, 75, 100)}
 
 
 def digest(path):
@@ -37,17 +42,22 @@ def rows():
 def budget(model, opt):
     c = model.config
     n = sum(p.numel() for p in model.parameters())
-    tokens = BATCH*T*STEPS
+    batch, steps, _ = plan(not c.tie_word_embeddings)
+    tokens = batch*T*steps
     # QK y AV causales, más QK de copia densa antes de enmascarar.
     attn = (T+1)*c.hidden_size*c.num_hidden_layers + T*c.pointer
-    parts = dict(modelo=6*n*tokens, atencion=6*attn*tokens, muon=opt.flops()*STEPS)
-    if sum(parts.values()) > 3*10**17 or tokens > 500_000_000:
+    # La tabla de entrada independiente se indexa. La matriz de salida sí se multiplica.
+    lookup = 0 if c.tie_word_embeddings else model.tokens.weight.numel()
+    parts = dict(modelo=6*(n-lookup)*tokens, atencion=6*attn*tokens, muon=opt.flops()*steps)
+    if max(6*n*tokens, sum(parts.values())) > 3*10**17 or tokens > 500_000_000:
         raise ValueError("Fuera del presupuesto de MiniGolfo")
-    return dict(parametros=n, activos=n, tokens=tokens, flops=sum(parts.values()), desglose=parts)
+    return dict(parametros=n, activos=n, tokens=tokens, flops_6nd=6*n*tokens, flops=sum(parts.values()), desglose=parts)
 
 
-def train(out, seed, micro, stop, compile_blocks):
-    if micro < 1 or BATCH % micro or not 1 <= stop <= STEPS:
+def train(out, seed, micro, stop, compile_blocks, libre):
+    batch_size, steps, cuts = plan(libre)
+    stop = steps if stop is None else stop
+    if micro < 1 or batch_size % micro or not 1 <= stop <= steps:
         raise ValueError("Microlote o paso final inválido")
     if digest(TOKENIZER) != "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55":
         raise ValueError("Tokenizador incorrecto")
@@ -55,9 +65,10 @@ def train(out, seed, micro, stop, compile_blocks):
                                   clean_up_tokenization_spaces=False)
     data = rows()
     torch.manual_seed(seed)
-    net = CauceLM(CauceConfig()).cuda().train()
-    opt = Optim(net)
-    cfg = dict(semilla=seed, lote=BATCH, micro=micro, contexto=T, pasos=STEPS, compilar=compile_blocks,
+    config = CauceConfig(tie_word_embeddings=False, xsa=True, gated=True) if libre else CauceConfig()
+    net = CauceLM(config).cuda().train()
+    opt = Optim(net, batch_size)
+    cfg = dict(semilla=seed, lote=batch_size, micro=micro, contexto=T, pasos=steps, compilar=compile_blocks, libre=libre,
                dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
                codigo={f: digest(Path(__file__).with_name(f)) for f in ("train.py", "modeling_cauce.py", "optim.py")},
                **budget(net, opt))
@@ -91,36 +102,36 @@ def train(out, seed, micro, stop, compile_blocks):
             step = i+1
             net.zero_grad(set_to_none=True)
             loss = torch.zeros((), device="cuda")
-            for chunk in data[i*BATCH:step*BATCH].split(micro):
+            for chunk in data[i*batch_size:step*batch_size].split(micro):
                 batch = chunk.to("cuda", dtype=torch.long, non_blocking=True)
                 with torch.autocast("cuda", torch.bfloat16):
-                    part = net.objective(batch[:, :-1], batch[:, 1:]) * (micro/BATCH)
+                    part = net.objective(batch[:, :-1], batch[:, 1:]) * (micro/batch_size)
                 part.backward()
                 loss += part.detach()
             grad = torch.nn.utils.clip_grad_norm_(net.parameters(), 1., error_if_nonfinite=True)
-            lr = opt.step(i, STEPS)
-            if step <= 3 or step % 25 == 0 or step in CUTS or step == stop:
+            lr = opt.step(i, steps)
+            if step <= 3 or step % 25 == 0 or step in cuts or step == stop:
                 torch.cuda.synchronize()
                 elapsed = time.monotonic()-t0
-                rec = dict(paso=step, tokens=step*BATCH*T, perdida=loss.item(), grad=grad.item(), lr=lr,
+                rec = dict(paso=step, tokens=step*batch_size*T, perdida=loss.item(), grad=grad.item(), lr=lr,
                            segundos=elapsed, vram_gib=torch.cuda.max_memory_allocated()/2**30)
                 line = json.dumps(rec, allow_nan=False)
                 print(line, file=stream)
                 print(line, flush=True)
-            if step in CUTS or step == stop:
-                name = f"ck_{CUTS[step]:03d}" if step in CUTS else f"prueba_{step}"
+            if step in cuts or step == stop:
+                name = f"ck_{cuts[step]:03d}" if step in cuts else f"prueba_{step}"
                 tmp = out/(name+".tmp")
                 net.save_pretrained(tmp)
                 tok.save_pretrained(tmp)
                 tmp.rename(out/name)
-                if step != STEPS:
+                if step != steps:
                     torch.save(dict(cfg=cfg, step=step, elapsed=elapsed, model=net.state_dict(),
                                     adam=opt.adam.state_dict(), muon=opt.buffers), out/"resume.tmp")
                     (out/"resume.tmp").replace(resume)
                 print("checkpoint", name, flush=True)
-    if stop == STEPS and start < stop:
+    if stop == steps and start < stop:
         summary = dict(**cfg, segundos=elapsed, horas_gpu=elapsed/3600, tokens_por_s=round(cfg["tokens"]/elapsed),
-                       vram_max_gib=rec["vram_gib"])
+                       vram_max_gib=max(json.loads(line)["vram_gib"] for line in log.read_text().splitlines()))
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))
         print(json.dumps(summary), flush=True)
 
@@ -129,9 +140,11 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--semilla", type=int, default=101)
     ap.add_argument("--micro", type=int, default=50)
-    ap.add_argument("--hasta", type=int, default=STEPS)
+    ap.add_argument("--hasta", type=int)
+    ap.add_argument("--libre", action="store_true")
     ap.add_argument("--salida", type=Path)
     ap.add_argument("--sin-compilar", action="store_true")
     args = ap.parse_args()
-    train(args.salida or ROOT/f"resultados/cauce/s{args.semilla}", args.semilla, args.micro,
-          args.hasta, not args.sin_compilar)
+    name = "cauce-libre" if args.libre else "cauce"
+    train(args.salida or ROOT/f"resultados/{name}/s{args.semilla}", args.semilla, args.micro,
+          args.hasta, not args.sin_compilar, args.libre)
