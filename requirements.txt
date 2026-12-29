@@ -1,0 +1,7 @@
+# Dependencias comunes de Python para entrenamiento, evaluacion y pruebas.
+# PyTorch se instala aparte segun el entorno de CUDA o CPU.
+lm_eval[hf]==0.4.13
+transformers==4.57.6
+datasets<4.5
+pyarrow
+numpy

@@ -85,6 +85,17 @@ python evals/bpb_heldout/tools/bpb_ponderado.py resultados/NOMBRE
 
 `prefix_token_id` es el token que el modelo vio delante de cada documento al entrenar. En este dataset cada documento termina en `<eos>` y `<bos>` no aparece, así que es 1. Usa una carpeta nueva por checkpoint. Las verificaciones y el resto de detalles están en [AGENTS.md](AGENTS.md).
 
+### Docker
+
+Si prefieres un entorno aislado y reproducible con CUDA 13.2 y Python 3.12, puedes construir la imagen del repositorio y montar `resultados/` para guardar los checkpoints.
+
+```bash
+docker build -t parametro-golfo .
+docker run --rm -it --gpus all --ipc=host -v "$PWD/resultados:/workspace/resultados" parametro-golfo
+```
+
+Si tu servidor usa otra versión de CUDA, puedes sobrescribir `CUDA_IMAGE`, `TORCH_VERSION` y `TORCH_INDEX_URL` con `--build-arg`.
+
 ### El examen
 
 Son 600 documentos de boletines oficiales (BOE, DOGC, DOG y BOPV) y artículos recientes de Wikipedia. No salen de FineWeb-2 ni de FineWiki, están congelados con sha256 y no se pueden usar para entrenar. Consulta la [guía de evaluación](evals/bpb_heldout/README.md) y el [manifiesto](evals/bpb_heldout/data/manifest.json).
