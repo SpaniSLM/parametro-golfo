@@ -1,0 +1,62 @@
+{
+ "nombre": "normuon-101",
+ "autores": [
+  "maarcoscuesta18"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Compara NorMuon con QKV fusionada frente a AdamW en el mismo GPT denso.",
+ "cambios": [
+  "NorMuon para las matrices de los bloques y AdamW para el embedding compartido, los sesgos y LayerNorm."
+ ],
+ "codigo": "https://github.com/maarcoscuesta18/parametro-golfo/commit/97950d86320824236d286d201b49082b05ccb0a4",
+ "pesos": {
+  "repo": "RELLENAR",
+  "revision": "RELLENAR"
+ },
+ "parametros": {
+  "totales": 97638912,
+  "activos": 97638912
+ },
+ "tokens": 499968000,
+ "flops": 292897989328896000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "horas_gpu": 2.34,
+ "tokens_por_s": 237037,
+ "vram_max_gb": 10.72,
+ "hiperparametros": {
+  "optimizador": "normuon",
+  "optim": {
+   "lr": 0.0006,
+   "betas": [
+    0.9,
+    0.95
+   ],
+   "weight_decay": 0.1,
+   "matrix": {
+    "lr": 0.0006,
+    "momentum": 0.95,
+    "ns_steps": 5,
+    "beta2": 0.95
+   }
+  },
+  "batch": 128,
+  "contexto": 1000,
+  "arquitectura": {
+   "layers": 12,
+   "width": 768,
+   "heads": 12,
+   "mlp": 3072
+  },
+  "warmup": 0.02,
+  "floor": 0.1,
+  "clip": 1.0,
+  "microbatch": 16,
+  "precision": "bf16",
+  "pasos": 3906,
+  "gpus": 4
+ }
+}
