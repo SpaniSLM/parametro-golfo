@@ -10,7 +10,7 @@ class Optim:
         self.lexico = bool(model.config.pairs)
         self.groups, adam = {}, {}
         for name, p in model.named_parameters():
-            if p.ndim == 2 and name.startswith(("layers.", "read.")):
+            if p.ndim == 2 and not name.endswith("router.weight") and name.startswith(("layers.", "read.")):
                 self.groups.setdefault(tuple(p.shape), []).append(p)
             else:
                 emb, head = (.007, .0014) if self.lexico else (.01, .002) if self.libre else (.0025, .0015)

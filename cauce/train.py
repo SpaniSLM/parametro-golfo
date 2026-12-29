@@ -50,20 +50,28 @@ def budget(model, opt):
     lookup = 0 if c.tie_word_embeddings else model.tokens.weight.numel()
     if c.pairs:
         lookup += model.pairs.weight.numel()
-    parts = dict(modelo=6*(n-lookup)*tokens, atencion=6*attn*tokens, muon=opt.flops()*steps)
+    sparse = [l for l in model.layers if l.router is not None]
+    router = sum(l.router.weight.numel() for l in sparse)
+    # Una pareja de proyecciones por token. Muon actualiza todas.
+    active = n - sum(2*(len(l.expand)-1)*l.up.weight.numel() for l in sparse)
+    parts = dict(modelo=6*(active-lookup-router)*tokens, atencion=6*attn*tokens, muon=opt.flops()*steps)
+    if sparse:
+        parts.update(router=6*router*tokens)
     if c.pairs:
         parts.update(ema=3*n*steps, indices=16*tokens)
-    if max(6*n*tokens, sum(parts.values())) > 3*10**17 or tokens > 500_000_000:
+    if max(6*active*tokens, sum(parts.values())) > 3*10**17 or tokens > 500_000_000:
         raise ValueError("Fuera del presupuesto de MiniGolfo")
-    return dict(parametros=n, activos=n, tokens=tokens, flops_6nd=6*n*tokens, flops=sum(parts.values()), desglose=parts)
+    return dict(parametros=n, activos=active, tokens=tokens, flops_6nd=6*active*tokens, flops=sum(parts.values()), desglose=parts)
 
 
-def configuration(libre, lexico=False):
+def configuration(libre, lexico=False, expertos=False):
     extra = dict(intermediate_size=2176, pairs=65536) if lexico else {}
+    if expertos:
+        extra.update(expertos=True, intermediate_size=1920 if lexico else 2304)
     return CauceConfig(tie_word_embeddings=not libre, xsa=libre, gated=libre, **extra)
 
 
-def train(out, seed, micro, stop, compile_blocks, libre, lexico):
+def train(out, seed, micro, stop, compile_blocks, libre, lexico, expertos=False):
     batch_size, steps, cuts = plan(libre, lexico)
     stop = steps if stop is None else stop
     if micro < 1 or batch_size % micro or not 1 <= stop <= steps:
@@ -74,11 +82,11 @@ def train(out, seed, micro, stop, compile_blocks, libre, lexico):
                                   clean_up_tokenization_spaces=False)
     data = rows()
     torch.manual_seed(seed)
-    net = CauceLM(configuration(libre, lexico)).cuda().train()
+    net = CauceLM(configuration(libre, lexico, expertos)).cuda().train()
     ema = {k: v.clone() for k, v in net.state_dict().items()} if lexico else None
     opt = Optim(net, batch_size)
     cfg = dict(semilla=seed, lote=batch_size, micro=micro, contexto=T, pasos=steps, compilar=compile_blocks, libre=libre,
-               lexico=lexico, dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
+               lexico=lexico, expertos=expertos, dataset=DATA, revision=REV, gpu=torch.cuda.get_device_name(), torch=str(torch.__version__),
                codigo={f: digest(Path(__file__).with_name(f)) for f in ("train.py", "modeling_cauce.py", "optim.py")},
                **budget(net, opt))
     out.mkdir(exist_ok=True, parents=True)
@@ -156,11 +164,14 @@ if __name__ == "__main__":
     ap.add_argument("--micro", type=int)
     ap.add_argument("--hasta", type=int)
     ap.add_argument("--libre", action="store_true")
+    ap.add_argument("--expertos", action="store_true")
     ap.add_argument("--lexico", action="store_true")
     ap.add_argument("--salida", type=Path)
     ap.add_argument("--sin-compilar", action="store_true")
     args = ap.parse_args()
     name = "cauce-lexico" if args.lexico else "cauce-libre" if args.libre else "cauce"
+    if args.expertos:
+        name = "cauce-lexico-expertos" if args.lexico else "cauce-expertos"
     micro = args.micro if args.micro is not None else 25 if args.lexico else 50
     train(args.salida or ROOT/f"resultados/{name}/s{args.semilla}", args.semilla, micro,
-          args.hasta, not args.sin_compilar, args.libre or args.lexico, args.lexico)
+          args.hasta, not args.sin_compilar, args.libre or args.lexico or args.expertos, args.lexico, args.expertos)

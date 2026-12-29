@@ -2,6 +2,35 @@
 
 Cauce combina dos formas de predecir el siguiente token. Un Transformer propone una distribución sobre el vocabulario. Un puntero reparte probabilidad entre los tokens ya leídos del mismo documento. Una puerta aprendida mezcla las dos distribuciones. Si un nombre aparece varias veces, el puntero suma la masa de cada aparición.
 
+## Cauce Expertos · semilla 101
+
+**1,0376 BPB ponderado a 500 M de tokens.** Son 0,1312 BPB menos que el GPT-98M (−11,22 %) y 0,0010 menos que Cauce Léxico con la misma semilla. La mejora del agregado a 500 M llega en el último corte. Es menor que la dispersión de Léxico entre semillas y en gallego se pierden 0,0010 BPB. La comparación recoge tanto el cambio de anchura como el enrutamiento.
+
+| Corte y pesos | ES | CA | GL | EU | Expertos | GPT-98M | Δ | lm-eval |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [10 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/ck_010.zip) | 1,1252 | 1,2619 | 1,3198 | 1,4612 | 1,2587 | 1,8543 | −0,5956 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/results_ck_010.json) |
+| [25 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/ck_025.zip) | 1,0464 | 1,1736 | 1,2315 | 1,3613 | 1,1718 | 1,4128 | −0,2410 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/results_ck_025.json) |
+| [50 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/ck_050.zip) | 1,0088 | 1,1237 | 1,1837 | 1,3055 | 1,1261 | 1,2650 | −0,1389 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/results_ck_050.json) |
+| [75 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/ck_075.zip) | 0,9740 | 1,0827 | 1,1457 | 1,2579 | 1,0868 | 1,1976 | −0,1108 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/results_ck_075.json) |
+| [100 %](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/ck_100.zip) | 0,9339 | 1,0342 | 1,0920 | 1,1943 | 1,0376 | 1,1688 | −0,1312 | [JSON](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/results_ck_100.json) |
+
+[Archivos de Expertos](https://github.com/EduardGilM/parametro-golfo/releases/tag/cauce-expertos-s101) · [SHA-256](https://github.com/EduardGilM/parametro-golfo/releases/download/cauce-expertos-s101/SHA256SUMS) · [Resumen](resumen_expertos.json)
+
+Seis de los doce bloques sustituyen el MLP denso por una rama compartida de 960 unidades y cuatro expertos de otras 960. Cada token elige el de mayor puntuación mediante una proyección lineal. La salida del experto se pondera con el doble de la sigmoide de su puntuación. El encaminamiento no descarta tokens ni depende de la capacidad del lote.
+
+Los seis bloques restantes usan MLP de 1.920 unidades. Se añade al objetivo la suma de las pérdidas de equilibrio de carga de los seis enrutadores multiplicada por 0,001. El enrutador usa AdamW con pico 0,0014. Las dos proyecciones de todos los expertos se actualizan con Muon. Se mantienen los 20.000 pasos de 25 filas, la media de pesos y el resto de ajustes de Léxico.
+
+Son 119.831.632 parámetros totales y 93.289.552 activos por token al descontar los tres expertos no elegidos de cada bloque disperso. La estimación 6 × activos × tokens da 279.868.656.000.000.000 FLOPs. El recuento por operaciones incluye 229.481.712.000.000.000 de proyecciones y escalas, 55.296.000.000.000 de enrutamiento, 27.867.648.000.000.000 de atención y copia, 36.419.980.492.800.000 de Muon para todos los expertos y matrices densas y 7.197.897.920.000 de promedio e índices. Total de **293.831.834.390.720.000 FLOPs**.
+
+Una H200, 1166,77 s de entrenamiento (0,3241 h de GPU), 428.532 tokens/s y 15,59 GiB asignados de pico al entrenador. Se usa el mismo entorno y bucle de evaluación de abajo.
+
+```bash
+python cauce/train.py --lexico --expertos --semilla 101 --micro 25
+run=resultados/cauce-lexico-expertos/s101
+```
+
+El enrutamiento a un experto y el equilibrio de carga se inspiran en [Switch Transformers](https://arxiv.org/abs/2101.03961). El experto compartido toma como referencia [DeepSeekMoE](https://arxiv.org/abs/2401.06066). [Receta anterior con sus fuentes exactas](https://github.com/EduardGilM/parametro-golfo/tree/ab20aa9bd5613e848d2ba54f68bcc8bc413c8627/cauce).
+
 ## Cauce Léxico · semilla 101
 
 **1,0387 BPB ponderado a 500 M de tokens.** Son 0,1301 BPB menos que el GPT-98M (−11,13 %) y 0,0074 menos que Cauce Libre con la misma semilla. El cambio combina memoria de pares, una puntuación de copia más concentrada, el tamaño del lote y la media de pesos. El resultado corresponde a la receta completa.
