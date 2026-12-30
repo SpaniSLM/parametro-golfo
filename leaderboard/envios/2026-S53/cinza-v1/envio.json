@@ -4,7 +4,7 @@
   "xoelrdgz"
  ],
  "semana": "2026-S53",
- "base": "2026-S53/lume-98m",
+ "base": "baseline",
  "aporta": "Transformer denso 16L d=640 (GQA 2:1, lm_head desacoplado) sobre la base de Lume con memoria léxica de bigramas/trigramas y cabeza de copia causal probabilística de sufijos 1-3 (1,0508 BPB).",
  "cambios": [
   "Geometría 16L d=640 con GQA 2:1 (10 Q / 5 KV), SwiGLU 1792, lm_head desacoplado y proyecciones fusionadas kv_proj/gate_up con Split Muon",
