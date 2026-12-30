@@ -1,0 +1,42 @@
+{
+ "nombre": "lume-98m",
+ "autores": [
+  "xoelrdgz"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer denso puro de 97,7 M con Canon Conv1d causal (k=4), Value Residual (v0), U-Net skips, residual x0, puerta SDPA por cabeza y Muon con QKV separado (1,0729 BPB).",
+ "cambios": [
+  "Bloques modernos (RMSNorm, QK-Norm, SwiGLU 2048) con Canon Conv1d causal depthwise k=4 antes de atención y MLP",
+  "Value Residual (v0 por cabeza), U-Net skips simétricos, residual x0 por capa y puerta de salida SDPA por cabeza",
+  "Optimizador Muon (Newton-Schulz, Q/K/V ortogonalizados por separado) en matrices 2D ocultas + AdamW sin decay en Canon/escalares/normas",
+  "Lote 32 (15.625 pasos), schedule WSD (warmup 2 %, decay 30 %) y EMA (0,995) en el último 20 %"
+ ],
+ "codigo": "https://github.com/xoelrdgz/parametro-golfo/commit/a0322d76e6a4bd092db77689949720a00d2111af",
+ "pesos": {
+  "repo": "xoelrdgz/lume-98m-s101",
+  "revision": "069ea4cb367e77f63623c28132099678326704c3"
+ },
+ "parametros": {
+  "totales": 97722928,
+  "activos": 97722928
+ },
+ "tokens": 500000000,
+ "flops": 293507472000000000,
+ "como_se_cuentan_los_flops": "6ND (293.168.784.000.000.000) + reserva explícita 3x forward de Canon depthwise k=4 (221.184e9), U-Net skips (13.824e9), ValueRes (38.016e9), x0_res (38.016e9) y attn_gate (27.648e9).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "1x NVIDIA L4 (24 GB)",
+ "horas_gpu": 4.72,
+ "tokens_por_s": 29429,
+ "vram_max_gb": 12.34,
+ "hiperparametros": {
+  "arquitectura": "12L, d=768, 12 cabezas, SwiGLU=2048, Canon k=4, ValueRes, U-Net skips, x0_res, attn_gate",
+  "optimizador": "Muon (lr=2e-3, wd=0.05, Split QKV) + AdamW (lr=1.5e-3, wd=0 en Canon/normas/escalares)",
+  "calendario": "WSD (warmup 2%, decay coseno 30%, floor 0.05) + EMA 0.995 desde el 80%",
+  "lote": 32,
+  "pasos": 15625,
+  "contexto": 1000,
+  "precision": "BF16 + torch.compile"
+ }
+}
