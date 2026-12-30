@@ -53,12 +53,13 @@ def audit(net, steps):
     attn = 6*tokens*(c.num_hidden_layers*c.hidden_size*(LENGTH+1) + c.pointer*LENGTH)
     muon = 0
     for name, p in net.blocks.named_parameters():
-        if p.ndim == 2 and not name.endswith(".gate"):
+        if p.ndim == 2 and not name.endswith((".gate", ".history")):
             a, b = sorted(p.shape)
             muon += NS*steps*(6*a*a*b + 4*a**3)
     detail = dict(matrices=6*tokens*dense, atencion_y_recuperacion=attn, muon=muon)
     # Cota conservadora para el direccionamiento, comparación y escritura enteros.
     detail["transiciones"] = 512*tokens
+    detail["diferencias"] = 32*tokens*c.num_hidden_layers*c.hidden_size
     slots = len(ORDERS) * (1 << BITS)
     if max(sum(detail.values()), 6*tokens*(params+len(ORDERS))) > 3*10**17:
         raise ValueError("Exceso de presupuesto")
@@ -72,7 +73,7 @@ def optimizers(net):
     groups = {}
     matrices = []
     for name, p in net.named_parameters():
-        if name.startswith("blocks.") and p.ndim == 2 and not name.endswith(".gate"):
+        if name.startswith("blocks.") and p.ndim == 2 and not name.endswith((".gate", ".history")):
             matrices.append(p)
             continue
         lr = {"emb": .007, "mem": .006, "readout": .0015, "lex": .001,
@@ -222,9 +223,13 @@ def main():
                 (out/"resume.tmp").replace(resume)
             if world > 1:
                 dist.barrier()
+            if done == int(os.getenv("BRETEMA_STOP", "0")) and done < total:
+                if world > 1:
+                    dist.destroy_process_group()
+                return
     if rank == 0:
         seconds = elapsed + time.monotonic()-t0
-        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v5",
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v6",
                        segundos=seconds, horas_gpu=world*seconds/3600,
                        tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))

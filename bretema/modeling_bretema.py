@@ -11,7 +11,7 @@ from transformers.modeling_outputs import CausalLMOutput
 class BretemaConfig(PretrainedConfig):
     model_type = "bretema"
 
-    def __init__(self, width=768, layers=12, heads=12, mlp=2048, vocab_size=16384,
+    def __init__(self, width=640, layers=16, heads=10, mlp=1920, vocab_size=16384,
                  buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, transition_bits=0, **kwargs):
         kwargs.setdefault("tie_word_embeddings", False)
         kwargs.setdefault("bos_token_id", 0)
@@ -90,9 +90,17 @@ class Layer(nn.Module):
         self.mix = nn.Parameter(torch.tensor([1., 0.]))
         self.filter = nn.Parameter(torch.full((self.h,), 0.6))
         self.gate = nn.Parameter(torch.zeros(self.h, self.h))
+        self.history = nn.Parameter(torch.zeros(2, d))
         self.scale = nn.Parameter(torch.ones(self.h))
 
-    def forward(self, x, initial, cos, sin):
+    def contextual(self, x, edges):
+        # Dos diferencias hacia atrás con soporte acotado al documento.
+        one = F.pad(x[:, :-1], (0, 0, 1, 0))
+        two = F.pad(one[:, :-1], (0, 0, 1, 0))
+        a, b = (.5*self.history.tanh()).unbind()
+        return x + a*(one-x)*edges[0] + b*(two-one)*edges[1]
+
+    def forward(self, x, initial, cos, sin, edges):
         b, t, d = x.shape
         x = self.mix[0]*x + self.mix[1]*initial
         q, k, v = self.qkv(norm(x)).view(b, t, 3, self.h, d//self.h).permute(2, 0, 3, 1, 4).unbind()
@@ -104,7 +112,7 @@ class Layer(nn.Module):
         gate = 2*F.linear(norm(x[..., :self.h]), self.gate).sigmoid()
         a = a*gate.transpose(1,2).unsqueeze(-1)
         x = x + self.out(a.transpose(1, 2).reshape(b, t, d))
-        return x + self.down(F.relu(self.up(norm(x))).square())
+        return x + self.down(F.relu(self.up(self.contextual(norm(x), edges))).square())
 
 
 class BretemaLM(PreTrainedModel):
@@ -119,7 +127,7 @@ class BretemaLM(PreTrainedModel):
         self.lex = nn.Linear(len(c.buckets)*c.lexical, d, bias=False)
         self.blend = nn.Linear(d, len(c.buckets), bias=False)
         self.blocks = nn.ModuleList(Layer(c) for _ in range(c.num_hidden_layers))
-        self.skip = nn.Parameter(torch.zeros(c.num_hidden_layers//2))
+        self.skip = nn.Parameter(torch.zeros(c.num_hidden_layers//2, d))
         self.readout = nn.Linear(d, c.vocab_size, bias=False)
         self.retrieve = nn.Linear(d, 2*c.pointer, bias=False)
         self.predecessor = nn.Linear(d, c.pointer, bias=False)
@@ -176,11 +184,13 @@ class BretemaLM(PreTrainedModel):
         phase = torch.outer(torch.arange(ids.size(1), device=x.device).float(), freq)
         dtype = torch.get_autocast_dtype("cuda") if torch.is_autocast_enabled() else x.dtype
         cos, sin = phase.cos().to(dtype), phase.sin().to(dtype)
+        edge = within & (lag(ids) >= 0)
+        edges = (edge.unsqueeze(-1), (edge & F.pad(edge[:, :-1],(1,0))).unsqueeze(-1))
         stack = []
         for i, block in enumerate(self.blocks):
             if i >= len(self.blocks)-len(self.skip):
                 x = x + self.skip[i-len(self.blocks)]*stack.pop()
-            x = block(x, initial, cos, sin)
+            x = block(x, initial, cos, sin, edges)
             if i < len(self.skip):
                 stack.append(x)
         return norm(x)
