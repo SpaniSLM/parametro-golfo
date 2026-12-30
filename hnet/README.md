@@ -81,3 +81,22 @@ done
 ```
 
 Los checkpoints incorporan el código local de [modeling_hnet.py](modeling_hnet.py). Revisa ese archivo antes de habilitar `trust_remote_code` en otras copias. Se conserva la [licencia MIT de H-Net](LICENCIA-hnet.txt).
+
+## Router y pérdida por paso
+
+[registro.py](registro.py) lee el `log.jsonl` del entrenamiento y compara la tasa del router (`rate`) con la pérdida de entrenamiento (`nll`). Solo usa la biblioteca estándar. La gráfica opcional necesita matplotlib.
+
+```bash
+python hnet/registro.py resultados/hnet/mini-s101/log.jsonl --json router.json --grafica router.png
+python hnet/test_registro.py -v
+```
+
+`rate` es la fracción de scores por encima del umbral. El umbral se acerca un 20 % a la mediana de los scores en cada paso. La compresión aplicada es siempre la mitad, porque `boundaries()` conserva 10 de cada 20 posiciones.
+
+En el registro de esta ejecución, que está en el paquete de evidencias, hay 3.906 pasos consecutivos. Sus tokens y FLOPs coinciden con el resumen.
+
+- `rate` se mantiene entre 0,41 y 0,57 y no tiene picos, con el criterio de |z| > 6 sobre la mediana de ±50 pasos.
+- La nll tiene tres saltos frente a los 50 pasos previos, en los pasos 308, 568 y 2.766.
+- Los cambios de `rate` y de nll entre pasos están correlacionados (+0,68), y se mantiene sin tendencia (+0,54).
+
+El score del router aprende a predecir la sorpresa, así que los lotes más difíciles tienden a pedir más posiciones de las que deja la cuota. Como el orden de los datos es fijo, esta ejecución no permite separar el efecto del contenido del lote del efecto del router.
