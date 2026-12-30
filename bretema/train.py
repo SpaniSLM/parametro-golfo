@@ -20,8 +20,8 @@ from .modeling_bretema import BretemaConfig, BretemaLM
 DATASET = "rubenfb23/parametro-golfo-train"
 REV = "afaac338583a34e7437504a26f2bfb12f7424285"
 SHA = "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766"
-BATCH, LENGTH, STEPS = 40, 1000, 12500
-NS = 4
+BATCH, LENGTH, STEPS = 20, 1000, 25000
+NS = 3
 
 
 def corpus(rank):
@@ -31,12 +31,14 @@ def corpus(rank):
         with path.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != SHA:
                 raise ValueError("El parquet no coincide con la revisión oficial")
-    table = pq.read_table(path, columns=["tokens", "lang"])
+    table = pq.read_table(path, columns=["tokens", "lang", "source"])
     rows = table["tokens"].combine_chunks().flatten().to_numpy().reshape(-1, LENGTH+1)
     langs = table["lang"].to_pylist()
     assert rows.shape == (STEPS*BATCH, LENGTH+1)
     assert [langs.count(l) for l in ("es", "ca", "gl", "eu")] == [350000, 50000, 50000, 50000]
-    return rows, np.array([l == "es" for l in langs])
+    sources = table["source"].to_pylist()
+    assert sources.count("wiki") == 100000 and sources.count("web") == 400000
+    return rows, np.array([l == "es" for l in langs]), np.array([s == "wiki" for s in sources])
 
 
 def audit(net, steps):
@@ -47,8 +49,8 @@ def audit(net, steps):
     # Dos productos por capa causal y un producto completo para la recuperación.
     attn = 6*tokens*(c.num_hidden_layers*c.hidden_size*(LENGTH+1) + c.pointer*LENGTH)
     muon = 0
-    for p in net.blocks.parameters():
-        if p.ndim == 2:
+    for name, p in net.blocks.named_parameters():
+        if p.ndim == 2 and not name.endswith(".gate"):
             a, b = sorted(p.shape)
             muon += NS*steps*(6*a*a*b + 4*a**3)
     detail = dict(matrices=6*tokens*dense, atencion_y_recuperacion=attn, muon=muon)
@@ -62,15 +64,15 @@ def optimizers(net):
     groups = {}
     matrices = []
     for name, p in net.named_parameters():
-        if name.startswith("blocks.") and p.ndim == 2:
+        if name.startswith("blocks.") and p.ndim == 2 and not name.endswith(".gate"):
             matrices.append(p)
             continue
-        lr = {"emb": .009, "mem": .006, "readout": .002, "lex": .001,
-              "retrieve": .001, "blend": .001, "router": .001}.get(name.split(".")[0], .005)
+        lr = {"emb": .007, "mem": .006, "readout": .0015, "lex": .001,
+              "predecessor": .001, "retrieve": .001, "blend": .001, "router": .001}.get(name.split(".")[0], .005)
         groups.setdefault(lr, []).append(p)
     adam = torch.optim.AdamW([dict(params=ps, lr=lr) for lr, ps in groups.items()],
-                             fused=True, betas=(.9, .98), weight_decay=.01)
-    muon = torch.optim.Muon(matrices, lr=.012, momentum=.95, weight_decay=.02, ns_steps=NS)
+                             fused=True, betas=(.9, .99), weight_decay=.01)
+    muon = torch.optim.Muon(matrices, lr=.010, momentum=.95, weight_decay=.02, ns_steps=NS)
     for group in adam.param_groups + muon.param_groups:
         group["peak"] = group["lr"]
     return adam, muon
@@ -107,7 +109,7 @@ def main():
     args = parser.parse_args()
     total = STEPS if args.pasos is None else args.pasos
     if not 10 <= total <= STEPS or not 0 <= args.alpha <= 1:
-        parser.error("Se esperan 10 a 12500 pasos y alpha entre 0 y 1")
+        parser.error("Se esperan 10 a 25000 pasos y alpha entre 0 y 1")
     out = args.salida
     rank = int(os.environ.get("LOCAL_RANK", 0))
     world = int(os.environ.get("WORLD_SIZE", 1))
@@ -129,7 +131,7 @@ def main():
         if dest.exists() and json.loads(dest.read_text()) != config:
             raise ValueError("Configuración incompatible")
         dest.write_text(json.dumps(config, indent=2))
-    rows, es = corpus(rank)
+    rows, es, wiki = corpus(rank)
     adam, muon = optimizers(net)
     ema = copy.deepcopy(net).requires_grad_(False) if rank == 0 else None
     start, elapsed = 0, 0.
@@ -160,7 +162,11 @@ def main():
         ids = torch.from_numpy(rows[sl].astype(np.int64)).cuda()
         alpha = args.alpha*min(1., frac/.6)
         a, b = (4/7)**alpha, 2**alpha
-        weights = torch.tensor(np.where(es[sl], a, b)/(.7*a+.3*b), device="cuda", dtype=torch.float32)
+        # La masa nominal de FineWiki sube del 20 al 45 % entre el 60 y el 85 %.
+        fraction = .20 + min(.25, max(0., frac-.60))
+        factor_source = np.where(wiki[sl], fraction/.20, (1-fraction)/.80)
+        weights = torch.tensor(factor_source*np.where(es[sl], a, b)/(.7*a+.3*b),
+                               device="cuda", dtype=torch.float32)
         net.zero_grad(set_to_none=True)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             loss = model(ids[:, :-1], labels=ids[:, 1:], row_weights=weights)
@@ -170,7 +176,7 @@ def main():
         adam.step()
         if rank == 0:
             with torch.no_grad():
-                torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), max(.008, 1/done))
+                torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), max(.004, 1/done))
         losses += loss.detach()
         if done % 25 == 0 or done in cuts or done == 1:
             if world > 1:
@@ -187,7 +193,7 @@ def main():
                     print(json.dumps(line), file=log)
             last, mark = done, time.monotonic()
             losses.zero_()
-        if done in cuts or done % 500 == 0:
+        if done in cuts or done % 1250 == 0:
             if rank == 0:
                 if done in cuts:
                     export(ema, out/f"ck_{cuts[done]:03d}")
@@ -199,7 +205,7 @@ def main():
                 dist.barrier()
     if rank == 0:
         seconds = elapsed + time.monotonic()-t0
-        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v21" if args.doble_par else "bretema",
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v23" if args.doble_par else "bretema",
                        segundos=seconds, horas_gpu=world*seconds/3600,
                        tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))

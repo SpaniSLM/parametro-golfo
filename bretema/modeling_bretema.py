@@ -68,6 +68,8 @@ class Layer(nn.Module):
         self.up = nn.Linear(d, cfg.mlp, bias=False)
         self.down = nn.Linear(cfg.mlp, d, bias=False)
         self.mix = nn.Parameter(torch.tensor([1., 0.]))
+        self.filter = nn.Parameter(torch.full((self.h,), 0.6))
+        self.gate = nn.Parameter(torch.zeros(self.h, self.h))
         self.scale = nn.Parameter(torch.ones(self.h))
 
     def forward(self, x, initial, cos, sin):
@@ -77,6 +79,10 @@ class Layer(nn.Module):
         q = rotate(norm(q), cos, sin) * self.scale.to(v.dtype)[None, :, None, None]
         k = rotate(norm(k), cos, sin)
         a = F.scaled_dot_product_attention(q.to(v.dtype), k.to(v.dtype), v, is_causal=True)
+        direction = F.normalize(v, dim=-1, eps=1e-6)
+        a = a - self.filter.to(a.dtype)[None,:,None,None]*(a*direction).sum(-1, keepdim=True)*direction
+        gate = 2*F.linear(norm(x[..., :self.h]), self.gate).sigmoid()
+        a = a*gate.transpose(1,2).unsqueeze(-1)
         x = x + self.out(a.transpose(1, 2).reshape(b, t, d))
         return x + self.down(F.relu(self.up(norm(x))).square())
 
@@ -96,6 +102,9 @@ class BretemaLM(PreTrainedModel):
         self.skip = nn.Parameter(torch.zeros(c.num_hidden_layers//2))
         self.readout = nn.Linear(d, c.vocab_size, bias=False)
         self.retrieve = nn.Linear(d, 2*c.pointer, bias=False)
+        self.predecessor = nn.Linear(d, c.pointer, bias=False)
+        self.sharpness = nn.Parameter(torch.tensor(1.6))
+        self.shift = nn.Parameter(torch.full((d,), .12))
         self.router = nn.Linear(d, 3)
         self.post_init()
 
@@ -120,6 +129,9 @@ class BretemaLM(PreTrainedModel):
     def encode(self, ids):
         x = norm(self.emb(ids))
         gates = self.blend(x).sigmoid()
+        previous = F.pad(x[:, :-1], (0, 0, 1, 0))
+        within = (ids != 1) & (lag(ids) != 1)
+        x = x + previous*self.shift*within.unsqueeze(-1)
         if self.config.double_pair:
             indices, valid = pair_indices(ids, self.config.buckets)
             parts = [norm(table(indices[i])) * (valid * gates[..., i]).unsqueeze(-1)
@@ -165,7 +177,9 @@ class BretemaLM(PreTrainedModel):
     def components(self, ids):
         x = self.encode(ids)
         q, k = self.retrieve(x).chunk(2, dim=-1)
-        score = (norm(q) @ norm(k).transpose(1, 2)).float()/math.sqrt(self.config.pointer)
+        past = F.pad(self.predecessor(x[:, :-1]), (0, 0, 1, 0))
+        k = k + past*((ids != 1) & (lag(ids) != 1)).unsqueeze(-1)
+        score = self.sharpness*(norm(q) @ norm(k).transpose(1, 2)).float()/math.sqrt(self.config.pointer)
         doc = (ids == 1).cumsum(1)
         allowed = (doc.unsqueeze(2) == doc.unsqueeze(1)).tril()
         copy = score.masked_fill(~allowed, -torch.inf).softmax(-1)
