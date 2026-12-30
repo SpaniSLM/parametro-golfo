@@ -1,0 +1,50 @@
+{
+ "nombre": "engram-moe-41m-2ep",
+ "autores": [
+  "hsilvosa"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "MoE-32 top-3 con atención desacoplada (16L x d=448, 41,12M act / 562,87M tot), triple memoria léxica causal (lex_v6 UTF-8 + ROSA-0/ROSA-2 + Engram [2,6,10,14]+post + PLE=48), salida adaptativa de 11 ramas con descuento Kneser-Ney y NorMuon V4 + AdEMAMix en 2 épocas exactas sobre las primeras 500.000 filas en orden (1.000M tok, filas_repetidas=500.000, 0,9812 BPB)",
+ "cambios": [
+  "Backbone 16L x d=448 con atención desacoplada Q=384/KV=128 (GQA 6/2, dh=64), RoPE+QK-Norm, máscara causal intra-documento <eos>, XSA, head-gate H^2, ValueRes v0, Canon-A/C (k=8, <eos>-reset), U-Net skips y ReadoutSkip",
+  "16/16 capas MoE-32 top-3 (exp=320) + experto compartido con compuerta (704), Spline-KAN7 C1 por capa, F.grouped_mm BF16 y balanceo dual ponderado por idioma (40/20/20/20 x byte^0,35 desde paso 0, sesgo FP32 congelado al 90% + aux 0,005)",
+  "Triple memoria léxica/morfológica causal: capa 0 (lag, lag2, lex_v6 10 tablas coprimas 262k x 96 con mapas UTF-8 ByteLevel raw/canon/suf3/pre3+suf3/suf4, ROSA-0), DeepSeek Engram en capas [2,6,10,14] y pre-head, PLE=48 (capas 1..15) y ROSA-2 contextual (h_{j+1} en capa 8)",
+  "Salida adaptativa de 11 ramas: generativa (z_loss con decaimiento lineal a 0 en cooldown, calibración afín), puntero multicapa 4x32 (2 finales + 1 intermedia + 1 cruzada Q_final x K_mid, 32 buckets log, frecuencia causal, bono 1..3g, null-key), 5 sufijos con selección top-24 sin matmuls y descuento absoluto Kneser-Ney, 1 sufijo canónico y 14 estadísticas exactas (U_k/C_k, H_k)",
+  "NorMuon V4 (Split Q/K/V, NS5 2D / NS3 expertos, lr=0,017, Cautious WD=0,02) + AdEMAMix (alpha=4,0, beta3=0,999) en densos no-Muon + AdamW (wd=0) en tablas dispersas, WSD 1-sqrt 40%, WeightEMA 0,002, annealing de dominio en 2 fases y 2 épocas exactas sobre 500.000 filas (1.000M tokens, filas_repetidas=500.000)"
+ ],
+ "codigo": "https://github.com/hsilvosa/parametro-golfo/commit/a56df1f3c8a7012341acad18a41de3e540c782dc",
+ "pesos": {
+  "repo": "hsilvosa/minigolfo-engram-moe-41m-2ep",
+  "revision": "7b8b260c60523b90e6e31ccb192a6ae663bd8477"
+ },
+ "parametros": {
+  "totales": 562868053,
+  "activos": 41116010
+ },
+ "tokens": 1000000000,
+ "filas_repetidas": 500000,
+ "flops": 293903415921060000,
+ "como_se_cuentan_los_flops": "6ND activo (2,4670e17) + SDPA causal 6*L*(H*Dh)*T*D (3,6864e16) + puntero completo 6*H_p*P*T*D (7,6800e14) + NorMuon V4 NS5 2D y NS3 en los 32 expertos (9,5001e15) + reserva ROSA/sufijos/AdEMAMix/EMA (7,5257e13) = 2,9390e17; verificado con PyTorch FlopCounterMode (SDPBackend.MATH, ctx=1000) causal + NorMuon V4 + reserva = 2,9220e17 (analítico +0,60% conservador)",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 1.212,
+ "tokens_por_s": 229186,
+ "vram_max_gb": 54.64,
+ "hiperparametros": {
+  "capas": 16,
+  "ancho": 448,
+  "cabezas": "Q=384/KV=128 (GQA 6/2, dh=64)",
+  "contexto": 1000,
+  "moe": "32 expertos top-3 (exp=320, shared=704 gated, Spline-KAN7, balanceo ponderado por idioma)",
+  "memoria_dispersa": "lex_v6 (10x262k x 96 UTF-8) + ROSA-0/ROSA-2 + Engram [2,6,10,14]+post (edim=24) + PLE=48",
+  "salida": "11 ramas: gen (z_loss decay) + puntero multicapa 4x32 + 5 sufijos KN top-24 + 1 canon + 14 stats",
+  "optimizador": "NorMuon V4 (lr=0.017, wd=0.02, NS5/NS3) + AdEMAMix (alpha=4.0, beta3=0.999) + AdamW tablas (wd=0)",
+  "schedule": "WSD 1-sqrt (warmup=30, decay=40%, floor=0.005) + WeightEMA 0.002",
+  "lote": 100,
+  "pasos": 10000,
+  "epocas": "2.0 exactas (500.000 filas distintas + 500.000 filas repetidas en orden)",
+  "annealing_dominio": "fase1=(0.55, 0.45, 1.55) -> fase2=(0.80, 0.65, 2.60) en cooldown, global_rw_norm=True"
+ }
+}
