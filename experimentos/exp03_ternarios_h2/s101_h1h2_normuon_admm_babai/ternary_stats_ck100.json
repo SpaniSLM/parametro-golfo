@@ -1,0 +1,19 @@
+{
+  "checkpoint": "ck_100",
+  "paso": 3906,
+  "tokens": 499968000,
+  "verificacion_ternaria": {
+    "ok": true,
+    "max_unique_per_projection": 3,
+    "ternary_params": 84934656,
+    "p_0": 0.4406
+  },
+  "ce_continuo": 4.89014,
+  "ce_discreto": 3.29048,
+  "snapping_gap": -1.59966,
+  "final_curv_polish": {
+    "accepted": false,
+    "ce_discreto_antes": 3.29048,
+    "ce_discreto_despues": 5.70174
+  }
+}
