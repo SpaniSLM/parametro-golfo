@@ -22,11 +22,12 @@ def count_model_params(net: LatentMoEForCausalLM) -> dict[str, int]:
             canon_params += p.numel()
     for layer in net.layers:
         if layer.is_moe:
-            n_inact_exp = layer.moe_experts - layer.moe_topk
+            eff_topk = layer.moe_topk * layer.moe_experts / max(1, layer.moe_experts + layer.moe_null_experts)
+            n_inact_exp = layer.moe_experts - eff_topk
             exp_w = layer.expand[0].weight.numel() + layer.reduce[0].weight.numel()
             if layer.expert_splines is not None:
                 exp_w += layer.expert_splines[0].numel()
-            inactive += n_inact_exp * exp_w
+            inactive += int(round(n_inact_exp * exp_w))
     inactive_moe = inactive
     # Sparse lexical hash tables (lex_v4) activate only 1 row per token (0 matmuls, same convention as PR #98/#111)
     if getattr(net, "lex_v4_embs", None) is not None:

@@ -44,6 +44,8 @@ def _split_matrix_and_adam_params(
         is_small_or_aux = (
             p.ndim != 2
             or name.endswith("router.weight")
+            or name.endswith(".mh_router")
+            or name.startswith("attnres_q_")
             or ".canon_" in name
             or ".spline_coeff" in name
             or ".moe_spline_coeff" in name
@@ -54,7 +56,9 @@ def _split_matrix_and_adam_params(
             matrix_params.append((name, p))
         else:
             is_sparse_pair = name in ("pairs_a.weight", "pairs_b.weight") or name.startswith("lex_v4_embs.")
-            if p.ndim != 2 or ".canon_" in name or ".spline_coeff" in name or ".expert_splines." in name:
+            if name.endswith(".mh_router"):
+                lr, wd = lr_head, 0.0
+            elif p.ndim != 2 or name.startswith("attnres_q_") or ".canon_" in name or ".spline_coeff" in name or ".expert_splines." in name:
                 lr, wd = lr_scalar, 0.0
             elif name == "tokens.weight":
                 lr, wd = lr_tokens, wd_tokens

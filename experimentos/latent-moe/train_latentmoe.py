@@ -535,6 +535,10 @@ def run_training(args: argparse.Namespace) -> dict:
 
     lang_sum = [0.0, 0.0, 0.0, 0.0]
     lang_cnt = [0, 0, 0, 0]
+    cum_real_assign = 0.0
+    cum_real_toks = 0.0
+    win_real_assign = 0.0
+    win_real_toks = 0.0
 
     with (args.out / "log.jsonl").open("a" if start_step > 0 else "w", buffering=1, encoding="utf-8") as stream:
         for i in range(start_step, steps):
@@ -588,6 +592,12 @@ def run_training(args: argparse.Namespace) -> dict:
             grad = torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0, error_if_nonfinite=True)
             lr = opt.step(i, steps)
             if cfg.moe_layers:
+                if cfg.moe_null_experts > 0:
+                    ra, rt = net.pop_real_expert_stats()
+                    cum_real_assign += ra
+                    cum_real_toks += rt
+                    win_real_assign += ra
+                    win_real_toks += rt
                 g_max = args.router_gamma
                 f_end = args.router_freeze_frac
                 f_start = max(0.0, f_end - (0.05 if f_end >= 0.85 else 0.10))
@@ -630,6 +640,9 @@ def run_training(args: argparse.Namespace) -> dict:
                         2,
                     ),
                 }
+                if cfg.moe_null_experts > 0 and win_real_toks > 0:
+                    rec["real_k_mean"] = round(win_real_assign / win_real_toks, 3)
+                    win_real_assign, win_real_toks = 0.0, 0.0
                 lang_sum, lang_cnt = [0.0, 0.0, 0.0, 0.0], [0, 0, 0, 0]
                 line = json.dumps(rec)
                 print(line, file=stream)
@@ -672,6 +685,8 @@ def run_training(args: argparse.Namespace) -> dict:
         "elapsed_s": round(elapsed, 2),
         "proxy_eval": proxy_res,
     }
+    if cfg.moe_null_experts > 0 and cum_real_toks > 0:
+        summary["null_experts_runtime_real_k_mean"] = round(cum_real_assign / cum_real_toks, 4)
     (args.out / "resumen.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
 
     del net, ema, opt

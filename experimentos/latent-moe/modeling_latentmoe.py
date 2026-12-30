@@ -32,6 +32,8 @@ class LatentMoEConfig(PretrainedConfig):
         value_residual: bool = True,
         unet_skips: bool = True,
         unet_per_channel: bool = False,
+        block_attnres: bool = False,
+        attnres_blocks: int = 4,
         intra_doc_mask: bool = True,
         canon_conv: bool = True,
         canon_kernel: int = 4,
@@ -75,6 +77,8 @@ class LatentMoEConfig(PretrainedConfig):
         situglu_beta2: float = 25.0,
         moe_experts: int = 4,
         moe_topk: int = 1,
+        moe_num_heads: int = 1,         # Multi-Head LatentMoE (arXiv:2602.04870): H heads of d//H
+        moe_null_experts: int = 0,      # AdaMoE Null Experts (arXiv:2406.13233): zero-FLOP slots
         moe_shared: bool = True,
         moe_shared_gate: bool = False,  # Learned 2*sigmoid gate on shared expert
         moe_shared_dim: int = 0,    # explicit shared FFN width (0 -> auto)
@@ -116,6 +120,8 @@ class LatentMoEConfig(PretrainedConfig):
         self.value_residual = value_residual
         self.unet_skips = unet_skips
         self.unet_per_channel = unet_per_channel
+        self.block_attnres = block_attnres
+        self.attnres_blocks = attnres_blocks
         self.intra_doc_mask = intra_doc_mask
         self.canon_conv = canon_conv
         self.canon_kernel = canon_kernel
@@ -147,8 +153,12 @@ class LatentMoEConfig(PretrainedConfig):
         self.z_loss_weight = z_loss_weight
         self.logit_calib = logit_calib
         self.moe_layers = tuple(int(x) for x in moe_layers)
-        if not 0 <= moe_latent_dim <= hidden_size or not 1 <= moe_topk <= moe_experts:
+        if not 0 <= moe_latent_dim <= hidden_size or not 1 <= moe_topk <= (moe_experts + moe_null_experts):
             raise ValueError("Invalid latent width or expert count")
+        if moe_num_heads < 1 or hidden_size % moe_num_heads != 0 or moe_experts % moe_num_heads != 0:
+            raise ValueError("Invalid moe_num_heads")
+        if moe_num_heads > 1 and moe_topk % moe_num_heads != 0:
+            raise ValueError("moe_topk must be divisible by moe_num_heads")
         self.moe_latent_dim = moe_latent_dim
         self.moe_latent_norm = moe_latent_norm
         self.moe_latent_up_norm = moe_latent_up_norm
@@ -157,6 +167,8 @@ class LatentMoEConfig(PretrainedConfig):
         self.situglu_beta2 = situglu_beta2
         self.moe_experts = moe_experts
         self.moe_topk = moe_topk
+        self.moe_num_heads = moe_num_heads
+        self.moe_null_experts = moe_null_experts
         self.moe_shared = moe_shared
         self.moe_shared_gate = moe_shared_gate
         self.moe_shared_dim = moe_shared_dim
@@ -365,6 +377,69 @@ if hasattr(torch, "compiler") and hasattr(torch.compiler, "disable"):
     _moe_dispatch_fallback = torch.compiler.disable(_moe_dispatch_fallback)
 
 
+_COMPILED_SPLINE_KAN = None
+
+
+def _apply_spline_kan_dynamic(x: torch.Tensor, coeff: torch.Tensor) -> torch.Tensor:
+    global _COMPILED_SPLINE_KAN
+    if x.is_cuda and hasattr(torch, "compile"):
+        if _COMPILED_SPLINE_KAN is None:
+            _COMPILED_SPLINE_KAN = torch.compile(apply_spline_kan, dynamic=True)
+        return _COMPILED_SPLINE_KAN(x, coeff)
+    return apply_spline_kan(x, coeff)
+
+
+def _grouped_mm_null_safe(
+    gmm,
+    sorted_x: torch.Tensor,
+    load_real: torch.Tensor,
+    w_up: torch.Tensor,
+    w_dn: torch.Tensor,
+    ffn_act: str,
+    moe_spline_coeff: nn.Parameter | None,
+    beta1: float,
+    beta2: float,
+) -> torch.Tensor:
+    """Zero-FLOP sliced grouped_mm for AdaMoE Null Experts (avoids uninitialized tail memory)."""
+    total_rows = sorted_x.size(0)
+    n_real = int(load_real.sum().item())
+    if n_real == 0:
+        return torch.zeros_like(sorted_x)
+    offs = load_real.cumsum(0, dtype=torch.int32)
+    sx = sorted_x[:n_real].bfloat16()
+    h_mid = gmm(sx, w_up.transpose(-1, -2), offs=offs)
+    if ffn_act == "situglu":
+        h_mid = apply_situ_glu(h_mid, beta1, beta2).bfloat16()
+    elif moe_spline_coeff is not None:
+        h_mid = _apply_spline_kan_dynamic(h_mid, moe_spline_coeff).bfloat16()
+    else:
+        h_mid = F.relu(h_mid).square().bfloat16()
+    real_y = gmm(h_mid, w_dn.transpose(-1, -2), offs=offs).to(sorted_x.dtype)
+    if n_real == total_rows:
+        return real_y
+    return F.pad(real_y, (0, 0, 0, total_rows - n_real))
+
+
+if hasattr(torch, "compiler") and hasattr(torch.compiler, "disable"):
+    _grouped_mm_null_safe = torch.compiler.disable(_grouped_mm_null_safe)
+
+
+def _attnres_read(
+    blocks: list[torch.Tensor],
+    partial: torch.Tensor | None,
+    query: torch.Tensor,
+) -> torch.Tensor:
+    """Block Attention Residuals (Kimi Team, 2026, arXiv:2603.15031): depth-wise softmax attention."""
+    cands = blocks if partial is None else [*blocks, partial]
+    if len(cands) == 1:
+        return cands[0]
+    v = torch.stack(cands, dim=0)  # [N_blk, B, T, d]
+    k = rms_norm(v).float()
+    logits = (k * query.float()).sum(dim=-1)  # [N_blk, B, T]
+    weights = logits.softmax(dim=0).to(v.dtype)
+    return (weights.unsqueeze(-1) * v).sum(dim=0)
+
+
 class LatentMoEBlock(nn.Module):
     def __init__(self, c: LatentMoEConfig, layer_idx: int):
         super().__init__()
@@ -393,6 +468,9 @@ class LatentMoEBlock(nn.Module):
         self.is_moe = layer_idx in set(c.moe_layers)
         self.moe_topk = c.moe_topk
         self.moe_experts = c.moe_experts
+        self.moe_num_heads = c.moe_num_heads
+        self.moe_null_experts = c.moe_null_experts
+        self.moe_total_slots = c.moe_experts + c.moe_null_experts
         self.moe_shared = c.moe_shared
         self.moe_bias_balance = c.moe_bias_balance
         self.moe_quantile_balance = c.moe_quantile_balance
@@ -412,13 +490,26 @@ class LatentMoEBlock(nn.Module):
                 assert h_eff % live == 0, f"moe width {h_eff} must be divisible by live={live}"
                 exp_h = h_eff // live
                 sh_h = exp_h
-            self.router = nn.Linear(d, c.moe_experts, bias=False)
-            if c.moe_bias_balance or c.moe_quantile_balance:
-                self.register_buffer("router_bias", torch.zeros(c.moe_experts))
-            r = c.moe_latent_dim or d
-            self.routed_dim = r
-            self.latent_down = nn.Linear(d, r, bias=False) if c.moe_latent_dim else None
-            self.latent_up = nn.Linear(r, d, bias=False) if c.moe_latent_dim else None
+            if c.moe_num_heads > 1:
+                assert c.moe_null_experts == 0, "Combine moe_num_heads>1 and null experts separately"
+                r = d // c.moe_num_heads
+                e_per_h = c.moe_experts // c.moe_num_heads
+                self.routed_dim = r
+                self.router = None
+                self.mh_router = nn.Parameter(torch.empty(c.moe_num_heads, e_per_h, r))
+                self.latent_down = None
+                self.latent_up = nn.Linear(d, d, bias=False)
+                if c.moe_bias_balance or c.moe_quantile_balance:
+                    self.register_buffer("router_bias", torch.zeros(c.moe_num_heads, e_per_h))
+            else:
+                self.mh_router = None
+                self.router = nn.Linear(d, self.moe_total_slots, bias=False)
+                if c.moe_bias_balance or c.moe_quantile_balance:
+                    self.register_buffer("router_bias", torch.zeros(self.moe_total_slots))
+                r = c.moe_latent_dim or d
+                self.routed_dim = r
+                self.latent_down = nn.Linear(d, r, bias=False) if c.moe_latent_dim else None
+                self.latent_up = nn.Linear(r, d, bias=False) if c.moe_latent_dim else None
             self.latent_norm = c.moe_latent_norm
             self.latent_up_norm = c.moe_latent_up_norm
             exp_up_h = (2 * exp_h) if c.ffn_act == "situglu" else exp_h
@@ -444,8 +535,11 @@ class LatentMoEBlock(nn.Module):
             self._last_load = None
             self._last_qbias = None
             self._last_qcount = 0
+            self._last_real_assign = None
+            self._last_real_toks = 0.0
         else:
             self.router = None
+            self.mh_router = None
             self.shared_ffn = None
             self.shared_gate = None
             self.expert_splines = None
@@ -454,6 +548,8 @@ class LatentMoEBlock(nn.Module):
             self._last_load = None
             self._last_qbias = None
             self._last_qcount = 0
+            self._last_real_assign = None
+            self._last_real_toks = 0.0
 
     def _attention(
         self,
@@ -500,9 +596,102 @@ class LatentMoEBlock(nn.Module):
             a = a * (2.0 * gate.sigmoid()).unsqueeze(-1)
         return self.proj(a.reshape(b, t, self.attn_dim)), v0_out
 
+    def _route_moe_multihead(self, z: torch.Tensor, tok_bal_w: torch.Tensor | None = None):
+        """Multi-Head LatentMoE (Cui et al., ICML 2026, arXiv:2602.04870): H independent head-MoEs."""
+        x = z.flatten(0, 1)  # [N_tok, d]
+        n_tok = x.size(0)
+        h_cnt = self.moe_num_heads
+        r = self.routed_dim
+        e_h = self.moe_experts // h_cnt
+        k_h = self.moe_topk // h_cnt
+
+        x_heads = x.view(n_tok, h_cnt, r)  # [N_tok, H, r], zero rank loss!
+        scores = torch.einsum("nhr,her->nhe", x_heads.float(), self.mh_router.float())  # [N_tok, H, E_h]
+        sel_scores = scores + self.router_bias.unsqueeze(0) if self.moe_bias_balance else scores
+
+        _, top_idx_local = sel_scores.topk(k_h, dim=-1)  # [N_tok, H, k_h]
+        raw_top = scores.gather(-1, top_idx_local)
+        raw_sig = raw_top.sigmoid()
+        top_w = (raw_sig / raw_sig.sum(dim=-1, keepdim=True).clamp_min(1e-6)).to(x.dtype)  # [N_tok, H, k_h]
+
+        head_offsets = (torch.arange(h_cnt, device=x.device, dtype=top_idx_local.dtype) * e_h).view(1, h_cnt, 1)
+        global_idx = top_idx_local + head_offsets  # [N_tok, H, k_h] in [0, E-1]
+
+        flat_idx = global_idx.reshape(-1)  # [N_tok * H * k_h]
+        flat_w = top_w.reshape(-1)
+        routed_flat = x_heads.reshape(n_tok * h_cnt, r)
+
+        load = torch.bincount(flat_idx, minlength=self.moe_experts)
+        order = flat_idx.argsort()
+        sorted_x = routed_flat[order // k_h]
+
+        gmm = _grouped_mm_fn()
+        if gmm is not None and self.expert_splines is None and _grouped_mm_available(sorted_x):
+            offs = load.cumsum(0, dtype=torch.int32)
+            sx = sorted_x.bfloat16()
+            w_up = torch.stack([m.weight for m in self.expand], dim=0).bfloat16()
+            w_dn = torch.stack([m.weight for m in self.reduce], dim=0).bfloat16()
+            h_mid = gmm(sx, w_up.transpose(-1, -2), offs=offs)
+            if self.ffn_act == "situglu":
+                h_mid = apply_situ_glu(h_mid, self.situglu_beta1, self.situglu_beta2).bfloat16()
+            elif self.moe_spline_coeff is not None:
+                h_mid = apply_spline_kan(h_mid, self.moe_spline_coeff).bfloat16()
+            else:
+                h_mid = F.relu(h_mid).square().bfloat16()
+            sorted_y = gmm(h_mid, w_dn.transpose(-1, -2), offs=offs).to(x.dtype)
+        else:
+            sorted_y = _moe_dispatch_fallback(
+                sorted_x,
+                load,
+                r,
+                self.expand,
+                self.reduce,
+                self.expert_splines,
+                self.moe_spline_coeff,
+                self.ffn_act,
+                self.situglu_beta1,
+                self.situglu_beta2,
+            )
+
+        unsorted = torch.empty_like(sorted_y).index_copy_(0, order, sorted_y)
+        weighted = unsorted * flat_w[:, None]
+        out_heads = weighted.view(n_tok, h_cnt, k_h, r).sum(dim=2)  # [N_tok, H, r]
+        out = out_heads.reshape(n_tok, self.d)
+        if self.latent_up is not None:
+            if self.latent_up_norm:
+                out = rms_norm(out)
+            out = self.latent_up(out)
+
+        use_wbal = self.moe_weighted_balance and self.training and tok_bal_w is not None
+        if use_wbal:
+            w_tok = tok_bal_w.float()
+            w_flat = w_tok.repeat_interleave(h_cnt * k_h)
+            bal_load = torch.bincount(flat_idx, weights=w_flat, minlength=self.moe_experts).float().view(h_cnt, e_h)
+        else:
+            bal_load = load.float().view(h_cnt, e_h)
+
+        if self.moe_bias_balance and self.training:
+            ld = bal_load.detach()
+            self._last_load = ld if self._last_load is None else (self._last_load + ld)
+        if (not self.moe_bias_balance) or self.moe_aux_with_bias:
+            probs = scores.softmax(dim=-1)  # [N_tok, H, E_h]
+            if use_wbal:
+                w_probs = (probs * w_tok[:, None, None]).sum(0) / w_tok.sum().clamp_min(1e-6)  # [H, E_h]
+                frac = e_h * bal_load / bal_load.sum(dim=-1, keepdim=True).clamp_min(1e-6)
+                balance = (w_probs * frac).sum(dim=-1).mean()
+            else:
+                frac = e_h * bal_load / max(1, n_tok * k_h)
+                balance = (probs.mean(0) * frac).sum(dim=-1).mean()
+        else:
+            balance = x.new_zeros((), dtype=torch.float32)
+        return out.view_as(z), balance
+
     def _route_moe(self, z: torch.Tensor, tok_bal_w: torch.Tensor | None = None):
+        if self.moe_num_heads > 1:
+            return self._route_moe_multihead(z, tok_bal_w=tok_bal_w)
         x = z.flatten(0, 1)
         n_tok = x.size(0)
+        n_slots = self.moe_total_slots
         # Eq. 2 of arXiv:2601.18089. Route in d and compress once per token.
         scores = self.router(x).float()
         routed = x
@@ -515,7 +704,7 @@ class LatentMoEBlock(nn.Module):
             # Kimi K3 Quantile Balancing: sigmoid scores s_i in (0, 1), select top-(k+1) of s_i + b
             s_sig = scores.sigmoid()
             sel_scores = s_sig + self.router_bias
-            kp1 = min(self.moe_experts, k + 1)
+            kp1 = min(n_slots, k + 1)
             top_vals_p1, top_idx_p1 = sel_scores.topk(kp1, dim=-1)
             top_idx = top_idx_p1[:, :k]
             raw_sig = s_sig.gather(-1, top_idx)
@@ -524,7 +713,7 @@ class LatentMoEBlock(nn.Module):
             flat_w = top_w.reshape(-1)
             if self.training and kp1 > k:
                 alpha_i = top_vals_p1[:, k].detach()
-                qb = _quantile_bias_target(s_sig.detach(), alpha_i, k, self.moe_experts)
+                qb = _quantile_bias_target(s_sig.detach(), alpha_i, k, n_slots)
                 self._last_qbias = qb if self._last_qbias is None else (self._last_qbias + qb)
                 self._last_qcount += 1
         else:
@@ -543,38 +732,83 @@ class LatentMoEBlock(nn.Module):
                 flat_idx = top_idx.reshape(-1)
                 flat_w = top_w.reshape(-1)
 
-        load = torch.bincount(flat_idx, minlength=self.moe_experts)
-        order = flat_idx.argsort()
-        sorted_x = routed[order // k]
-
-        gmm = _grouped_mm_fn()
-        if gmm is not None and self.expert_splines is None and _grouped_mm_available(sorted_x):
-            # Column-major expert weights, cumulative int32 row offsets.
-            offs = load.cumsum(0, dtype=torch.int32)
-            sx = sorted_x.bfloat16()
-            w_up = torch.stack([m.weight for m in self.expand], dim=0).bfloat16()  # [E, H or 2H, D]
-            w_dn = torch.stack([m.weight for m in self.reduce], dim=0).bfloat16()  # [E, D, H]
-            h_mid = gmm(sx, w_up.transpose(-1, -2), offs=offs)
-            if self.ffn_act == "situglu":
-                h_mid = apply_situ_glu(h_mid, self.situglu_beta1, self.situglu_beta2).bfloat16()
-            elif self.moe_spline_coeff is not None:
-                h_mid = apply_spline_kan(h_mid, self.moe_spline_coeff).bfloat16()
+        load_slots = torch.bincount(flat_idx, minlength=n_slots)
+        if self.moe_null_experts > 0:
+            # AdaMoE Null Experts (arXiv:2406.13233): slots >= moe_experts perform ZERO compute!
+            bin_idx = flat_idx.clamp(max=self.moe_experts)
+            order = bin_idx.argsort()
+            load_real = load_slots[: self.moe_experts]
+            sorted_x = routed[order // k]
+            if self.training:
+                ra = load_real.sum().detach().float()
+                self._last_real_assign = ra if self._last_real_assign is None else (self._last_real_assign + ra)
+                self._last_real_toks += float(n_tok)
+            gmm = _grouped_mm_fn()
+            if gmm is not None and self.expert_splines is None and _grouped_mm_available(sorted_x):
+                w_up = torch.stack([m.weight for m in self.expand], dim=0).bfloat16()
+                w_dn = torch.stack([m.weight for m in self.reduce], dim=0).bfloat16()
+                sorted_y = _grouped_mm_null_safe(
+                    gmm,
+                    sorted_x,
+                    load_real,
+                    w_up,
+                    w_dn,
+                    self.ffn_act,
+                    self.moe_spline_coeff,
+                    self.situglu_beta1,
+                    self.situglu_beta2,
+                )
             else:
-                h_mid = F.relu(h_mid).square().bfloat16()
-            sorted_y = gmm(h_mid, w_dn.transpose(-1, -2), offs=offs).to(x.dtype)
+                n_real = int(load_real.sum().item())
+                if n_real == 0:
+                    sorted_y = torch.zeros_like(sorted_x)
+                else:
+                    real_y = _moe_dispatch_fallback(
+                        sorted_x[:n_real],
+                        load_real,
+                        self.routed_dim,
+                        self.expand,
+                        self.reduce,
+                        self.expert_splines,
+                        self.moe_spline_coeff,
+                        self.ffn_act,
+                        self.situglu_beta1,
+                        self.situglu_beta2,
+                    )
+                    sorted_y = F.pad(real_y, (0, 0, 0, sorted_x.size(0) - n_real)) if n_real < sorted_x.size(0) else real_y
         else:
-            sorted_y = _moe_dispatch_fallback(
-                sorted_x,
-                load,
-                self.routed_dim,
-                self.expand,
-                self.reduce,
-                self.expert_splines,
-                self.moe_spline_coeff,
-                self.ffn_act,
-                self.situglu_beta1,
-                self.situglu_beta2,
-            )
+            load = load_slots
+            order = flat_idx.argsort()
+            sorted_x = routed[order // k]
+
+            gmm = _grouped_mm_fn()
+            if gmm is not None and self.expert_splines is None and _grouped_mm_available(sorted_x):
+                # Column-major expert weights, cumulative int32 row offsets.
+                offs = load.cumsum(0, dtype=torch.int32)
+                sx = sorted_x.bfloat16()
+                w_up = torch.stack([m.weight for m in self.expand], dim=0).bfloat16()  # [E, H or 2H, D]
+                w_dn = torch.stack([m.weight for m in self.reduce], dim=0).bfloat16()  # [E, D, H]
+                h_mid = gmm(sx, w_up.transpose(-1, -2), offs=offs)
+                if self.ffn_act == "situglu":
+                    h_mid = apply_situ_glu(h_mid, self.situglu_beta1, self.situglu_beta2).bfloat16()
+                elif self.moe_spline_coeff is not None:
+                    h_mid = apply_spline_kan(h_mid, self.moe_spline_coeff).bfloat16()
+                else:
+                    h_mid = F.relu(h_mid).square().bfloat16()
+                sorted_y = gmm(h_mid, w_dn.transpose(-1, -2), offs=offs).to(x.dtype)
+            else:
+                sorted_y = _moe_dispatch_fallback(
+                    sorted_x,
+                    load,
+                    self.routed_dim,
+                    self.expand,
+                    self.reduce,
+                    self.expert_splines,
+                    self.moe_spline_coeff,
+                    self.ffn_act,
+                    self.situglu_beta1,
+                    self.situglu_beta2,
+                )
 
         unsorted = torch.empty_like(sorted_y).index_copy_(0, order, sorted_y)
         weighted = unsorted * flat_w[:, None]
@@ -588,9 +822,9 @@ class LatentMoEBlock(nn.Module):
         if use_wbal:
             w_tok = tok_bal_w.float()
             w_flat = w_tok.repeat_interleave(k) if k > 1 else w_tok
-            bal_load = torch.bincount(flat_idx, weights=w_flat, minlength=self.moe_experts).float()
+            bal_load = torch.bincount(flat_idx, weights=w_flat, minlength=n_slots).float()
         else:
-            bal_load = load.float()
+            bal_load = load_slots.float()
 
         if self.moe_bias_balance and (not self.moe_quantile_balance) and self.training:
             ld = bal_load.detach()
@@ -598,15 +832,49 @@ class LatentMoEBlock(nn.Module):
         if ((not self.moe_bias_balance) and (not self.moe_quantile_balance)) or self.moe_aux_with_bias:
             if use_wbal:
                 w_probs = (scores.softmax(-1) * w_tok[:, None]).sum(0) / w_tok.sum().clamp_min(1e-6)
-                balance = (w_probs * (self.moe_experts * bal_load / bal_load.sum().clamp_min(1e-6))).sum()
+                balance = (w_probs * (n_slots * bal_load / bal_load.sum().clamp_min(1e-6))).sum()
             else:
                 balance = (
                     scores.softmax(-1).mean(0)
-                    * (self.moe_experts * bal_load / max(1, flat_idx.numel()))
+                    * (n_slots * bal_load / max(1, flat_idx.numel()))
                 ).sum()
         else:
             balance = x.new_zeros((), dtype=torch.float32)
         return out.view_as(z), balance
+
+    def attn_delta(
+        self,
+        x: torch.Tensor,
+        cos: torch.Tensor,
+        sin: torch.Tensor,
+        v0: torch.Tensor | None,
+        attn_mask: torch.Tensor | None,
+        doc_id: torch.Tensor,
+    ):
+        z = rms_norm(x)
+        if self.canon_a is not None:
+            z = self.canon_a(z, doc_id)
+        return self._attention(z, cos, sin, v0, attn_mask)
+
+    def moe_delta(
+        self,
+        x: torch.Tensor,
+        doc_id: torch.Tensor,
+        tok_bal_w: torch.Tensor | None = None,
+    ):
+        zn = rms_norm(x)
+        if self.canon_c is not None:
+            zn = self.canon_c(zn, doc_id)
+        if not self.is_moe:
+            return self.ffn(zn), x.new_zeros((), dtype=torch.float32)
+        if self.shared_ffn is not None:
+            out = self.shared_ffn(zn)
+            if self.shared_gate is not None:
+                out = out * (2.0 * torch.sigmoid(self.shared_gate(zn)))
+        else:
+            out = 0.0
+        extra, bal = self._route_moe(zn, tok_bal_w=tok_bal_w)
+        return out + extra, bal
 
     def forward(
         self,
@@ -620,25 +888,10 @@ class LatentMoEBlock(nn.Module):
         tok_bal_w: torch.Tensor | None = None,
     ):
         x = x + self.mix.to(x.dtype) * start
-        z = rms_norm(x)
-        if self.canon_a is not None:
-            z = self.canon_a(z, doc_id)
-        a_out, v0_out = self._attention(z, cos, sin, v0, attn_mask)
+        a_out, v0_out = self.attn_delta(x, cos, sin, v0, attn_mask, doc_id)
         x = x + a_out
-
-        zn = rms_norm(x)
-        if self.canon_c is not None:
-            zn = self.canon_c(zn, doc_id)
-        if self.router is None:
-            return x + self.ffn(zn), v0_out, x.new_zeros((), dtype=torch.float32)
-        if self.shared_ffn is not None:
-            out = self.shared_ffn(zn)
-            if self.shared_gate is not None:
-                out = out * (2.0 * torch.sigmoid(self.shared_gate(zn)))
-        else:
-            out = 0.0
-        extra, bal = self._route_moe(zn, tok_bal_w=tok_bal_w)
-        return x + out + extra, v0_out, bal
+        m_out, bal = self.moe_delta(x, doc_id, tok_bal_w=tok_bal_w)
+        return x + m_out, v0_out, bal
 
 
 def _build_log_dist_buckets(max_len: int, num_buckets: int) -> torch.Tensor:
@@ -733,6 +986,14 @@ class LatentMoEForCausalLM(PreTrainedModel):
                 self.unet_scales = nn.Parameter(torch.zeros(c.num_hidden_layers // 2, d))
             else:
                 self.unet_scales = nn.Parameter(torch.zeros(c.num_hidden_layers // 2))
+        if c.block_attnres:
+            self.attnres_q_attn = nn.Parameter(torch.zeros(c.num_hidden_layers, d))
+            self.attnres_q_mlp = nn.Parameter(torch.zeros(c.num_hidden_layers, d))
+            self.attnres_q_out = nn.Parameter(torch.zeros(d))
+        else:
+            self.attnres_q_attn = None
+            self.attnres_q_mlp = None
+            self.attnres_q_out = None
 
         if c.lex_v4_tables > 0:
             self.lex_v4_mods = _top_primes_below(c.lex_v4_buckets, c.lex_v4_tables)
@@ -907,7 +1168,17 @@ class LatentMoEForCausalLM(PreTrainedModel):
                 nn.init.normal_(layer.shared_ffn.down.weight, 0.0, res_std)
             if layer.shared_gate is not None:
                 nn.init.zeros_(layer.shared_gate.weight)
-            if layer.is_moe and layer.latent_down is not None:
+            if layer.is_moe and layer.mh_router is not None:
+                r = layer.routed_dim
+                nn.init.normal_(layer.mh_router, mean=0.0, std=0.02)
+                nn.init.normal_(layer.latent_up.weight, std=res_std)
+                m_exp = layer.reduce[0].in_features
+                k_h = layer.moe_topk // layer.moe_num_heads
+                gain = math.sqrt(c.hidden_size / r) * (m_exp * k_h / (3 * r)) ** 0.25
+                for expand, reduce in zip(layer.expand, layer.reduce):
+                    nn.init.normal_(expand.weight, std=0.02 * gain)
+                    nn.init.normal_(reduce.weight, std=reduce.in_features ** -0.5)
+            elif layer.is_moe and layer.latent_down is not None:
                 r = layer.routed_dim
                 nn.init.normal_(layer.latent_down.weight, std=c.hidden_size ** -0.5)
                 if layer.latent_up_norm:
@@ -922,13 +1193,18 @@ class LatentMoEForCausalLM(PreTrainedModel):
                     # Match the initial routed residual RMS of an iso-width standard MoE
                     # (K_std = K / (d/r), same m) while keeping Eq. 2 strictly linear.
                     m_exp = layer.reduce[0].in_features
-                    gain = math.sqrt(c.hidden_size / r) * (m_exp * layer.moe_topk / (3 * r)) ** 0.25
+                    eff_k = layer.moe_topk * layer.moe_experts / max(1, layer.moe_total_slots)
+                    gain = math.sqrt(c.hidden_size / r) * (m_exp * eff_k / (3 * r)) ** 0.25
                     for expand, reduce in zip(layer.expand, layer.reduce):
                         nn.init.normal_(expand.weight, std=0.02 * gain)
                         nn.init.normal_(reduce.weight, std=reduce.in_features ** -0.5)
             elif layer.is_moe:
                 for m in layer.reduce:
                     nn.init.normal_(m.weight, 0.0, res_std)
+        if self.attnres_q_attn is not None:
+            nn.init.zeros_(self.attnres_q_attn)
+            nn.init.zeros_(self.attnres_q_mlp)
+            nn.init.zeros_(self.attnres_q_out)
 
     @torch.no_grad()
     def update_router_biases(self, gamma: float = 0.001):
@@ -946,9 +1222,21 @@ class LatentMoEForCausalLM(PreTrainedModel):
             elif layer.moe_bias_balance:
                 if gamma > 0.0 and layer._last_load is not None:
                     load = layer._last_load.float()
-                    expected = load.mean()
+                    expected = load.mean(dim=-1, keepdim=True)
                     layer.router_bias.add_(gamma * torch.sign(expected - load))
                 layer._last_load = None
+
+    @torch.no_grad()
+    def pop_real_expert_stats(self) -> tuple[float, float]:
+        tot_assign, tot_toks = 0.0, 0.0
+        for layer in self.layers:
+            if layer.is_moe and layer.moe_null_experts > 0:
+                if layer._last_real_assign is not None:
+                    tot_assign += float(layer._last_real_assign.item())
+                tot_toks += layer._last_real_toks
+                layer._last_real_assign = None
+                layer._last_real_toks = 0.0
+        return tot_assign, tot_toks
 
     def _causal_suffix_masks(self, ids: torch.Tensor, allowed: torch.Tensor, extended: bool = False):
         t = ids.size(1)
@@ -1237,28 +1525,68 @@ class LatentMoEForCausalLM(PreTrainedModel):
         enc_skips: list[torch.Tensor] = []
         x_mid: torch.Tensor | None = None
 
-        for idx_l, layer in enumerate(self.layers):
-            if idx_l >= 1 and u_ple is not None and self.lex_ple_gates is not None:
-                g_ple = torch.sigmoid(self.lex_ple_gates[idx_l - 1](rms_norm(h)) - 2.0)
-                h = h + self.lex_ple_ups[idx_l - 1](u_ple * g_ple)
-            if self.lex_v4_mid_proj is not None and lex_raw_parts is not None and idx_l == half_l:
-                g_mid = torch.sigmoid(self.lex_v4_mid_gates(rms_norm(h)) - 2.0)
-                mid_gated = [p_k * g_mid[..., k : k + 1] for k, p_k in enumerate(lex_raw_parts)]
-                h = h + self.lex_v4_mid_proj(torch.cat(mid_gated, dim=-1))
-            if idx_l == half_l:
-                if self.rosa_mid_scale is not None and cid_for_rosa is not None:
-                    h = self._rosa_mid_canon_inject(h, cid_for_rosa, allowed, m3, m4)
-                if self.pointer_mid is not None:
-                    x_mid = rms_norm(h)
-            if c.unet_skips and idx_l >= c.num_hidden_layers - half_l:
-                skip_idx = c.num_hidden_layers - 1 - idx_l
-                h = h + self.unet_scales[skip_idx].to(h.dtype) * enc_skips[skip_idx]
-            h, v0, bl = layer(h, start, cos, sin, v0, attn_mask, doc, tok_bal_w=tok_bal_w)
-            if c.unet_skips and idx_l < half_l:
-                enc_skips.append(h)
-            if layer.is_moe:
-                balance = balance + bl
-                n_moe += 1
+        if c.block_attnres:
+            blocks: list[torch.Tensor] = [start]
+            partial: torch.Tensor | None = None
+            blk_sz = max(1, c.num_hidden_layers // max(1, c.attnres_blocks))
+            for idx_l, layer in enumerate(self.layers):
+                h_in = _attnres_read(blocks, partial, self.attnres_q_attn[idx_l])
+                if idx_l >= 1 and u_ple is not None and self.lex_ple_gates is not None:
+                    g_ple = torch.sigmoid(self.lex_ple_gates[idx_l - 1](rms_norm(h_in)) - 2.0)
+                    ple_d = self.lex_ple_ups[idx_l - 1](u_ple * g_ple)
+                    h_in = h_in + ple_d
+                    partial = ple_d if partial is None else (partial + ple_d)
+                if self.lex_v4_mid_proj is not None and lex_raw_parts is not None and idx_l == half_l:
+                    g_mid = torch.sigmoid(self.lex_v4_mid_gates(rms_norm(h_in)) - 2.0)
+                    mid_gated = [p_k * g_mid[..., k : k + 1] for k, p_k in enumerate(lex_raw_parts)]
+                    mid_d = self.lex_v4_mid_proj(torch.cat(mid_gated, dim=-1))
+                    h_in = h_in + mid_d
+                    partial = mid_d if partial is None else (partial + mid_d)
+                if idx_l == half_l:
+                    if self.rosa_mid_scale is not None and cid_for_rosa is not None:
+                        h_rosa = self._rosa_mid_canon_inject(h_in, cid_for_rosa, allowed, m3, m4)
+                        rosa_d = h_rosa - h_in
+                        h_in = h_rosa
+                        partial = rosa_d if partial is None else (partial + rosa_d)
+                    if self.pointer_mid is not None:
+                        x_mid = rms_norm(h_in)
+
+                a_out, v0 = layer.attn_delta(h_in + layer.mix.to(h_in.dtype) * start, cos, sin, v0, attn_mask, doc)
+                partial = a_out if partial is None else (partial + a_out)
+
+                h_mlp_in = _attnres_read(blocks, partial, self.attnres_q_mlp[idx_l])
+                m_out, bl = layer.moe_delta(h_mlp_in, doc, tok_bal_w=tok_bal_w)
+                partial = partial + m_out
+                if layer.is_moe:
+                    balance = balance + bl
+                    n_moe += 1
+                if (idx_l + 1) % blk_sz == 0 and (idx_l + 1) < c.num_hidden_layers:
+                    blocks.append(partial)
+                    partial = None
+            h = _attnres_read(blocks, partial, self.attnres_q_out)
+        else:
+            for idx_l, layer in enumerate(self.layers):
+                if idx_l >= 1 and u_ple is not None and self.lex_ple_gates is not None:
+                    g_ple = torch.sigmoid(self.lex_ple_gates[idx_l - 1](rms_norm(h)) - 2.0)
+                    h = h + self.lex_ple_ups[idx_l - 1](u_ple * g_ple)
+                if self.lex_v4_mid_proj is not None and lex_raw_parts is not None and idx_l == half_l:
+                    g_mid = torch.sigmoid(self.lex_v4_mid_gates(rms_norm(h)) - 2.0)
+                    mid_gated = [p_k * g_mid[..., k : k + 1] for k, p_k in enumerate(lex_raw_parts)]
+                    h = h + self.lex_v4_mid_proj(torch.cat(mid_gated, dim=-1))
+                if idx_l == half_l:
+                    if self.rosa_mid_scale is not None and cid_for_rosa is not None:
+                        h = self._rosa_mid_canon_inject(h, cid_for_rosa, allowed, m3, m4)
+                    if self.pointer_mid is not None:
+                        x_mid = rms_norm(h)
+                if c.unet_skips and idx_l >= c.num_hidden_layers - half_l:
+                    skip_idx = c.num_hidden_layers - 1 - idx_l
+                    h = h + self.unet_scales[skip_idx].to(h.dtype) * enc_skips[skip_idx]
+                h, v0, bl = layer(h, start, cos, sin, v0, attn_mask, doc, tok_bal_w=tok_bal_w)
+                if c.unet_skips and idx_l < half_l:
+                    enc_skips.append(h)
+                if layer.is_moe:
+                    balance = balance + bl
+                    n_moe += 1
 
         x = rms_norm(h)
 
@@ -1468,6 +1796,13 @@ PRESETS = {
     # Kimi K3 Stable LatentMoE (iso-size/iso-FLOP twin of latentmoe_a4_mini):
     # Pre-W_up RMSNorm + SiTU-GLU (beta1=4, beta2=25; 3x176 ≈ 2x256, shared 3x512 == 2x768) + Quantile Balancing (aux-loss-free)
     "stable_latentmoe_a4_mini": (128, 128, 12, 176, 512, 512, 12, 512, 4, 65536, 64, 32),
+    # 3 single-variable ablations on top of latentmoe_a4_mini (all ~1.46-1.50e17 FLOPs <= 3e17):
+    # Exp 1: Multi-Head LatentMoE (arXiv:2602.04870) — 4 heads of 128 (full rank 512), 4x32 experts, top-3/head = top-12
+    "latentmoe_mh4_mini":       (128, 128, 12, 256, 768, 512, 12, 512, 4, 65536, 64, 32),
+    # Exp 2: Null Experts / AdaMoE (arXiv:2406.13233) — 128 real + 32 null (0 FLOP), top-15 => exact 12.0 real/tok mean
+    "latentmoe_null_mini":      (128, 128, 15, 256, 768, 512, 12, 512, 4, 65536, 64, 32),
+    # Exp 3: Block Attention Residuals (arXiv:2603.15031) — 4 blocks of 3 layers replacing static unet_skips
+    "latentmoe_attnres_mini":   (128, 128, 12, 256, 768, 512, 12, 512, 4, 65536, 64, 32),
 }
 
 
@@ -1477,15 +1812,21 @@ def make_preset_config(name: str, *, moe_latent_norm: bool = False) -> LatentMoE
         hidden, layers, attn_dim, kv_heads, lex_buckets, lex_dim, ple_rank,
     ) = PRESETS[name]
     is_stable = name.startswith("stable_")
+    is_mh4 = name == "latentmoe_mh4_mini"
+    is_null = name == "latentmoe_null_mini"
+    is_attnres = name == "latentmoe_attnres_mini"
     return LatentMoEConfig(
         hidden_size=hidden,
         num_hidden_layers=layers,
-        intermediate_size=shared + topk * width,
+        intermediate_size=shared + (12 if is_null else topk) * width,
         attn_dim=attn_dim,
         head_dim=64,
         num_kv_heads=kv_heads,
         head_bottleneck_dim=0,
-        unet_per_channel=True,
+        unet_skips=not is_attnres,
+        unet_per_channel=not is_attnres,
+        block_attnres=is_attnres,
+        attnres_blocks=4,
         canon_kernel=8,
         ffn_act=("situglu" if is_stable else "splinekan7"),
         dual_bigrams=False,
@@ -1513,6 +1854,8 @@ def make_preset_config(name: str, *, moe_latent_norm: bool = False) -> LatentMoE
         moe_quantile_balance=is_stable,
         moe_experts=experts,
         moe_topk=topk,
+        moe_num_heads=(4 if is_mh4 else 1),
+        moe_null_experts=(32 if is_null else 0),
         moe_shared=True,
         moe_shared_gate=True,
         moe_shared_dim=shared,
