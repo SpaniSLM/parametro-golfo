@@ -1,0 +1,40 @@
+{
+  "doble_par": true,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "semilla": 101,
+  "lote": 20,
+  "pasos": 25000,
+  "parcial": false,
+  "alpha": 0.25,
+  "gpus": 4,
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "codigo": {
+    "transitions.py": "faacb9ccf5c8f2f568c066536199f62e286cda081989cc43e516259634a8ff16",
+    "train.py": "439c8c9a79bfaf1056690d3b59fc6fe3e07176749734867ba261db7c113fb1ca",
+    "test_model.py": "1a1d91102df29f08f2e9648a2d820bf6e1182a57b14c68bbb12e99c5bdded5e5",
+    "modeling_bretema.py": "e114be82ae1c0089cbf2b5110beba678116ac7d2b83735a17f25287e4f0b900d",
+    "test_transitions.py": "07195d49af22221b12458291a345418851e45fd293a4447d3feab8a8fa69f282"
+  },
+  "parametros": 231961602,
+  "parametros_neuronales": 97743874,
+  "celdas_int32": 134217728,
+  "parametros_activos": 97743878,
+  "tokens": 500000000,
+  "flops_6nd": 293231634000000000,
+  "desglose": {
+    "matrices": 236613126000000000,
+    "atencion_y_recuperacion": 27867648000000000,
+    "muon": 29353417113600000,
+    "transiciones": 256000000000
+  },
+  "flops_matriciales": 293834447113600000,
+  "etapa": "minigolfo",
+  "variante": "bretema-v5",
+  "segundos": 8214.933674469998,
+  "horas_gpu": 9.127704082744442,
+  "tokens_por_s": 60864.76407641337,
+  "vram_max_gb": 5.971250057220459
+}

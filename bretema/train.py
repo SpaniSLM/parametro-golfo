@@ -15,7 +15,10 @@ import torch.distributed as dist
 from huggingface_hub import hf_hub_download
 from transformers import PreTrainedTokenizerFast
 
-from .modeling_bretema import BretemaConfig, BretemaLM
+from .modeling_bretema import BretemaConfig, BretemaLM, ORDERS
+from .transitions import TransitionBank
+
+BITS = 25
 
 DATASET = "rubenfb23/parametro-golfo-train"
 REV = "afaac338583a34e7437504a26f2bfb12f7424285"
@@ -54,9 +57,14 @@ def audit(net, steps):
             a, b = sorted(p.shape)
             muon += NS*steps*(6*a*a*b + 4*a**3)
     detail = dict(matrices=6*tokens*dense, atencion_y_recuperacion=attn, muon=muon)
-    if max(sum(detail.values()), 6*tokens*params) > 3*10**17:
+    # Cota conservadora para el direccionamiento, comparación y escritura enteros.
+    detail["transiciones"] = 512*tokens
+    slots = len(ORDERS) * (1 << BITS)
+    if max(sum(detail.values()), 6*tokens*(params+len(ORDERS))) > 3*10**17:
         raise ValueError("Exceso de presupuesto")
-    return dict(parametros=params, tokens=tokens, flops_6nd=6*tokens*params,
+    return dict(parametros=params+slots, parametros_neuronales=params,
+                celdas_int32=slots, parametros_activos=params+len(ORDERS),
+                tokens=tokens, flops_6nd=6*tokens*(params+len(ORDERS)),
                 desglose=detail, flops_matriciales=sum(detail.values()))
 
 
@@ -78,8 +86,15 @@ def optimizers(net):
     return adam, muon
 
 
-def export(net, path):
-    net.save_pretrained(path)
+def export(net, path, bank):
+    # La rama discreta se ajusta por separado en el mismo lote.
+    net.config.transition_bits = bank.bits
+    net.register_buffer("transitions", bank.table)
+    try:
+        net.save_pretrained(path)
+    finally:
+        del net.transitions
+        net.config.transition_bits = 0
     tok = Path("tokenizer/spanislm-16k-baseline/tokenizer.json")
     PreTrainedTokenizerFast(tokenizer_file=str(tok), bos_token="<bos>", eos_token="<eos>",
                             clean_up_tokenization_spaces=False).save_pretrained(path)
@@ -134,6 +149,7 @@ def main():
     rows, es, wiki = corpus(rank)
     adam, muon = optimizers(net)
     ema = copy.deepcopy(net).requires_grad_(False) if rank == 0 else None
+    bank = TransitionBank(BITS) if rank == 0 else None
     start, elapsed = 0, 0.
     resume = out/"resume.pt"
     if resume.exists():
@@ -144,6 +160,8 @@ def main():
             if obj is not None:
                 obj.load_state_dict(state[key])
         start, elapsed = state["step"], state["elapsed"]
+        if rank == 0:
+            bank.table.copy_(state["transitions"])
         del state
     model = torch.nn.parallel.DistributedDataParallel(net, device_ids=[rank],
             gradient_as_bucket_view=True) if world > 1 else net
@@ -175,6 +193,7 @@ def main():
         muon.step()
         adam.step()
         if rank == 0:
+            bank.update(rows[step*BATCH:done*BATCH])
             with torch.no_grad():
                 torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), max(.004, 1/done))
         losses += loss.detach()
@@ -196,8 +215,8 @@ def main():
         if done in cuts or done % 1250 == 0:
             if rank == 0:
                 if done in cuts:
-                    export(ema, out/f"ck_{cuts[done]:03d}")
-                torch.save(dict(model=net.state_dict(), ema=ema.state_dict(), adam=adam.state_dict(),
+                    export(ema, out/f"ck_{cuts[done]:03d}", bank)
+                torch.save(dict(transitions=bank.table, model=net.state_dict(), ema=ema.state_dict(), adam=adam.state_dict(),
                                 muon=muon.state_dict(), step=done, config=config,
                                 elapsed=elapsed+time.monotonic()-t0), out/"resume.tmp")
                 (out/"resume.tmp").replace(resume)
@@ -205,7 +224,7 @@ def main():
                 dist.barrier()
     if rank == 0:
         seconds = elapsed + time.monotonic()-t0
-        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v23" if args.doble_par else "bretema",
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v5",
                        segundos=seconds, horas_gpu=world*seconds/3600,
                        tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))

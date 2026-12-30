@@ -12,7 +12,7 @@ class BretemaConfig(PretrainedConfig):
     model_type = "bretema"
 
     def __init__(self, width=768, layers=12, heads=12, mlp=2048, vocab_size=16384,
-                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, **kwargs):
+                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, transition_bits=0, **kwargs):
         kwargs.setdefault("tie_word_embeddings", False)
         kwargs.setdefault("bos_token_id", 0)
         kwargs.setdefault("eos_token_id", 1)
@@ -23,6 +23,9 @@ class BretemaConfig(PretrainedConfig):
         self.mlp = mlp
         self.vocab_size = vocab_size
         self.buckets = list(buckets)
+        self.transition_bits = transition_bits
+        if transition_bits and not (1 <= transition_bits <= 29 and vocab_size <= 16384):
+            raise ValueError("Tamaño incompatible con la memoria de transiciones")
         self.double_pair = double_pair
         if double_pair and len(self.buckets) != 2:
             raise ValueError("El doble índice necesita dos tablas")
@@ -56,6 +59,23 @@ def pair_indices(ids, buckets):
     prev = lag(ids)
     valid = (prev >= 0) & (prev != 1) & (ids != 1)
     return ((65599 * ids + prev) % buckets[0], (32771 * prev + ids) % buckets[1]), valid
+
+
+ORDERS = (3, 5, 8, 12)
+
+
+def suffix_keys(ids, bits):
+    """Genera direcciones y etiquetas solo dentro del documento actual."""
+    key = torch.zeros_like(ids, dtype=torch.int64)
+    prev = ids.long()
+    valid = prev > 1
+    for n in range(1, max(ORDERS)+1):
+        key = key * 1000003 + prev
+        valid = valid & (prev > 1)
+        if n in ORDERS:
+            mixed = key ^ (key >> 31)
+            yield mixed & ((1 << bits)-1), ((mixed >> bits) & 65535) | 1, valid
+        prev = lag(prev)
 
 
 class Layer(nn.Module):
@@ -106,6 +126,9 @@ class BretemaLM(PreTrainedModel):
         self.sharpness = nn.Parameter(torch.tensor(1.6))
         self.shift = nn.Parameter(torch.full((d,), .12))
         self.router = nn.Linear(d, 3)
+        if c.transition_bits:
+            self.register_buffer("transitions", torch.zeros(
+                len(ORDERS), 1 << c.transition_bits, dtype=torch.int32))
         self.post_init()
 
     def _init_weights(self, module):
@@ -189,6 +212,24 @@ class BretemaLM(PreTrainedModel):
         a, b, c = routes.softmax(-1).split(1, -1)
         return self.readout(x), a, b*copy + c*suffix
 
+    def recall(self, ids, probs):
+        token = torch.zeros_like(ids, dtype=torch.long)
+        strength = torch.zeros_like(ids, dtype=torch.float32)
+        # Cada coincidencia más larga sustituye a la anterior.
+        for i, (address, tag, valid) in enumerate(suffix_keys(ids, self.config.transition_bits)):
+            entry = self.transitions[i][address].long()
+            found = valid & (((entry >> 16) & 65535) == tag)
+            token = torch.where(found, entry & 16383, token)
+            repeated = (entry & 32768) != 0
+            low, high = ((.045, .14), (.10, .29), (.39, .64), (.72, .84))[i]
+            strength = torch.where(found, torch.where(repeated, high, low), strength)
+        candidate = token.unsqueeze(-1)
+        prior = probs.gather(2, candidate)
+        # Atenúa las sugerencias poco probables, especialmente para sufijos cortos.
+        weight = strength.unsqueeze(-1)
+        weight = weight * (prior / (prior + .01)).pow(.55 * (1-weight))
+        return (probs * (1-weight)).scatter_add(2, candidate, weight)
+
     def forward(self, input_ids, labels=None, row_weights=None, attention_mask=None, **kwargs):
         # El entrenamiento suministra objetivos desplazados. HF recibe labels sin desplazar.
         logits, gen, memory = self.components(input_ids)
@@ -200,6 +241,8 @@ class BretemaLM(PreTrainedModel):
             return -(logp.mean(1)*row_weights).mean()
         probs = logits.float().softmax(-1)*gen
         probs = probs.scatter_add(2, input_ids[:, None, :].expand_as(memory), memory)
+        if self.config.transition_bits:
+            probs = self.recall(input_ids, probs)
         logp = probs.clamp_min(1e-35).log()
         loss = None
         if labels is not None:
