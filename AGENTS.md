@@ -73,7 +73,13 @@ lm-eval puntúa cada token una sola vez. En documentos largos, reutiliza tokens 
 
 ## Qué se puede cambiar
 
-Puedes cambiar la arquitectura, el tamaño y el entrenamiento (optimizador y schedule incluidos) dentro del presupuesto de FLOPs.
+Puedes cambiar la arquitectura, el tamaño y el entrenamiento (optimizador y schedule incluidos) dentro del presupuesto de FLOPs. Para medir los FLOPs reales y los pasos permitidos de cualquier arquitectura (incluidos modelos con capas repetidas o MoE), ejecuta:
+
+```bash
+python tools/contar_flops.py --modelo RUTA.py:FABRICA --etapa minigolfo
+```
+
+Consulta [tools/README.md](tools/README.md) para los criterios y limitaciones de la medición.
 
 Permanecen fijos:
 

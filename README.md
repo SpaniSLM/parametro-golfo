@@ -34,7 +34,7 @@ La métrica principal es el BPB (bits por byte) ponderado del último checkpoint
 BPB ponderado = 0,40 × ES + 0,20 × CA + 0,20 × GL + 0,20 × EU
 ```
 
-- **El límite es el cómputo.** Los 100 M son orientativos. Un Transformer denso se aproxima por 6 × N × D (parámetros por tokens). Otras arquitecturas documentan las operaciones ejecutadas, incluidas las repeticiones de bloques y los expertos activos. No hay descuentos por cuantización.
+- **El límite es el cómputo.** Los 100 M son orientativos. Un Transformer denso se aproxima por 6 × N × D (parámetros por tokens). Otras arquitecturas documentan las operaciones ejecutadas, incluidas las repeticiones de bloques y los expertos activos, con [tools/contar_flops.py](tools/README.md). No hay descuentos por cuantización.
 - **Datos comunes.** Todos entrenan con el [mismo dataset](#datos), en el mismo orden y con el mismo tokenizador, y cada ejecución consume el prefijo que corresponda a su presupuesto.
 - **Ventana de contexto.** En Minigolfo y Golfo debe mantenerse fija en **1.000 tokens**, tanto al entrenar como al evaluar cada checkpoint.
 - **Checkpoints** al 10, 25, 50, 75 y 100 % del cómputo, con el BPB de cada lengua. El agregado sale de `bits_per_byte`, sin volver a ponderar por bytes.
@@ -134,7 +134,7 @@ El minigolfo de referencia queda en **1,1688 de BPB ponderado**. Estos son sus c
 - [x] [Pesos de los checkpoints de referencia](https://huggingface.co/rubenfb23/parametro-golfo-baseline)
 - [x] [Filtrado de documentos por 13-gramas antes de construir los bloques](evals/bpb_heldout/README.md#repetir-la-comprobación-de-contaminación)
 - [x] URL de cada artículo de Wikipedia del examen, para la atribución
-- [ ] Forma de contar los FLOPs en arquitecturas que no sean un Transformer denso
+- [x] [Forma de contar los FLOPs en arquitecturas que no sean un Transformer denso](tools/README.md)
 
 ## Licencia y contribuciones
 
