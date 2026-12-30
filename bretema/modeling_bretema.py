@@ -12,7 +12,7 @@ class BretemaConfig(PretrainedConfig):
     model_type = "bretema"
 
     def __init__(self, width=640, layers=16, heads=10, mlp=1920, vocab_size=16384,
-                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, transition_bits=0, **kwargs):
+                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, transition_bits=0, experts=0, expert_width=448, **kwargs):
         kwargs.setdefault("tie_word_embeddings", False)
         kwargs.setdefault("bos_token_id", 0)
         kwargs.setdefault("eos_token_id", 1)
@@ -21,6 +21,10 @@ class BretemaConfig(PretrainedConfig):
         self.num_hidden_layers = layers
         self.num_attention_heads = heads
         self.mlp = mlp
+        self.experts = experts
+        self.expert_width = expert_width
+        if experts and (experts < 2 or expert_width < 1 or mlp <= 2*expert_width):
+            raise ValueError("Se necesitan dos rutas y una rama compartida")
         self.vocab_size = vocab_size
         self.buckets = list(buckets)
         self.transition_bits = transition_bits
@@ -78,6 +82,33 @@ def suffix_keys(ids, bits):
         prev = lag(prev)
 
 
+class Routes(nn.Module):
+    """Dos expertos por posición. La selección nunca depende del resto del lote."""
+    def __init__(self, d, width, n):
+        super().__init__()
+        self.selector = nn.Linear(d,n,bias=False)
+        self.register_buffer("offset",torch.zeros(n))
+        self.inputs = nn.ModuleList(nn.Linear(d,width,bias=False) for _ in range(n))
+        self.outputs = nn.ModuleList(nn.Linear(width,d,bias=False) for _ in range(n))
+
+    def forward(self, x):
+        z = x.flatten(0,1)
+        scores = self.selector(z).float()
+        ids = (scores+self.offset).topk(2,dim=-1).indices
+        weights = 2*scores.gather(1,ids).softmax(1)
+        flat = ids.flatten()
+        order = flat.argsort(stable=True)
+        counts = torch.zeros_like(self.offset).scatter_add_(0,flat,torch.ones_like(flat,dtype=torch.float))
+        if self.training:
+            self.counts = counts.detach()
+            self.balance = (scores.softmax(-1).mean(0)*(counts/counts.mean())).sum()
+        # No se recortan ni se rellenan los grupos.
+        chunks = z.index_select(0,order//2).split(counts.long().tolist())
+        vals = [out(F.relu(up(t)).square()) for t,up,out in zip(chunks,self.inputs,self.outputs)]
+        ordered = torch.cat(vals).index_select(0,order.argsort()).view(len(z),2,-1)
+        return (ordered*weights.unsqueeze(-1)).sum(1).view_as(x)
+
+
 class Layer(nn.Module):
     def __init__(self, cfg):
         super().__init__()
@@ -85,8 +116,10 @@ class Layer(nn.Module):
         self.h = cfg.num_attention_heads
         self.qkv = nn.Linear(d, 3*d, bias=False)
         self.out = nn.Linear(d, d, bias=False)
-        self.up = nn.Linear(d, cfg.mlp, bias=False)
-        self.down = nn.Linear(cfg.mlp, d, bias=False)
+        self.routes = Routes(d,cfg.expert_width,cfg.experts) if cfg.experts else None
+        shared = cfg.mlp-2*cfg.expert_width if cfg.experts else cfg.mlp
+        self.up = nn.Linear(d, shared, bias=False)
+        self.down = nn.Linear(shared, d, bias=False)
         self.mix = nn.Parameter(torch.tensor([1., 0.]))
         self.filter = nn.Parameter(torch.full((self.h,), 0.6))
         self.gate = nn.Parameter(torch.zeros(self.h, self.h))
@@ -112,7 +145,9 @@ class Layer(nn.Module):
         gate = 2*F.linear(norm(x[..., :self.h]), self.gate).sigmoid()
         a = a*gate.transpose(1,2).unsqueeze(-1)
         x = x + self.out(a.transpose(1, 2).reshape(b, t, d))
-        return x + self.down(F.relu(self.up(self.contextual(norm(x), edges))).square())
+        z = self.contextual(norm(x), edges)
+        x = x + self.down(F.relu(self.up(z)).square())
+        return x if self.routes is None else x+self.routes(z)
 
 
 class BretemaLM(PreTrainedModel):
@@ -152,6 +187,9 @@ class BretemaLM(PreTrainedModel):
         for block in self.blocks:
             nn.init.zeros_(block.out.weight)
             nn.init.zeros_(block.down.weight)
+            if block.routes is not None:
+                for out in block.routes.outputs:
+                    nn.init.zeros_(out.weight)
         nn.init.zeros_(self.router.weight)
         nn.init.zeros_(self.readout.weight)
         with torch.no_grad():

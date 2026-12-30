@@ -49,23 +49,27 @@ def audit(net, steps):
     dense = sum(p.numel() for k, p in net.named_parameters() if not k.startswith(("mem.", "emb.")))
     tokens = steps*BATCH*LENGTH
     c = net.config
+    inactive = c.num_hidden_layers * max(0,c.experts-2) * 2*c.expert_width*c.hidden_size
+    active = params-inactive
+    dense -= inactive
     # Dos productos por capa causal y un producto completo para la recuperación.
     attn = 6*tokens*(c.num_hidden_layers*c.hidden_size*(LENGTH+1) + c.pointer*LENGTH)
     muon = 0
     for name, p in net.blocks.named_parameters():
-        if p.ndim == 2 and not name.endswith((".gate", ".history")):
+        if p.ndim == 2 and not name.endswith((".gate", ".history", ".selector.weight")):
             a, b = sorted(p.shape)
             muon += NS*steps*(6*a*a*b + 4*a**3)
     detail = dict(matrices=6*tokens*dense, atencion_y_recuperacion=attn, muon=muon)
     # Cota conservadora para el direccionamiento, comparación y escritura enteros.
     detail["transiciones"] = 512*tokens
     detail["diferencias"] = 32*tokens*c.num_hidden_layers*c.hidden_size
+    detail["enrutamiento"] = 64*tokens*c.num_hidden_layers*c.experts
     slots = len(ORDERS) * (1 << BITS)
-    if max(sum(detail.values()), 6*tokens*(params+len(ORDERS))) > 3*10**17:
+    if max(sum(detail.values()), 6*tokens*(active+len(ORDERS))) > 3*10**17:
         raise ValueError("Exceso de presupuesto")
     return dict(parametros=params+slots, parametros_neuronales=params,
-                celdas_int32=slots, parametros_activos=params+len(ORDERS),
-                tokens=tokens, flops_6nd=6*tokens*(params+len(ORDERS)),
+                celdas_int32=slots, parametros_activos=active+len(ORDERS),
+                tokens=tokens, flops_6nd=6*tokens*(active+len(ORDERS)),
                 desglose=detail, flops_matriciales=sum(detail.values()))
 
 
@@ -73,11 +77,13 @@ def optimizers(net):
     groups = {}
     matrices = []
     for name, p in net.named_parameters():
-        if name.startswith("blocks.") and p.ndim == 2 and not name.endswith((".gate", ".history")):
+        if name.startswith("blocks.") and p.ndim == 2 and not name.endswith((".gate", ".history", ".selector.weight")):
             matrices.append(p)
             continue
         lr = {"emb": .007, "mem": .006, "readout": .0015, "lex": .001,
               "predecessor": .001, "retrieve": .001, "blend": .001, "router": .001}.get(name.split(".")[0], .005)
+        if name.endswith(".selector.weight"):
+            lr = .00035
         groups.setdefault(lr, []).append(p)
     adam = torch.optim.AdamW([dict(params=ps, lr=lr) for lr, ps in groups.items()],
                              fused=True, betas=(.9, .99), weight_decay=.01)
@@ -104,11 +110,11 @@ def export(net, path, bank):
 def initialize(seed, double_pair):
     # Reutilizar la misma inicialización aleatoria fuera de la memoria léxica.
     torch.manual_seed(seed)
-    base = BretemaLM(BretemaConfig())
+    base = BretemaLM(BretemaConfig(mlp=1792, experts=8))
     base.start()
     if not double_pair:
         return base
-    net = BretemaLM(BretemaConfig(double_pair=True, buckets=(65521, 65519)))
+    net = BretemaLM(BretemaConfig(mlp=1792, experts=8, double_pair=True, buckets=(65521, 65519)))
     common = {k: v for k, v in base.state_dict().items() if not k.startswith(("mem.", "blend.", "lex."))}
     missing, extra = net.load_state_dict(common, strict=False)
     assert not extra and set(missing) == {"mem.0.weight", "mem.1.weight", "blend.weight", "lex.weight"}
@@ -166,6 +172,7 @@ def main():
         del state
     model = torch.nn.parallel.DistributedDataParallel(net, device_ids=[rank],
             gradient_as_bucket_view=True) if world > 1 else net
+    routes = [block.routes for block in net.blocks]
     cuts = {round(total*p/100): p for p in [10, 25, 50, 75, 100]}
     t0 = mark = time.monotonic()
     losses = torch.zeros((), device="cuda")
@@ -189,10 +196,21 @@ def main():
         net.zero_grad(set_to_none=True)
         with torch.autocast("cuda", dtype=torch.bfloat16):
             loss = model(ids[:, :-1], labels=ids[:, 1:], row_weights=weights)
-        loss.backward()
+            objective = loss+.005*sum(m.balance for m in routes)
+        objective.backward()
         torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
         muon.step()
         adam.step()
+        with torch.no_grad():
+            loads = torch.stack([m.counts for m in routes])
+            if world>1:
+                dist.all_reduce(loads)
+            adjustment = (1-loads/loads.mean(1,keepdim=True)).clamp(-1,1)
+            adjustment -= adjustment.mean(1,keepdim=True)
+            for i, module in enumerate(routes):
+                module.offset.add_(adjustment[i], alpha=.025*factor)
+                if rank==0:
+                    ema.blocks[i].routes.offset.lerp_(module.offset,max(.004,1/done))
         if rank == 0:
             bank.update(rows[step*BATCH:done*BATCH])
             with torch.no_grad():
@@ -205,7 +223,8 @@ def main():
             if not math.isfinite(mean):
                 raise RuntimeError(f"Pérdida no finita en {done}")
             if rank == 0:
-                line = dict(paso=done, perdida=round(mean, 5), alpha=alpha,
+                line = dict(paso=done, max_carga=round(float(loads.max()/loads.mean()),4),
+                            min_carga=round(float(loads.min()/loads.mean()),4), perdida=round(mean, 5), alpha=alpha,
                             tokens_por_s=round((done-last)*BATCH*LENGTH/(time.monotonic()-mark)),
                             vram_gb=round(torch.cuda.max_memory_allocated()/2**30, 2))
                 print(line, flush=True)
@@ -229,7 +248,7 @@ def main():
                 return
     if rank == 0:
         seconds = elapsed + time.monotonic()-t0
-        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v6",
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema-v7",
                        segundos=seconds, horas_gpu=world*seconds/3600,
                        tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
         (out/"resumen.json").write_text(json.dumps(summary, indent=2))
