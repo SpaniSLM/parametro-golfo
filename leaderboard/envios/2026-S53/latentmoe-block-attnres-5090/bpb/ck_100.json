@@ -1,16 +1,16 @@
 {
  "results": {
   "spanislm_bpb_es": {
-   "bits_per_byte,none": 1.8377910485659832
+   "bits_per_byte,none": 0.9415991130198866
   },
   "spanislm_bpb_ca": {
-   "bits_per_byte,none": 2.0928609069573563
+   "bits_per_byte,none": 1.0229957875743165
   },
   "spanislm_bpb_gl": {
-   "bits_per_byte,none": 2.154389431039372
+   "bits_per_byte,none": 1.0853928742064025
   },
   "spanislm_bpb_eu": {
-   "bits_per_byte,none": 2.3965512663471786
+   "bits_per_byte,none": 1.1691914105760963
   }
  },
  "versions": {

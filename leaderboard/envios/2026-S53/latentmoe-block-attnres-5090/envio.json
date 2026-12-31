@@ -1,0 +1,43 @@
+{
+  "nombre": "latentmoe-block-attnres-5090",
+  "autores": [
+    "jsancs"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Block AttnRes con LR dedicado de 0,0015 para las consultas de mezcla entre bloques.",
+  "cambios": [
+    "LatentMoE de 12 capas y ancho 512 basado arquitectónicamente en latentmoe_a4_mini (PR #182), entrenado desde cero.",
+    "Atención entre residuos de cuatro bloques de tres capas con LR dedicado de 0,0015 para sus consultas."
+  ],
+  "codigo": "https://github.com/jsancs/parametro-golfo/commit/5545a6db5fc6bf9e27e86217c5cf87b8f7fba177",
+  "pesos": {
+    "repo": "Javixy/parametro-golfo-latentmoe-block-attnres-5090",
+    "revision": "dbb9d45beaf413484349aa648875b0cc46daf7e5"
+  },
+  "parametros": {
+    "totales": 181820858,
+    "activos": 48700730
+  },
+  "tokens": 500000000,
+  "filas_repetidas": 0,
+  "flops": 146102190000000000,
+  "como_se_cuentan_los_flops": "Máximo entre 6 × parámetros activos × tokens y la auditoría extendida de flops_audit.py, que incluye atención causal, CANON, reserva ROSA, índices léxicos, optimizador, EMA y diagnóstico de AttnRes.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "horas_gpu": 3.0655,
+  "tokens_por_s": 45159.9,
+  "vram_max_gb": 19.26,
+  "hiperparametros": {
+    "preset": "latentmoe_attnres_mini",
+    "optimizador": "normuon_v4+ademamix",
+    "lote": 80,
+    "microlote": 10,
+    "contexto": 1000,
+    "capas": 12,
+    "ancho": 512,
+    "lr_attnres_q": 0.0015,
+    "comando": "python experimentos/latent-moe/train_latentmoe.py --preset latentmoe_attnres_mini --out resultados/latentmoe-block-attnres-5090 --cache-dir cache --batch 80 --micro 10 --seed 101 --max-rows 500000 --lr-matrix 0.014 --lr-tokens 0.0085 --lr-pairs 0.008 --lr-head 0.0017 --lr-scalar 0.006 --cuts 10,25,50,75,100 --smooth-ramp --eval-proxy --lr-attnres-q 0.0015"
+  }
+}
