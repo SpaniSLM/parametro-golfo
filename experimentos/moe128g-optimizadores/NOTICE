@@ -1,0 +1,36 @@
+moe128g-optimizadores: ablación de optimizadores (M1 AdamW-aux, M2 Full SOAP 2D) sobre moe128g-sobre-alberti-v4
+Copyright 2026 los autores de esta contribución (CervantesLabs, Parámetro Minigolfo)
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use these files except in
+compliance with the License. You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License is
+distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and limitations under the License.
+
+Obras derivadas y atribuciones de terceros:
+
+1. moe128g-sobre-alberti-v4 (M0), de Neorichi (Apache License 2.0):
+   https://github.com/Neorichi/parametro-golfo
+   commit f8849b3991448825bb8951c474d7c38f4d86c2a2, PR #211 / envío PR #212.
+   - `modeling_w7.py`, `flops_audit_w7.py` y `test_integrity_w7.py` se conservan idénticos byte a byte.
+   - `optim_w7.py` y `train_w7.py` parten del código de M0 y añaden soporte para Full Two-Sided SOAP
+     en las 72 matrices 2D del tronco (atención + FFN compartido) y telemetría/manifiestos.
+
+2. alberti-v4 (Generación del 27, Wave 7), de Iznardo (Apache License 2.0):
+   https://github.com/Iznardo/parametro-golfo
+   commit f2c477a5346bbe77d010d7d870e1c80c0052278c, carpeta experimentos/alberti-v4.
+
+3. SOAP (Shampoo with Adam in the Preconditioner's Eigenbasis):
+   Vyas et al., ICLR 2025, arXiv:2409.11321. Implementación en PyTorch puro adaptada de
+   `experimentos/exp02_optimizadores/optimizers.py` (Apache License 2.0) con partición
+   explícita de `qkv.weight` en bloques heterogéneos Q(384×512), K(128×512), V(128×512)
+   y ejecución batcheada por capa.
+
+4. AdEMAMix (Dual-Timescale Momentum):
+   Pagliardini et al., ICLR 2025, arXiv:2409.03137.
+
+5. Cautious Weight Decay:
+   arXiv:2510.12402.
