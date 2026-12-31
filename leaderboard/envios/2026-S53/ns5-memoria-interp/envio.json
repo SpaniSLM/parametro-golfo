@@ -1,0 +1,215 @@
+{
+ "nombre": "ns5-memoria-interp",
+ "autores": [
+  "VictorUceda"
+ ],
+ "semana": "2026-S53",
+ "base": "#255",
+ "aporta": "Sobre moe128g-ns5-memoria (Neorichi, PR #255), en ck_100 los parámetros de la red pasan a ser 0,8·W(ck_100) + 0,2·W(ck_075), la interpolación de cortes de Baciyelmo (fj-blanco, PR #254). No se entrena ninguna red: se parte de los pesos publicados de moe128g-ns5 (PR #251) y de las tablas de moe128-memoria (pablosanchezcontento-afk, PR #246). Mide si la interpolación de cortes se suma a la memoria de n-gramas.",
+ "cambios": [
+  "ÚNICO CAMBIO respecto a moe128g-ns5-memoria (PR #255): en ck_100, los parámetros aprendidos de la red son 0,8·W(ck_100) + 0,2·W(ck_075) de moe128g-ns5 (idea de fj-blanco, PR #254). La compuerta de la memoria de ck_100 se ajusta sobre la red ya interpolada. La decisión se tomó con las filas de entreno 499.200-499.999 (la nll de la red sola baja de 2,42226 a 2,40507), nunca con el examen. Esas filas son de entreno y ck_075 las vio hace menos pasos, así que la medida favorece a la interpolación.",
+  "ck_010, ck_025, ck_050 y ck_075 son una reproducción independiente de #255, hecha en paralelo: la red de moe128g-ns5 (PR #251) sin tocar, las tablas de conteos de n-gramas 3-7 de moe128-memoria (PR #246) sin cambios y su compuerta de 4.744 parámetros reajustada en las mismas 2.050 filas de entreno (Adam lr 3e-3, 250 iteraciones, semilla 0). Difieren de #255 en menos de 0,06 mBPB.",
+  "Se probó y se descartó, también solo con filas de entreno, un posterior causal por ventana sobre seis escalas de la compuerta (idea de Baciyelmo, implementación propia): la nll de la mezcla no bajó (2,38595 -> 2,38604). El código queda desactivado (ng_posterior=false).",
+  "El resto es moe128g-ns5-memoria tal cual: memoria de pablosanchezcontento-afk (PR #246), expertos con 5 iteraciones de Newton-Schulz (Neorichi, PR #251), MoE-128 x 160 top-6 (Neorichi, PR #212) y alberti-v4 (Iznardo, PR #193). Ver los `cambios` de la PR #255."
+ ],
+ "codigo": "https://github.com/VictorUceda/parametro-golfo/commit/a4597b8d0cf4f8cc55beafe42092e105097cf531",
+ "pesos": {
+  "repo": "victorucd/minigolfo-ns5-memoria-s101",
+  "revision": "c70ca016acb922cf740c5bcd677b86c22be26341"
+ },
+ "parametros": {
+  "totales": 1314313912,
+  "activos": 65169054
+ },
+ "tokens": 770152000,
+ "filas_repetidas": 270152,
+ "flops": 299878811792160000,
+ "como_se_cuentan_los_flops": "La red, moe128g-ns5 (PR #251), declara 2.991011e+17 (6*N_act*D; ver su envío). Aquí no hay pasos de optimización de la red. Se suma todo lo ejecutado, incluidas las repeticiones por fallos del script: (1) pasadas hacia delante sin gradiente, 5.160 filas x (2*65164310*1000 + 4*18*384*500.500 de la atención causal) = 7.438989e+14; son las 2.050 filas de ajuste de la compuerta, una pasada adicional de 800 filas con la red de ck_100 sin interpolar para decidir la interpolación, y repeticiones de las mismas filas; (2) ajustes de la compuerta, 6 x 4744 parámetros x 250 iteraciones x 4.758.000 tokens = 3.385793e+13 (incluye el ajuste de prueba 75/25 de ck_100 y las repeticiones). La interpolación de los pesos y las tablas (enteros) no se cuentan. Total 2.998788e+17 <= 3e17. Las fórmulas son las de las PR #246 y #255. `tokens` y `filas_repetidas` incluyen esas 5.160 filas, todas dentro de las primeras 500.000. Parámetros: como en #255, totales incluye las 600.084.378 entradas enteras de las tablas; sin ellas son 714.229.534.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL (red, PR #251) y NVIDIA A10G (apilado y examen)",
+ "horas_gpu": 2.429,
+ "tokens_por_s": 133726.7,
+ "vram_max_gb": 70.94,
+ "hiperparametros": {
+  "capas": 18,
+  "ancho": 512,
+  "attn_dim": 384,
+  "cabezas_q": 6,
+  "cabezas_kv": 2,
+  "head_dim": 64,
+  "value_embeds": 2,
+  "canon_k": 8,
+  "readout_layers": [
+   5,
+   8
+  ],
+  "backout_layer": 12,
+  "capas_moe": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "moe_shared_dim": 576,
+  "moe_shared_gate": true,
+  "moe_experts": 128,
+  "moe_expert_dim": 160,
+  "moe_topk": 6,
+  "moe_balance": "wRouter dual ponderado por idioma desde paso 0 (40/20/20/20 x byte^0.70): bias gamma=0.005 (decay 85%->90%) + aux_loss=0.005",
+  "lex_v6_tables": 10,
+  "lex_v6_buckets": 262144,
+  "lex_v6_dim": 96,
+  "lex_ple_rank": 48,
+  "lex_mid_inject": true,
+  "engram_layers": [
+   5,
+   12,
+   "post"
+  ],
+  "engram_tables": 6,
+  "engram_buckets": 65536,
+  "engram_dim": 32,
+  "engram_signed": true,
+  "morph_dim": 48,
+  "mos_rank": 48,
+  "activacion_ffn": "splinekan7_c1_compartida_por_capa",
+  "unet_per_channel": true,
+  "rosa_capa0_max_order": 16,
+  "rosa_mid_canon": true,
+  "delta_readout_v2": "dim=128, 2 cabezas + W_write contextual",
+  "puntero_cabezas": 4,
+  "puntero_induccion_head3": true,
+  "ramas_salida": 11,
+  "router_copyabstain_mlp": "538 -> 64 -> 11",
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas": 270152,
+  "epocas": 1.53,
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "optimizador": "NorMuon-W7 (NS5 2D / NS5 3D en los expertos, antes NS3; CautiousWD=0.025) + Safe Dense-Only AdEMAMix (alpha=3.0, beta3=0.995) + AdamW (wd=0.03 en tablas hash)",
+  "lr_muon": 0.0125,
+  "wd_muon": 0.025,
+  "lr_tokens": 0.008,
+  "lr_pairs": 0.008,
+  "lr_head": 0.0016,
+  "wd_tokens": 0.0,
+  "wd_pairs": 0.03,
+  "wd_head": 0.015,
+  "dropout_schedule": "0->58%: lex/eng=0.08, res/rt=0.02 | 58->88%: lex/eng=0.12, res=0.03, rt=0.04 | 88->100%: anneal -> 0.03/0.0",
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.4,
+  "lr_floor": 0.005,
+  "ema_rate": 0.002,
+  "z_loss": "1e-4 -> 5e-5 en cooldown",
+  "domain_annealing": "3 fases: 0->60% (0.60,0.50,1.60) -> 60->85% (0.90,0.78,4.50) -> 85->100% (0.98,0.90,6.20)",
+  "global_rw_norm": true,
+  "precision": "BF16 (router, logits y eval FP32 determinista)",
+  "preset": "alberti_v4_b_moe128g",
+  "expert_ns_iters": 5,
+  "memoria": "moe128-memoria (PR #246): mismas tablas y código; compuerta reajustada sobre la red ns5, como en #255",
+  "memoria_ordenes": [
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "memoria_min_par": 2,
+  "memoria_entradas_ck100": 600084378,
+  "memoria_compuerta": "MLP 18->64->6 (rasgos: entropía, log-p máx, log(1+t) y por orden: presencia, log(1+B), S/B) + lineal 523->6 sin sesgo, iniciada a 0, sobre rms_norm(x_final) y mix_probs; 4.744 parámetros",
+  "memoria_ajuste": "Adam lr 3e-3, lote completo, 250 iteraciones, semilla 0",
+  "memoria_filas_tablas": {
+   "ck_010": [
+    0,
+    62400
+   ],
+   "ck_025": [
+    0,
+    187200
+   ],
+   "ck_050": [
+    0,
+    374400
+   ],
+   "ck_075": [
+    0,
+    499200
+   ],
+   "ck_100": [
+    0,
+    499200
+   ]
+  },
+  "memoria_filas_ajuste": {
+   "ck_010": [
+    76230,
+    76480
+   ],
+   "ck_025": [
+    190932,
+    191232
+   ],
+   "ck_050": [
+    382164,
+    382464
+   ],
+   "ck_075": [
+    499600,
+    500000
+   ],
+   "ck_100": [
+    499200,
+    500000
+   ]
+  },
+  "memoria_nll_ajuste": {
+   "ck_010": [
+    3.2814,
+    3.2497
+   ],
+   "ck_025": [
+    2.9228,
+    2.8849
+   ],
+   "ck_050": [
+    2.873,
+    2.8448
+   ],
+   "ck_075": [
+    2.3892,
+    2.3633
+   ],
+   "ck_100": [
+    2.4051,
+    2.3859
+   ]
+  },
+  "interpolacion_ck100": {
+   "ck_100": 0.8,
+   "ck_075": 0.2
+  },
+  "interpolacion_nll_red_filas_499200_499999": [
+   2.42226,
+   2.40507
+  ],
+  "posterior_por_ventana": "implementado y desactivado (ng_posterior=false): no bajó la nll en filas de entreno (2,38595 -> 2,38604)",
+  "evaluacion": "examen v1.2, FP32, lote 1, ventana 1000, prefix_token_id=1"
+ }
+}
