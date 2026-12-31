@@ -1,0 +1,61 @@
+{
+ "nombre": "moe128g-no-ademamix-s101",
+ "autores": [
+  "maurovidal23"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Ablación directa sobre moe128-sobre-alberti-v4 (PR #211/#212) desactivando únicamente AdEMAMix en los 44 tensores densos auxiliares (pasándolos a AdamW con idénticos LR/WD/betas): cierra en 0,9490 (+0,54 mBPB vs M0 0,9485), mostrando que AdEMAMix aporta sobre todo en las lenguas minoritarias (+1,81 mBPB en euskera al quitarlo).",
+ "cambios": [
+  "Base arquitectónica: moe128-sobre-alberti-v4 de Neorichi (PR #211/#212, commit f8849b39, derivado de alberti-v4 de Iznardo PR #193 commit f2c477a). modeling_w7.py y flops_audit_w7.py se conservan idénticos byte a byte.",
+  "ÚNICO CAMBIO frente a moe128-sobre-alberti-v4 (M0): desactivar --ademamix (use_ademamix=False), moviendo los 44 tensores densos auxiliares (20.336.588 params: tokens, head, mos_base, mos_q, pointer*, lex_proj*, lex_ple_*, engrams k/v_proj, delta_*, morph_to_*, router_in/out) a AdamW con exactamente los mismos LR, WD, beta1=0,9 y beta2=0,96^(64/100).",
+  "NorMuon 2D NS-5 (72 matrices del tronco), NorMuon 3D NS-3 (36 tensores de expertos), arquitectura, datos, orden, pasos (11.953 x 64), WSD 1-sqrt 40 % y EMA 0,0020 permanecen idénticos a M0."
+ ],
+ "codigo": "https://github.com/maurovidal23/parametro-golfo/commit/26b1204d654d2198096213e4ec79fd60e272efa1",
+ "pesos": {
+  "repo": "maurovidal/parametro-golfo-minigolfo-moe128g-no-ademamix-s101",
+  "revision": "b565eb332f75f7b03cd8fc5b20278d2875ec6833"
+ },
+ "parametros": {
+  "totales": 714224790,
+  "activos": 65164310
+ },
+ "tokens": 764992000,
+ "filas_repetidas": 264992,
+ "flops": 299101055013120000,
+ "como_se_cuentan_los_flops": "Auditoría de alberti-v4 / moe128g sin cambios (flops_audit_w7.py) ejecutada en GPU antes del paso 1: 6*N_act*D = 2.99101e17 (margen +0.30 % bajo 3e17). FlopCounterMode causal con use_grouped_mm=False y SDPBackend.MATH + Canon + ROSA + EMA + índices hash + opt.total_flops (NorMuon 2D NS-5 + NorMuon 3D NS-3 = 12.615 PF) = 2.82378e17. Estimación adicional de ops elementwise omitidas (AdamW, NorMuon, Spline-KAN7, norms) = 0.967 PF (0.32 % del cap). Se declara max = 2.99101e17 <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 1.6303,
+ "tokens_por_s": 130340.6,
+ "vram_max_gb": 70.07,
+ "hiperparametros": {
+  "preset": "alberti_v4_b_moe128g",
+  "capas": 18,
+  "ancho": 512,
+  "attn_dim": 384,
+  "cabezas_q": 6,
+  "cabezas_kv": 2,
+  "head_dim": 64,
+  "moe_experts": 128,
+  "moe_expert_dim": 160,
+  "moe_topk": 6,
+  "moe_shared_dim": 576,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas": 264992,
+  "epocas": 1.53,
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "optimizador_2d": "NorMuon 2D NS-5 (72 matrices atención+shared_ffn, lr=0.0125, wd=0.025, Cautious WD)",
+  "optimizador_3d": "NorMuon 3D NS-3 (36 tensores expertos w_up/w_down, lr=0.0125, wd=0.025, Cautious WD)",
+  "optimizador_aux": "AdamW puro (324 tensores, sin AdEMAMix, beta1=0.9, beta2=0.96^(64/100))",
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.4,
+  "lr_floor": 0.005,
+  "ema_rate": 0.002,
+  "precision": "BF16 (router, logits y eval FP32 determinista)"
+ }
+}
