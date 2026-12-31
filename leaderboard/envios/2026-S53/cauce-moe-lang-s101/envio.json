@@ -1,0 +1,75 @@
+{
+ "nombre": "cauce-moe-lang-s101",
+ "autores": [
+  "adriihdezz"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Evolucion sobre Cauce MoE 16 expertos (PR #108) añadiendo CanonConv causal k=4 en atencion y MoE, mayor capacidad dentro del presupuesto de FLOPs y ponderacion progresiva por idioma en rampa 35 % a 70 %.",
+ "cambios": [
+  "Parte de Cauce MoE de maarcoscuesta18 (PR #108), que combina memoria de pares y copia causal de Cauce Lexico (EduardGilM, PR #48) con mezcla de 16 expertos top-2 y experto compartido (AlejandroLavandeira, PR #96).",
+  "Añade convolucion causal depthwise CanonConv de ventana 4 antes de la atencion y antes del MoE en las 12 capas, reiniciada estrictamente en cada frontera de documento.",
+  "Aprovecha el presupuesto de FLOPs subiendo shared_size de 768 a 896 y expert_size de 576 a 672 (263,5M totales y 90,1M activos).",
+  "Aplica ponderacion progresiva de la perdida por idioma usando la columna lang del corpus oficial, con pesos uniformes hasta el 35 % y rampa lineal hasta el 70 % hacia 0,75 en castellano y 1,50 en catalan, gallego y euskera."
+ ],
+ "codigo": "https://github.com/adriihdezz/parametro-golfo/commit/c5e1a3212d6b4cfc2a15c0684294036b72c22f34",
+ "pesos": {
+  "repo": "adriihdezz/minigolfo-cauce-moe-lang-s101",
+  "revision": "8464f103491a3fa3948e997a66b3851d03f5975f"
+ },
+ "parametros": {
+  "totales": 263516032,
+  "activos": 90107776
+ },
+ "tokens": 500000000,
+ "filas_repetidas": 0,
+ "flops": 293517538114400000,
+ "como_se_cuentan_los_flops": "Estimacion exacta para los 12.500 pasos en cauce_moe_lang/train.py. Incluye proyecciones activas del tronco, experto compartido y dos expertos activos por token y capa, router, puntero causal, atencion y recomputacion de FlashAttention, operaciones escalares, pasos Newton Schulz de NorMuon V5 en tronco y expertos, AdamW, recorte de gradiente, EMA e indices. Sin descuentos por BF16. El termino 6ND sobre parametros activos es 2,703e17 y el total con optimizador y atencion es 2,935e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "horas_gpu": 1.9660204321169443,
+ "tokens_por_s": 70645,
+ "vram_max_gb": 24.258515968,
+ "hiperparametros": {
+  "lote": 40,
+  "micro": 20,
+  "contexto": 1000,
+  "pasos": 12500,
+  "capas": 12,
+  "ancho": 768,
+  "cabezas": 12,
+  "kv_cabezas": 4,
+  "canon_conv": true,
+  "xsa": true,
+  "gated": true,
+  "value_residual": true,
+  "unet_skips": true,
+  "shared_size": 896,
+  "num_experts": 16,
+  "top_k": 2,
+  "expert_size": 672,
+  "pointer_heads": 4,
+  "pointer_dim": 32,
+  "pairs": 65536,
+  "aux_loss_coef": 0.01,
+  "router_gamma": 0.01,
+  "pesos_idioma": {
+   "es": 0.75,
+   "ca": 1.5,
+   "gl": 1.5,
+   "eu": 1.5
+  },
+  "rampa_inicio": 0.35,
+  "rampa_fin": 0.7,
+  "optimizador": "normuon-v5-adamw",
+  "lr_muon": 0.01,
+  "wd_muon": 0.02,
+  "ns_trunk": 5,
+  "ns_experts": 3,
+  "strength": 0.25,
+  "beta2": 0.9684501110828384,
+  "adapt": 0.05,
+  "precision": "bf16"
+ }
+}
