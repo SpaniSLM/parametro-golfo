@@ -1,0 +1,132 @@
+{
+ "nombre": "qwen-mini-moe-v41-s101",
+ "autores": [
+  "maarcoscuesta18"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Mejoro mi NorMuon V5 (atención y expertos) a NorMuon V6 + AdamW por grupo para las partes MoE (router, puertas y memoria) en un MoE de 32 expertos top-3.",
+ "cambios": [
+  "Parto del tronco, puntero causal y optimizador NorMuon V5 de mi Cauce-MoE (PR #108, basado en Cauce Léxico de EduardGilM, PR #48, y NorMuon V4, PR #67).",
+  "Arquitectura Qwen Mini MoE V4.1 de 16 capas (ancho 512, GQA 8/2, QK-Norm, puertas por cabeza, filtros Canon de 2 retardos, residuos de valor y 8 saltos U-Net) con 32 expertos SwiGLU (ancho 256) top-3 y 1 experto compartido con puerta.",
+  "Enrutador en FP32 con mezcla sigmoide normalizada, centrado causal en la primera capa (EMA de pasos terminados), controlador integral adaptativo ponderado por idioma (ES/CA/GL/EU 4/14/14/14) y pérdida NLL ponderada por raíz de esos pesos.",
+  "Memoria léxica causal de 8 bancos (65.536 × 24 con puertas por banco y dropout 0,10), PLE de 24 dimensiones por capa y copia adaptativa con puntero multicabeza, sufijos exactos de 1/2/3/4/6 tokens, bigramas normalizados y red de confianza.",
+  "NorMuon V6 en proyecciones de atención y matrices de expertos (límite de paso del 4 % de la norma, modulación por carga relativa y reutilización de búferes Newton-Schulz) combinado con AdamW con calendario WSD independiente por grupo para las partes MoE auxiliares (router, puertas, embeddings, PLE, memoria y cabeza).",
+  "Entrenamiento de 680 M de tokens (17.000 pasos de lote 40, micro 40 con grouped_mm en BF16): 500.000 filas distintas seguidas de 180.000 repeticiones en orden desde la primera fila, con caída WSD 1-sqrt y exportación EMA."
+ ],
+ "codigo": "https://github.com/maarcoscuesta18/parametro-golfo/commit/bf36e157f8d374374c275d5a881ef4fc7e3b7c51",
+ "pesos": {
+  "repo": "maarcoscuesta18/parametro-golfo-minigolfo-qwen-mini-moe-v41-s101",
+  "revision": "6387e257b0e7c505357546aee074ef1624c6599f"
+ },
+ "parametros": {
+  "totales": 254947347,
+  "activos": 72495123
+ },
+ "tokens": 680000000,
+ "filas_repetidas": 180000,
+ "flops": 254131980177089000,
+ "como_se_cuentan_los_flops": "Estimación por operaciones de los 17.000 pasos (680 M tokens): suma 6 operaciones por peso activo en proyecciones de atención, 3 expertos enrutados y 1 experto compartido por capa (excluyendo tablas consultadas por índice), router, puntero denso, atención causal + recomputación FlashAttention + reserva de teselas de 128, filtros Canon, puertas, memoria léxica, copia adaptativa y confianza, Newton-Schulz sobre todas las matrices de los 32+1 expertos y atención, AdamW, recorte de gradiente y EMA, sin descuentos por BF16 (254,13 PF). Como referencia conservadora, 6 × 72.495.123 parámetros activos (incluyendo tablas completas) × 680 M tokens da 295,78 PF, también por debajo del techo de 300 PF. Desglose en qwen_moe/train.py y qwen_moe/README.md.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "horas_gpu": 2.3369531460158335,
+ "tokens_por_s": 80827,
+ "vram_max_gb": 36.496175104,
+ "hiperparametros": {
+  "arquitectura": "qwen-mini-moe-v41",
+  "lote": 40,
+  "micro": 40,
+  "contexto": 1000,
+  "pasos": 17000,
+  "capas": 16,
+  "ancho": 512,
+  "cabezas": 8,
+  "kv_cabezas": 2,
+  "num_experts": 32,
+  "top_k": 3,
+  "expertos_compartidos": 1,
+  "expert_size": 256,
+  "ple_dim": 24,
+  "bancos_lexicos": 8,
+  "buckets": 65536,
+  "memory_dim": 24,
+  "lex_dropout": 0.1,
+  "pointer_heads": 4,
+  "pointer_dim": 32,
+  "sufijos": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "copia_canonica": 2,
+  "mezcla_conjunta": true,
+  "residuo_v": true,
+  "canon_retardos": 2,
+  "saltos": 8,
+  "control_router": "integral",
+  "mezcla_expertos": "sigmoide_normalizada",
+  "ganancia_router": [
+   0.5,
+   1.5
+  ],
+  "centro_ema": 0.02,
+  "carga_ema": 0.05,
+  "pesos_router": {
+   "es": 4,
+   "ca": 14,
+   "gl": 14,
+   "eu": 14
+  },
+  "nll": "sqrt_pesos_router_lote",
+  "aux_loss_coef": 0.005,
+  "router_gamma": 0.005,
+  "router_taper": true,
+  "optimizador": "normuon-v6-adamw",
+  "lr_muon": 0.01,
+  "lr_experts": 0.0125,
+  "lr_router": 0.001,
+  "lr_ple": 0.007,
+  "lr_lexical": 0.007,
+  "wd_muon": 0.02,
+  "ns_trunk": 5,
+  "ns_experts": 3,
+  "limite_experto": 0.04,
+  "strength": 0.25,
+  "beta2": 0.9684501110828384,
+  "adapt": 0.05,
+  "grad_stats": true,
+  "grupo_qk": 4,
+  "wsd": {
+   "warmup": 0.01,
+   "estable": 0.64,
+   "cooldown": 0.35,
+   "caida": "1-sqrt",
+   "final": 0.03
+  },
+  "wsd_adamw": {
+   "base": [
+    0.01,
+    0.35
+   ],
+   "router": [
+    0.02,
+    0.4
+   ],
+   "embeddings": [
+    0.01,
+    0.3
+   ],
+   "head": [
+    0.015,
+    0.35
+   ]
+  },
+  "clip": 1.0,
+  "ema_min": 0.005,
+  "precision": "bf16",
+  "dispatch": "grouped_mm"
+ }
+}
