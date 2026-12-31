@@ -1,0 +1,59 @@
+{
+  "nombre": "exp04-moe-ternario-lagrangiano-s101",
+  "autores": [
+    "maurovidal23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "MoE ternario 425,6 M/71,7 M activos entrenado sin pesos latentes con ADMM proximal linealizado (int8+dual_q int8+log_alpha); −0,0274 BPB vs votos (1,2350 vs 1,2624)",
+  "cambios": [
+    "Arquitectura MoE SwiGLU con rama común (12L, d=640, 10 cabezas, h=512, compartido=768, 32 expertos top-2) sobre baseline/model.py con F.grouped_mm",
+    "Expertos ternarios {-α, 0, +α} sin pesos maestros continuos mediante ADMM proximal linealizado (trits int8, dual_q int8, redondeo estocástico, beta_dual=0.98, eta_dual=0.20, clip_u=3.0)",
+    "Escala escalar aprendible log_alpha por matriz de experto excluida de weight decay (es_ternario_puro=True verificado en los 5 checkpoints)",
+    "Mismo presupuesto de datos (shard 0 en orden, 499.968.000 tokens, 0 filas repetidas) y pérdida auxiliar de balanceo (aux_weight=0.005)"
+  ],
+  "codigo": "https://github.com/maurovidal23/parametro-golfo/commit/187c7a6c024c9f518cda3703b9073e2bb19e3376",
+  "pesos": {
+    "repo": "RELLENAR",
+    "revision": "RELLENAR"
+  },
+  "parametros": {
+    "totales": 425637504,
+    "activos": 71743104
+  },
+  "tokens": 499968000,
+  "filas_repetidas": 0,
+  "flops": 215215537324032000,
+  "como_se_cuentan_los_flops": "6ND sobre parámetros activos (71.743.104 activos por token en MoE 32 expertos top-2 + rama compartida × 499.968.000 tokens = 2,152e17 FLOPs)",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "horas_gpu": 1.7305,
+  "tokens_por_s": 80255,
+  "vram_max_gb": 15.1009,
+  "hiperparametros": {
+    "optimizador": "AdamW (tronco continuo y log_alpha) + ADMM proximal linealizado sin latentes (expertos ternarios)",
+    "lr": 0.0006,
+    "schedule": "cosine (warmup=0.02, floor=0.1)",
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "weight_decay": 0.1,
+    "clip": 1.0,
+    "lote": 128,
+    "microbatch": 16,
+    "contexto": 1000,
+    "aux_weight": 0.005,
+    "beta_dual": 0.98,
+    "eta_dual": 0.2,
+    "clip_u": 3.0,
+    "capas": 12,
+    "d": 640,
+    "cabezas": 10,
+    "h": 512,
+    "compartido": 768,
+    "expertos": 32,
+    "top_k": 2
+  }
+}
