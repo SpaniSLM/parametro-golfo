@@ -33,9 +33,20 @@ Es estrictamente causal: solo mira ids[..t] y las tablas guardadas en el checkpo
 | EU | 1,0737 | 1,0699 | −0,35 % |
 | **Ponderado (ck_100)** | **0,94848** | **0,94564** | **−0,30 %** |
 
-`results_ck_100.json` es la salida de `evals/bpb_heldout/tools/evaluar_ejecucion.py`, filtrada con `preparar_envio.filtrar`. Se evaluó con `trust_remote_code=True,dtype=float32` y `--batch-size 1` en una RTX 5070. Los otros cuatro cortes se están evaluando y se añadirán aquí como `results_ck_0XX.json`.
+Los cinco cortes:
+
+| Corte | ES | CA | GL | EU | Ponderado |
+|---|---:|---:|---:|---:|---:|
+| ck_010 | 1,0588 | 1,1817 | 1,2355 | 1,3491 | 1,1768 |
+| ck_025 | 0,9492 | 1,0474 | 1,1051 | 1,2014 | 1,0505 |
+| ck_050 | 0,9006 | 0,9866 | 1,0450 | 1,1298 | 0,9925 |
+| ck_075 | 0,8771 | 0,9548 | 1,0117 | 1,0914 | 0,9624 |
+| ck_100 | 0,8639 | 0,9362 | 0,9943 | 1,0699 | 0,9456 |
+
+`results_ck_0XX.json` y `results_ck_100.json` son la salida de `evals/bpb_heldout/tools/evaluar_ejecucion.py`, filtrada con `preparar_envio.filtrar`, con `trust_remote_code=True,dtype=float32` y los pesos de la revisión indicada abajo. ck_100 se evaluó con `--batch-size 1` en una RTX 5070 y los otros cuatro cortes con `--batch-size 8` en una B200. Repetir ck_100 en la B200 con `--batch-size 8` da el mismo ponderado (0,94564), con diferencias por lengua de 1e-6 o menos.
 
 Pesos: [Pablosc528/minigolfo-moe128-memoria-s101](https://huggingface.co/Pablosc528/minigolfo-moe128-memoria-s101), revisión `e735b776d6123bafcce1345a527b55a61cc06d40`, con una carpeta por corte.
+
 ## Datos de cada corte
 
 Cada corte usa solo filas que ya había visto en su entreno (pasos·p/100 × 64 filas, en el orden oficial). Las tablas y las filas de ajuste no se solapan:
@@ -56,7 +67,7 @@ Se declara la base de moe128 (2,99101e17) más lo que añade esta memoria, en to
 - **Ajuste de la compuerta**: 250 pasos de Adam con el lote completo, 6 × 4.744 parámetros × 2,05e6 tokens × 250 = 1,46e13.
 - **Tablas**: hash, ordenación y recuento con enteros, sin operaciones de coma flotante (unos 1e12 enteros en total).
 
-Las pruebas para elegir la variante no entran en esa cuenta. Esas pruebas (otras 1.600 filas hacia delante y ajustes de compuertas en filas de entreno) suman unos 5e14. No usaron el examen. Para el campo 	okens, las 2.050 filas de ajuste cuentan como filas repetidas: no se lee ninguna fila más allá de la 500.000.
+Las pruebas para elegir la variante no entran en esa cuenta. Esas pruebas (otras 1.600 filas hacia delante y ajustes de compuertas en filas de entreno) suman unos 5e14. No usaron el examen. Para el campo `tokens`, las 2.050 filas de ajuste cuentan como filas repetidas: no se lee ninguna fila más allá de la 500.000.
 
 ## Comandos
 
@@ -95,7 +106,7 @@ La ruta de la caché de tokens se pasa con `GOLFO_TOKENS` en `ng_red_w7h.py` y c
 - `prueba_estado_w7.py`, `prueba_knn_w7.py`: las pruebas con las que se eligió la variante (ajuste en el 75 % de las filas de ajuste de ck_100 y medida en el 25 % restante).
 - `comprueba_w7ng.py`: causalidad, lote, suma 1 y compuerta apagada.
 - `prep_datos.py`: caché de tokens desde el parquet oficial (revisión afaac33).
-- `results_ck_100.json`: resultado del examen del corte final.
+- `results_ck_010.json` a `results_ck_100.json`: resultados del examen de los cinco cortes.
 
 ## Comprobaciones
 
