@@ -1,0 +1,55 @@
+{
+ "nombre": "compact-moe-pointer",
+ "autores": [
+  "ferpb"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer MoE con Pointer-Generator causal, entrenado con NorMuon en los 500 M de tokens de MiniGolfo.",
+ "cambios": [
+  "Transformer de 12 capas, d=640, GQA 10/5, RoPE y RMSNorm.",
+  "MoE ReLU² con 16 expertos enrutados, top-2 y un experto compartido.",
+  "Pointer-Generator causal de dimensión 64.",
+  "NorMuon, AdamW auxiliar, calendario WSD y global batch size 96."
+ ],
+ "codigo": "https://github.com/ferpb/parametro-golfo/commit/ed0c5c7e8d74abf36fe10863840339761706b2a6",
+ "pesos": {
+  "repo": "ferpb/compact-moe-pointer-minigolfo",
+  "revision": "b4cf54ac3899f66c93e464deee99a16c0efad0ff"
+ },
+ "parametros": {
+  "totales": 324296961,
+  "activos": 76554880
+ },
+ "tokens": 500000000,
+ "flops": 294015344466272640,
+ "como_se_cuentan_los_flops": "Proyecciones activas, atención causal, router y Pointer-Generator en forward y backward, y cinco iteraciones Newton–Schulz por actualización en todas las matrices de expertos y del Transformer. Incluye una reserva del 2 % para operaciones elementales y despacho, sin descuento por BF16.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "horas_gpu": 1.2364104558502778,
+ "tokens_por_s": 112332,
+ "vram_max_gb": 7.64,
+ "hiperparametros": {
+  "optimizer": "SingleDeviceNorMuon + AdamW",
+  "normuon_commit": "c6989a8354730695d9f5a9faa6c55eeb24865209",
+  "matrix_peak_lr": 0.012,
+  "aux_peak_lr": 0.0003,
+  "matrix_weight_decay": 0.01,
+  "momentum": 0.95,
+  "beta2": 0.95,
+  "schedule": "WSD: 2 % warmup; 40 % decay para NorMuon; 50 % para AdamW; floor 10 %",
+  "global_batch_size": 96,
+  "microbatch_size": 8,
+  "optimizer_steps": 5209,
+  "context_length": 1000,
+  "layers": 12,
+  "width": 640,
+  "query_heads": 10,
+  "kv_heads": 5,
+  "routed_experts": 16,
+  "top_k": 2,
+  "shared_experts": 1,
+  "pointer_generator_dim": 64
+ }
+}
