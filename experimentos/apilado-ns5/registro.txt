@@ -1,0 +1,50 @@
+### ejecución 1
+[     38s] código de terceros verificado por huella
+[     41s] ===== ck_100
+[     74s]   dif con forward original 1.9073486328125e-06
+[    459s]   red: 800 filas en 386s (2072 tok/s) nll 2.40507
+[    473s]   ajuste {"prueba_nll_red": 2.3644297122955322, "prueba_nll_mezcla": 2.354541063308716, "prueba_nll_posterior": 2.3545029163360596, "nll_red": 2.405074119567871, "nll_mezcla": 2.3859498500823975, "nll_posterior": 2.3860411643981934, "filas": 800}
+[    482s]   comprobaciones {"nll_filas": [2.847722291946411, 2.232158899307251], "suma1": 2.384185791015625e-07, "lote": 2.86102294921875e-05, "causal": 1.9073486328125e-06, "despues": 17.48130989074707, "paridad": 1.430511474609375e-06}
+[    502s]   subido ck_100 en 19s
+[   1255s] RESULTADO run ck_100 {"es": 0.8607344643973859, "ca": 0.9331393215407412, "gl": 0.9901455014000605, "eu": 1.0657412556372965, "ponderado": 0.942099001474574, "segundos": 772}
+[   1255s]   subido eval/ck_100 en 0s
+[   1255s] ===== ck_075
+[   1267s]   dif con forward original 1.9073486328125e-06
+[   1460s]   red: 400 filas en 193s (2070 tok/s) nll 2.38916
+[   1465s]   ajuste {"nll_red": 2.38916277885437, "nll_mezcla": 2.363258123397827, "nll_posterior": 2.3634836673736572, "filas": 400}
+[   1474s]   comprobaciones {"nll_filas": [1.3579509258270264, 2.757648468017578], "suma1": 3.5762786865234375e-07, "lote": 3.4332275390625e-05, "causal": 1.9073486328125e-06, "despues": 17.54621124267578, "paridad": 4.76837158203125e-07}
+[   1487s]   subido ck_075 en 13s
+[   2243s] RESULTADO run ck_075 {"es": 0.8747697109277828, "ca": 0.9530892876762463, "gl": 1.0095336254385952, "eu": 1.0887278133074976, "ponderado": 0.9601780296555811, "segundos": 768}
+[   2243s]   subido eval/ck_075 en 0s
+[   2243s] ===== ck_050
+[   2262s]   dif con forward original 1.9073486328125e-06
+[   2406s]   red: 300 filas en 145s (2070 tok/s) nll 2.87299
+[   2410s]   ajuste {"nll_red": 2.872985601425171, "nll_mezcla": 2.8448245525360107, "nll_posterior": 2.845308780670166, "filas": 300}
+[   2418s]   comprobaciones {"nll_filas": [1.8053884506225586, 2.2884347438812256], "suma1": 2.384185791015625e-07, "lote": 0.25931358337402344, "causal": 1.9073486328125e-06, "despues": 19.151042938232422, "paridad": 1.1920928955078125e-07}
+### ejecución 2
+[     38s] código de terceros verificado por huella
+[     41s] ===== ck_050
+[     62s]   dif con forward original 1.9073486328125e-06
+[    206s]   red: 300 filas en 145s (2068 tok/s) nll 2.87299
+[    210s]   ajuste {"nll_red": 2.872985601425171, "nll_mezcla": 2.8448235988616943, "nll_posterior": 2.8453032970428467, "filas": 300}
+[    219s]   comprobaciones {"nll_filas": [1.8053478002548218, 2.2884645462036133], "suma1": 2.384185791015625e-07, "lote": 0.0010888129472732544, "causal": 4.656612873077393e-10, "despues": 0.9807351231575012, "lote_log": 0.25931549072265625, "causal_log": 1.9073486328125e-06, "lote_nll": 5.960464477539062e-07, "paridad": 0.0}
+[    219s]   AVISO: la salida depende del lote 0.0010888129472732544 5.960464477539062e-07
+[    229s]   subido ck_050 en 10s
+[    988s] RESULTADO run ck_050 {"es": 0.8980725117371026, "ca": 0.9848577298516648, "gl": 1.042102673428364, "eu": 1.12689519341728, "ponderado": 0.9900001240343028, "segundos": 769}
+[    988s]   subido eval/ck_050 en 0s
+[    988s] ===== ck_025
+[   1006s]   dif con forward original 1.9073486328125e-06
+[   1151s]   red: 300 filas en 146s (2060 tok/s) nll 2.92280
+[   1155s]   ajuste {"nll_red": 2.9227991104125977, "nll_mezcla": 2.884874105453491, "nll_posterior": 2.8852672576904297, "filas": 300}
+[   1162s]   comprobaciones {"nll_filas": [2.6985228061676025, 2.957784414291382], "suma1": 2.384185791015625e-07, "lote": 8.344650268554688e-07, "causal": 1.1920928955078125e-07, "despues": 0.4839707016944885, "lote_log": 1.9073486328125e-05, "causal_log": 1.9073486328125e-06, "lote_nll": 2.384185791015625e-07, "paridad": 4.76837158203125e-07}
+[   1171s]   subido ck_025 en 9s
+[   1933s] RESULTADO run ck_025 {"es": 0.9475912971605428, "ca": 1.0465343941230005, "gl": 1.1027730727906466, "eu": 1.1995782407105802, "ponderado": 1.0488136603890625, "segundos": 770}
+[   1933s]   subido eval/ck_025 en 0s
+[   1933s] ===== ck_010
+[   1950s]   dif con forward original 9.5367431640625e-07
+[   2072s]   red: 250 filas en 122s (2042 tok/s) nll 3.28139
+[   2076s]   ajuste {"nll_red": 3.281388759613037, "nll_mezcla": 3.2496726512908936, "nll_posterior": 3.2502217292785645, "filas": 250}
+[   2081s]   comprobaciones {"nll_filas": [3.285158395767212, 3.4365134239196777], "suma1": 2.384185791015625e-07, "lote": 1.1324882507324219e-06, "causal": 8.940696716308594e-08, "despues": 0.8172911405563354, "lote_log": 1.33514404296875e-05, "causal_log": 1.9073486328125e-06, "lote_nll": 0.0, "paridad": 1.6689300537109375e-06}
+[   2089s]   subido ck_010 en 7s
+[   2858s] RESULTADO run ck_010 {"es": 1.0579294461776538, "ca": 1.1827566907929692, "gl": 1.2365648979651327, "eu": 1.348822024381478, "ponderado": 1.1768005010989775, "segundos": 777}
+[   2859s]   subido eval/ck_010 en 0s
