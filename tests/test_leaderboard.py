@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "leaderboard"))
+import comentarios  # noqa: E402
 import comun  # noqa: E402
 import generar  # noqa: E402
 import historico  # noqa: E402
@@ -49,6 +50,14 @@ class LeaderboardTest(unittest.TestCase):
     def test_autor_sin_usuario_de_github(self):
         self.cambiar(autores=["Ada", "Nombre con espacios"])
         self.falla("usuario de GitHub")
+
+    def test_no_admite_consumo_nulo_ni_fracciones_de_fila(self):
+        self.cambiar(flops=0, tokens=0, filas_repetidas=0.5)
+        self.falla("flops.*tokens.*filas_repetidas")
+
+    def test_no_se_pueden_inyectar_enlaces_de_codigo(self):
+        self.cambiar(pr_codigo=123)
+        self.assertNotIn("pr_codigo", comun.comprobar(self.envio))
 
     def test_presupuesto(self):
         self.cambiar(flops=4 * 10**17)
@@ -263,6 +272,48 @@ class PropuestasTest(unittest.TestCase):
         with patch("propuestas.descargar", side_effect=lambda url: self.final if "ck_100" in url else None):
             return propuestas.incorporar({"baseline": self.base}, [{**self.pr, **cambios}])
 
+    def test_un_envio_dos_pr_y_base_abierta(self):
+        envios = self.resultados()
+        codigo = envios["pr-88"]
+        envios["pr-89"] = dict(self.base, referencia=False, clave="pr-89", pr=89, nombre="modelo",
+                               codigo="https://github.com/Ada/repo/tree/" + "a" * 40, autores=["Ada"])
+        envios["pr-91"] = dict(self.base, referencia=False, clave="pr-91", pr=91, nombre="previo",
+                               autores=["Lin"], ponderado=codigo["ponderado"] + 0.01)
+        prs = {88: self.pr, 89: dict(self.pr, number=89, body="Base: #91")}
+        generar.relacionar(envios, prs)
+        self.assertNotIn("pr-88", envios)
+        self.assertEqual(envios["pr-89"]["autores"], ["Ada", "Kai"])
+        self.assertEqual(envios["pr-89"]["base"], "pr-91")
+        fichas = generar.comentarios(envios, prs, set())
+        self.assertEqual(fichas[88], fichas[89])
+        for dato in ("Completo", "/pull/88", "/pull/89", "/pull/91", "Lin", "-0,0100"):
+            self.assertIn(dato, fichas[88])
+        self.assertIn("Verificado", generar.estado(envios["pr-89"], {generar.id_marca(codigo)}))
+
+    def test_no_agrupar_por_bpb_redondeado_ni_por_autor_distinto(self):
+        for autor, diferencia in [("Ada", 0.000001), ("Lin", 0)]:
+            envios = self.resultados()
+            bpb = dict(self.base["bpb"])
+            bpb["es"] += diferencia
+            envios["pr-89"] = dict(self.base, referencia=False, clave="pr-89", pr=89, bpb=bpb,
+                                   codigo="https://github.com/Ada/repo/tree/" + "a" * 40, base="#99")
+            prs = {88: self.pr, 89: dict(self.pr, number=89, author={"login": autor})}
+            generar.relacionar(envios, prs)
+            self.assertIn("pr-88", envios)
+            self.assertIn("sin marca disponible", generar.diferencia(envios["pr-89"], envios))
+
+    def test_comentario_unico_sin_republicar_y_retirada(self):
+        ficha = generar.comentarios(self.resultados(), {88: self.pr}, set())
+        self.assertIn("Parcial", ficha[88])
+        self.assertIn("ck_010", ficha[88])
+        metodo, ruta, texto = next(comentarios.cambios(ficha, {}))
+        self.assertEqual((metodo, ruta), ("POST", "issues/88/comments"))
+        previos = {88: {"id": 123, "body": texto}}
+        self.assertEqual(list(comentarios.cambios(ficha, previos)), [])
+        cambio = next(comentarios.cambios({88: None, 90: None}, previos))
+        self.assertEqual(cambio[:2], ("PATCH", "issues/comments/123"))
+        self.assertIn("ya no aporta", cambio[2])
+
     def test_cierre_borrador_reapertura_y_fusion(self):
         for estado, borrador, cuenta in [("OPEN", False, True), ("CLOSED", False, False),
                                          ("OPEN", True, False), ("OPEN", False, True), ("MERGED", False, True)]:
@@ -270,7 +321,7 @@ class PropuestasTest(unittest.TestCase):
             self.assertEqual("pr-88" in datos, cuenta)
             if cuenta:
                 self.assertEqual([a for _, a, _ in generar.clasificacion(datos)], ["Ada", "Kai"])
-                self.assertIn("Sin verificar (1/5 cortes)", generar.generar(datos, set()))
+                self.assertIn("Parcial (1/5 cortes)", generar.generar(datos, set()))
                 with tempfile.TemporaryDirectory() as tmp:
                     mensaje = generar.discord(datos, Path(tmp) / "discord.png")["attachments"][0]
                 for etiqueta in ("Provisional", "Fusionada", "verificar", "cortes"):
@@ -283,7 +334,7 @@ class PropuestasTest(unittest.TestCase):
             datos = self.resultados(state=estado)
             self.assertIn("Verificado (1/5 cortes)", generar.generar(datos, registro))
             datos["pr-88"]["ponderado"] -= 0.001
-            self.assertIn("Sin verificar", generar.generar(datos, registro))
+            self.assertIn("Parcial", generar.generar(datos, registro))
 
     def test_puntuacion_inventada_o_examen_parcial_no_valen(self):
         self.assertNotIn("pr-88", self.resultados(body="0,001 BPB", rutas=[]))
@@ -315,7 +366,7 @@ class PropuestasTest(unittest.TestCase):
             self.assertIsNone(revisar_pr.revisar(pr))
             d = propuestas.incorporar({"baseline": self.base}, [pr])["pr-88"]
         self.assertEqual(d["autores"], ["Kai", "Lin"])
-        self.assertEqual(generar.estado(d, set()), "Sin verificar")
+        self.assertEqual(generar.estado(d, set()), "Completo")
 
     def test_aviso_de_cortes_faltantes_sin_excluir_el_bpb(self):
         with patch("propuestas.descargar", side_effect=lambda url: self.final if "ck_100" in url else None):

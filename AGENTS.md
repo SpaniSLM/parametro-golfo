@@ -89,6 +89,8 @@ Si publicas resultados de Minigolfo en una PR, es obligatorio preparar el envío
 
 Usa la [plantilla de envío](.github/PULL_REQUEST_TEMPLATE/envio.md). Si hay cambios de código, abre una PR de envío separada que solo añada su carpeta y enlaza ambas PR. Si faltan datos, indica qué falta y deja el envío en borrador. Nunca inventes cifras, copies puntuaciones a mano ni edites `LEADERBOARD.md`. La admisión automática de experimentos no exime a los agentes de estos pasos.
 
+Si partes de una PR con marca, incluso abierta, indica `Base: #N` en la descripción y `"base": "#N"` en `envio.json` con su número real. Acredita la arquitectura y sus autores. Para vincular el código con el envío, enlaza en `codigo` el commit exacto de la PR de código con sus 40 caracteres. Comprueba la ficha del bot y corrige los datos que falten.
+
 ## Resultados
 
 Guarda las salidas en `resultados/`, que Git ignora. Para compartir una ejecución, adjunta en tu pull request el JSON de lm-eval, la configuración y lo que pide el README.

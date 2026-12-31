@@ -10,9 +10,17 @@ Se comparan propuestas de minigolfo con el mismo cómputo, los mismos datos y el
 - Se aplican las [reglas del proyecto](../README.md#reglas), con 3 × 10¹⁷ FLOPs, el [dataset común](../README.md#datos) en su orden y el tokenizador oficial. Se entrena como máximo con las primeras 500.000 filas. Si sobran FLOPs, se vuelve a empezar desde la primera y se declaran las filas repetidas en `filas_repetidas`. Los envíos con más de 500.000 filas distintas aparecen como «Datos ampliados» y no cuentan para el ranking.
 - Los envíos que incumplen las demás reglas no aparecen. Quien mantiene el proyecto los apunta en [excluidos.json](excluidos.json) con el número de PR y el motivo. Los resultados que registran una ventana distinta de 1.000 tokens se rechazan solos. La ventana de contexto se mantiene fija en 1.000 tokens al entrenar y al evaluar. El examen no se usa para entrenar ni para elegir datos.
 - Cada envío formal va en su propia PR y solo añade su carpeta. No edites `LEADERBOARD.md`.
-- Cada envío parte de una base (el baseline u otro envío ya fusionado) y dice qué cambia. Conviene un cambio por envío, porque así se sabe cuánto aporta cada uno.
+- Cada envío parte de una base (el baseline, una PR abierta o fusionada con marca, o una carpeta ya fusionada) y dice qué cambia. Conviene un cambio por envío, porque así se sabe cuánto aporta cada uno.
 - Los pesos se publican en Hugging Face, en safetensors y con una carpeta por checkpoint (`ck_010` … `ck_100`), y el código se enlaza a un commit concreto.
 - Las PR se revisan y se fusionan a mano.
+
+## Comparar y vincular PR
+
+Escribe `Base: #212` en la descripción o usa `"base": "#212"` en `envio.json` si partes de esa PR. Sustituye 212 por el número real. También puedes usar `baseline` o `SEMANA/nombre`. La línea con número de PR tiene prioridad. Si la base pierde su marca, se conserva la tuya sin inventar una diferencia. El Δ es tu BPB menos el de la base. Un valor negativo indica mejora.
+
+Usa el enlace al commit completo del código en `codigo`. El generador agrupa las PR del mismo autor si coinciden el SHA de 40 caracteres y los cuatro BPB finales exactos. Conserva los coautores y enlaza las dos PR desde una sola fila. Si cambia un resultado, se evalúan por separado.
+
+Cada PR abierta con resultados recibe una ficha de GitHub Actions que se edita cuando cambia el resultado o el puesto. **Parcial** significa que hay evaluación sin ficha formal completa. **Completo** exige cinco cortes válidos y las comprobaciones del envío, incluidos los FLOPs y la revisión de datos declarados. **Verificado** requiere reproducción confirmada por el equipo. Los datos ampliados siguen fuera del ranking.
 
 ## Experimentos en PR de código
 
@@ -66,7 +74,7 @@ El código de un envío es de terceros, así que léelo antes de ejecutarlo.
 
 ## Publicación
 
-El [workflow](../.github/workflows/leaderboard.yml) se ejecuta en `main` y también se puede relanzar desde Actions. Necesita el historial completo, la CLI `gh` autenticada y el permiso de escritura de contenidos para actualizar solo `LEADERBOARD.md`. Al abrir, editar, actualizar, cerrar, reabrir o cambiar el estado de borrador de una PR, se lanza el generador de `main`. El [aviso de cambios](../.github/workflows/actualizar-marcas.yml) usa `pull_request_target` con permisos de lectura. Consulta las rutas y los JSON del envío desde el código de `main`, también en la primera PR de un fork. La clasificación se actualiza al terminar el aviso, sin tener que aprobar la ejecución de código del participante. Cada hora se vuelven a buscar evaluaciones publicadas después. Solo se leen JSON, sin ejecutar código de las ramas propuestas. Los cambios directos sin PR no puntúan.
+El [workflow](../.github/workflows/leaderboard.yml) se ejecuta en `main` y también se puede relanzar desde Actions. Necesita el historial completo, la CLI `gh` autenticada y escritura de contenidos para actualizar `LEADERBOARD.md` y de PR para mantener las fichas. Al abrir, editar, actualizar, cerrar, reabrir o cambiar el estado de borrador de una PR, se lanza el generador de `main`. El [aviso de cambios](../.github/workflows/actualizar-marcas.yml) usa `pull_request_target` con permisos de lectura. Consulta las rutas y los JSON del envío desde el código de `main`, también en la primera PR de un fork. La clasificación se actualiza al terminar el aviso, sin tener que aprobar la ejecución de código del participante. Cada hora se vuelven a buscar evaluaciones publicadas después. Solo se leen JSON, sin ejecutar código de las ramas propuestas. Los cambios directos sin PR no puntúan.
 
 Para previsualizar desde la raíz con un clon completo y `gh` autenticado, instala `Pillow==13.0.0` y la fuente DejaVu Sans (Arial en macOS). Ejecuta `python leaderboard/generar.py --discord /tmp/minigolfo.json`. Esto escribe el Markdown, el JSON y la tabla PNG localmente. Solo el workflow publica. Discord muestra las primeras 11 personas y enlaza la tabla completa. Si hay más, la última fila se desvanece y el pie de la imagen indica el total de participantes.
 

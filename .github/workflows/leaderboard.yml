@@ -12,7 +12,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
   group: minigolfo-main
@@ -23,7 +23,7 @@ jobs:
     if: github.repository == 'cervanteslabs/parametro-golfo' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: leaderboard
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -38,7 +38,7 @@ jobs:
       - name: Validar y generar las dos vistas
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python leaderboard/generar.py --discord "$RUNNER_TEMP/discord.json"
+        run: python leaderboard/generar.py --discord "$RUNNER_TEMP/discord.json" --comentarios "$RUNNER_TEMP/comentarios.json"
       - name: Publicar solo si ha cambiado la tabla
         run: |
           git add -- leaderboard/LEADERBOARD.md
@@ -53,3 +53,7 @@ jobs:
           curl --silent --show-error --fail --retry 4 --max-time 30 \
             --request PATCH --form "payload_json=<$RUNNER_TEMP/discord.json;type=application/json" \
             --form "files[0]=@$RUNNER_TEMP/discord.png;type=image/png" --output /dev/null "$DISCORD_MESSAGE_URL"
+      - name: Actualizar las fichas de las PR abiertas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python leaderboard/comentarios.py "$RUNNER_TEMP/comentarios.json"

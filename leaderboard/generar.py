@@ -11,16 +11,20 @@ import json
 import sys
 from pathlib import Path
 
+from comentarios import GUIA
 from comun import RAIZ, SEMANA, comprobar, datos_ampliados
 from historico import URL, aceptados, clasificacion
 from imagen import discord
 from propuestas import incorporar, propuestas
+from vinculos import BASE_PR, numeros, relacionar
 
 CABECERA = """# Leaderboard de minigolfo
 
 Mejor marca histórica por persona. Cuenta el BPB ponderado del último checkpoint en el examen v1.2. Cuanto más bajo, mejor. La referencia queda fuera del ranking. [Cómo participar](README.md).
 
-«Δ base» es la diferencia con el envío sobre el que parte cada uno, así que mide lo que aportan sus cambios. «Sin verificar» indica que el BPB se calculó con los datos publicados. «Verificado» indica que el equipo ha reproducido y confirmado el resultado. El baseline tiene una sola semilla y todavía no sabemos qué diferencia de BPB se debe al azar.
+«Parcial» indica que hay evaluación pero falta el envío completo. «Completo» valida los cinco cortes y los datos declarados. Solo «Verificado» implica reproducción confirmada por el equipo.
+
+«Δ base» compara el BPB con la base declarada. Un valor negativo indica mejora. La comparación con el baseline se muestra aparte. El baseline tiene una sola semilla y todavía no sabemos qué diferencia de BPB se debe al azar.
 
 «Datos ampliados» indica que el envío usó más de 500.000 filas distintas. Sigue visible, pero queda fuera del ranking.
 """
@@ -61,7 +65,7 @@ def cargar():
         except ValueError as error:
             fallos.append(f"{clave}: {error}")
     for d in envios.values():
-        if not d["referencia"] and d.get("base") not in envios:
+        if not d["referencia"] and d.get("base") not in envios and not BASE_PR.fullmatch(d.get("base") or ""):
             fallos.append(f"{d['clave']}: la base `{d.get('base')}` no existe")
     return envios, fallos
 
@@ -77,27 +81,48 @@ def estado(d, verificados):
     if datos_ampliados(d):
         texto = "Datos ampliados"
     else:
-        texto = "Verificado" if "pr" in d and id_marca(d) in verificados else "Sin verificar"
+        texto = "Completo" if "pesos" in d else "Parcial"
+        if "pr" in d and any(id_marca({**d, "pr": n}) in verificados for n in numeros(d)):
+            texto = "Verificado"
     if d.get("cortes", 5) < 5:
         texto += f" ({d['cortes']}/5 cortes)"
     return texto
+
+
+def enlaces(d):
+    enlace = f"[{d['nombre']}]({URL}/pull/{d['pr']})"
+    if "pr_codigo" in d:
+        enlace += f" ([código]({URL}/pull/{d['pr_codigo']}))"
+    return enlace
+
+
+def diferencia(d, envios):
+    base = envios.get(d.get("base"))
+    if d["referencia"]:
+        return "—"
+    if not base:
+        return f"{d['base']} sin marca disponible" if BASE_PR.fullmatch(d.get("base", "")) else "—"
+    delta = num(d["ponderado"] - base["ponderado"], signo=True)
+    if base["referencia"]:
+        return delta + " vs. baseline"
+    autores = ", ".join(a.strip().lstrip("@") for a in base["autores"])
+    return f"{delta} vs. {enlaces(base)} ({autores})"
 
 
 def tabla(filas, envios, verificados):
     lineas = ["| # | Envío | Estado | BPB | ES | CA | GL | EU | Δ base | Qué aporta | Parámetros | FLOPs | Pesos |",
               "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|"]
     for puesto, d in enumerate(sorted(filas, key=lambda d: (d["ponderado"], d["clave"])), 1):
-        base = envios.get(d.get("base"))
-        delta = "" if d["referencia"] or not base else num(d["ponderado"] - base["ponderado"], signo=True)
+        delta = diferencia(d, envios)
         ruta = f"referencia/{d['nombre']}" if d["referencia"] else f"envios/{d['clave']}"
         nombre = f"[{d['nombre']}]({ruta}/envio.json)" + (" (referencia)" if d["referencia"] else "")
         if not d["referencia"] and "pr" in d:
-            nombre = f"[{d['nombre']}]({URL}/pull/{d['pr']})"
+            nombre = enlaces(d)
         nombre += f" | {estado(d, verificados)}"
         if "resultado" in d:
             puntuaciones = " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
             lineas.append(f"| {puesto} | {nombre} | **{num(d['ponderado'])}** | {puntuaciones} | "
-                          f"— | [Evaluación final]({d['resultado']}) | — | — | — |")
+                          f"{delta} | [Evaluación final]({d['resultado']}) | — | — | — |")
             continue
         if "release" in d:
             pesos = f"[Release]({d['release']})"
@@ -118,7 +143,7 @@ def generar(envios, verificados):
         partes += ["| # | Participante | Envío | BPB | Mejora frente al baseline | Estado |", "|---:|---|---|---:|---:|---|"]
         for puesto, autor, d in ranking:
             mejora = 100 * (1 - d["ponderado"] / envios["baseline"]["ponderado"])
-            enlace = f"[{d['nombre']}]({URL}/pull/{d['pr']})" if "pr" in d else d["nombre"]
+            enlace = enlaces(d) if "pr" in d else d["nombre"]
             partes.append(f"| {puesto} | [{autor}](https://github.com/{autor}) | {enlace} | "
                           f"**{num(d['ponderado'])}** | {num(mejora, 2, True)} % | {estado(d, verificados)} |")
     else:
@@ -131,10 +156,62 @@ def generar(envios, verificados):
     return "\n".join(partes)
 
 
+def comentarios(envios, prs, verificados):
+    ranking = clasificacion(envios)
+    mejores = {autor.lower(): puesto for puesto, autor, d in ranking}
+    por_pr = {n: d for d in envios.values() if not d["referencia"] for n in numeros(d)}
+    excluidos = json.loads((RAIZ / "excluidos.json").read_text(encoding="utf-8"))
+    fichas = {}
+    for n, pr in sorted(prs.items(), reverse=True):
+        if pr["state"] != "OPEN":
+            continue
+        d = por_pr.get(n)
+        if pr["isDraft"] or not d:
+            fichas[n] = None
+            if pr["isDraft"]:
+                continue
+            if str(n) in excluidos:
+                fichas[n] = "### ⛳ Minigolfo\n\nFuera de clasificación. " + excluidos[str(n)]
+            elif any(r.startswith("leaderboard/envios/") or r.endswith("results_ck_100.json")
+                     for r in pr["rutas"]):
+                fichas[n] = ("### ⛳ Minigolfo\n\nNo se pudo validar la marca. Revisa los avisos de "
+                             f"**Comprobar datos de Minigolfo**. {GUIA}")
+            continue
+        bpb = d["ponderado"]
+        mejora = 100 * (1 - bpb / envios["baseline"]["ponderado"])
+        lineas = [f"### ⛳ Minigolfo | {estado(d, verificados)}",
+                  f"**{num(bpb)} BPB** | {num(mejora, 2, True)} % frente al baseline"]
+        if datos_ampliados(d):
+            lineas.append("Fuera de clasificación por superar las 500.000 filas distintas.")
+        else:
+            personas = list(dict.fromkeys(a.strip().lstrip("@").lower() for a in d["autores"]))
+            puestos = ", ".join(f"{a} ({mejores[a]}.º)" for a in personas)
+            distancia = bpb - ranking[0][2]["ponderado"]
+            lineas.append(f"Mejor puesto personal entre {len(ranking)} participantes: {puestos}. "
+                          + (f"Esta marca está a {num(distancia, 6)} BPB del líder." if distancia else "Marca líder."))
+        if d.get("base") and d["base"] != "baseline":
+            lineas.append("Δ BPB: " + diferencia(d, envios))
+        if "pesos" in d:
+            lineas.append(f"5/5 checkpoints | {num(d['flops'] / 1e17, 3)} × 10¹⁷ FLOPs declarados | "
+                          "Versión declarada del dataset correcta")
+        elif "resultado" in d:
+            faltan = ", ".join(d["faltan"])
+            lineas.append(f"{d['cortes']}/5 checkpoints. " + (f"Faltan {faltan}. " if faltan else "")
+                          + f"Para comprobar datos, cómputo y pesos, publica el envío completo en otra PR. {GUIA}")
+        if "pr_codigo" in d:
+            lineas.append(f"[Envío]({URL}/pull/{d['pr']}) | [Código]({URL}/pull/{d['pr_codigo']})")
+        if not estado(d, verificados).startswith("Verificado"):
+            lineas.append("Reproducción pendiente.")
+        lineas.append(f"[Clasificación y experimentos]({URL}/blob/main/leaderboard/LEADERBOARD.md)")
+        fichas[n] = "\n\n".join(lineas)
+    return fichas
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--comprobar", type=Path, help="solo comprueba la carpeta de un envío")
     ap.add_argument("--discord", type=Path, help="escribe también el mensaje de Discord en JSON y PNG")
+    ap.add_argument("--comentarios", type=Path, help="prepara los comentarios de las PR abiertas")
     args = ap.parse_args()
     if args.comprobar:
         try:
@@ -146,7 +223,8 @@ def main():
     envios, fallos = cargar()
     if fallos:
         sys.exit("No se genera la tabla.\n" + "\n".join(fallos))
-    envios = cumplen_reglas(incorporar(aceptados(envios), propuestas()))
+    prs = {pr["number"]: pr for pr in propuestas()}
+    envios = relacionar(cumplen_reglas(incorporar(aceptados(envios), prs.values())), prs)
     for d in envios.values():
         if not d["referencia"]:
             print(id_marca(d))
@@ -154,6 +232,8 @@ def main():
         mensaje = discord(envios, args.discord.with_suffix(".png"))
         args.discord.write_text(json.dumps(mensaje, ensure_ascii=False), encoding="utf-8")
     verificados = set(json.loads((RAIZ / "verificados.json").read_text(encoding="utf-8")))
+    if args.comentarios:
+        args.comentarios.write_text(json.dumps(comentarios(envios, prs, verificados)), encoding="utf-8")
     (RAIZ / "LEADERBOARD.md").write_text(generar(envios, verificados), encoding="utf-8")
     print(f"Escrito leaderboard/LEADERBOARD.md con {len(envios)} entradas.")
 

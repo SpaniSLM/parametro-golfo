@@ -6,7 +6,7 @@
 
 ## Cambios respecto a la base
 
-Base: <!-- baseline o SEMANA/nombre -->
+Base: <!-- baseline, #N de la PR de origen (también abierta) o SEMANA/nombre. Coincide con base en envio.json -->
 
 | Qué cambia | En la base | En este envío |
 |---|---|---|
@@ -16,7 +16,8 @@ Base: <!-- baseline o SEMANA/nombre -->
 
 - Autores (usuarios de GitHub):
 - Carpeta: `leaderboard/envios/SEMANA/nombre/`
-- Código (commit):
+- PR de código:
+- Código (commit): <!-- URL con SHA completo, igual que codigo en envio.json -->
 - Pesos (Hugging Face):
 - Comando de entrenamiento:
 - Filas repetidas (0 si no pasas de 500.000 filas):

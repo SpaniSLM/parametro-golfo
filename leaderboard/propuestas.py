@@ -12,6 +12,7 @@ from urllib.request import Request, urlopen
 
 from comun import CORTES, NOMBRE, PESOS, SEMANA, comprobar, puntuar
 from historico import REPO
+from vinculos import BASE_PR, base_de_pr
 
 CONSULTA = """
 query($endCursor: String) {
@@ -164,7 +165,7 @@ def incorporar(envios, prs):
                 if len(carpetas) != 1:
                     raise ValueError("se espera una carpeta por envío")
                 d = formal(pr, carpetas.pop())
-                if d["base"] not in envios:
+                if d["base"] not in envios and not BASE_PR.fullmatch(d["base"]) and not base_de_pr(pr["body"]):
                     raise ValueError("base desconocida")
             else:
                 d = experimento(pr)

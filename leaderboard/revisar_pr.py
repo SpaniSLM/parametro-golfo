@@ -4,6 +4,7 @@ import os
 import re
 from pathlib import Path
 
+from vinculos import BASE_PR, base_de_pr
 from propuestas import REPO, experimento, formal, paginas
 
 
@@ -18,9 +19,11 @@ def revisar(pr):
             d = formal(pr, carpeta)
         except ValueError as error:
             return str(error)
+        if base_de_pr(pr["body"]) or BASE_PR.fullmatch(d["base"]):
+            return None
         if d.get("base") != "baseline" and d.get("base") not in [
                 str(p.relative_to("leaderboard/envios")) for p in Path("leaderboard/envios").glob("*/*") if str(p) != carpeta]:
-            return "Indica como base baseline o la carpeta de un envío anterior."
+            return "Indica como base baseline, #N o la carpeta de un envío anterior."
         return None
 
     datos = experimento(pr)

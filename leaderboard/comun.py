@@ -60,7 +60,7 @@ def comprobar(carpeta):
     if not isinstance(d, dict):
         raise ValueError("envio.json no es un objeto")
     # El estado y los enlaces de publicación solo los asigna el generador.
-    for campo in ("pr", "provisional", "resultado", "cortes", "release"):
+    for campo in ("pr", "provisional", "resultado", "cortes", "release", "pr_codigo"):
         d.pop(campo, None)
     if d.get("nombre") != carpeta.name or not NOMBRE.fullmatch(carpeta.name):
         fallos.append("`nombre` debe coincidir con la carpeta y usar minúsculas, números y guiones")
@@ -71,8 +71,11 @@ def comprobar(carpeta):
     for campo in NUMEROS:
         if not es_numero(d.get(campo)):
             fallos.append(f"`{campo}` debe ser un número")
+    for campo in ("flops", "tokens"):
+        if d.get(campo) == 0:
+            fallos.append(f"`{campo}` debe ser positivo")
     repetidas = d.get("filas_repetidas", 0)
-    if not es_numero(repetidas) or (es_numero(d.get("tokens")) and TOKENS_POR_FILA * repetidas > d["tokens"]):
+    if not es_numero(repetidas) or int(repetidas) != repetidas or (es_numero(d.get("tokens")) and TOKENS_POR_FILA * repetidas > d["tokens"]):
         fallos.append("`filas_repetidas` debe ser un número de filas entre 0 y tokens / 1000")
     for campo in ("autores", "cambios"):
         x = d.get(campo)
