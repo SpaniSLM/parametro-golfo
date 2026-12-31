@@ -1,0 +1,35 @@
+=== ejecución: ck_010
+[     41s]   empaquetado ck_010 {"sha_red": "2b266501499118085ac3c38d2425f8453705c41e04d95e8ffe9d6ba915f5c1b7", "modo_compuerta": "fixed", "penalizacion_pares": 7.0, "tensores_compuerta": []}
+[     54s] comprobaciones {"segundos_indice": 6, "forma": [1, 1000, 16384], "finito": true, "suma1": 3.9024945852617066e-07, "causal": 0.0, "despues": 0.9522169944786902, "suma1_fila": 5.228674779811371e-07, "nll_filas_vistas": [0.11979196965694427, 0.1537996232509613]}
+[     54s]   VRAM máx GB 7.98
+[     62s] SUBIDO ck_010 en 8s; revisión f2e831157a2426c1eb16b0d434742b35ce87c856
+[    854s] RESULTADO ck_010 {"es": 1.054656605754762, "ca": 1.177768031770415, "gl": 1.2309160995148776, "eu": 1.3416132169480934, "ponderado": 1.171922111948582, "segundos": 791}
+[    854s] SUBIDO ck_010 en 0s; revisión 4343840badb532768f564567baccda7fbe9878ed
+=== ejecución: ck_025
+[     42s]   empaquetado ck_025 {"sha_red": "0dba956abf570803d204ded077424be0d546ab4c49a897dc9e924d102742db09", "modo_compuerta": "fixed", "penalizacion_pares": 7.0, "tensores_compuerta": []}
+[     59s] comprobaciones {"segundos_indice": 10, "forma": [1, 1000, 16384], "finito": true, "suma1": 4.069982342258527e-07, "causal": 3.5819376501336486e-10, "despues": 0.9349976725915932, "suma1_fila": 5.492371206727853e-07, "nll_filas_vistas": [0.11585134267807007, 0.15985308587551117]}
+[     59s]   VRAM máx GB 9.39
+[     68s] SUBIDO ck_025 en 9s; revisión b1f7fcaec52c0e54ec7ca41950b94d2654ee3914
+[    857s] RESULTADO ck_025 {"es": 0.9445390568559373, "ca": 1.0437977395745863, "gl": 1.0997574403540873, "eu": 1.1936603494415459, "ponderado": 1.045258728616419, "segundos": 789}
+[    858s] SUBIDO ck_025 en 0s; revisión 47c9f93db07e553a81239ffcb1d84e1d9eb4b8cd
+=== ejecución: ck_050
+[     44s]   empaquetado ck_050 {"sha_red": "407eceb65a1bc4a715fbbfc8673bd7bb091c31872f0abbb6d9d77e8ab049f581", "modo_compuerta": "full", "penalizacion_pares": 7.0, "tensores_compuerta": ["net.0.bias", "net.0.weight", "net.2.bias", "net.2.weight"]}
+[     68s] comprobaciones {"segundos_indice": 16, "forma": [1, 1000, 16384], "finito": true, "suma1": 5.152673462349711e-07, "causal": 0.0, "despues": 0.8333639187566929, "suma1_fila": 5.291734319623487e-07, "nll_filas_vistas": [0.11792705208063126, 0.1612297147512436]}
+[     68s]   VRAM máx GB 11.67
+[     80s] SUBIDO ck_050 en 11s; revisión 30f28bec4645cc9619d5dc787152b95aa05288df
+[    878s] RESULTADO ck_050 {"es": 0.8955931271846728, "ca": 0.9822016669049125, "gl": 1.0377424438787473, "eu": 1.1207047534290513, "ponderado": 0.9863670237164114, "segundos": 799}
+[    879s] SUBIDO ck_050 en 0s; revisión fcb496a643c1747770e4a52dd0aa69036f14bcce
+=== ejecución: ck_075
+[     45s]   empaquetado ck_075 {"sha_red": "429f249eb6cb33f9651a45a758637cce11085d4a65aab6efbf51cb9d1130ad27", "modo_compuerta": "full", "penalizacion_pares": 7.0, "tensores_compuerta": ["net.0.bias", "net.0.weight", "net.2.bias", "net.2.weight"]}
+[     73s] comprobaciones {"segundos_indice": 20, "forma": [1, 1000, 16384], "finito": true, "suma1": 4.231784744845868e-07, "causal": 1.3246694624460126e-09, "despues": 0.7556403370712359, "suma1_fila": 5.446279793819286e-07, "nll_filas_vistas": [0.10787267237901688, 0.1545717418193817]}
+[     73s]   VRAM máx GB 13.18
+[     85s] SUBIDO ck_075 en 12s; revisión 8d38eee63eadd1bc863273471b6564591b963ad4
+[    887s] RESULTADO ck_075 {"es": 0.8715065486733431, "ca": 0.9499536781514226, "gl": 1.0042369490336733, "eu": 1.0822962070935207, "ponderado": 0.9558999863250607, "segundos": 802}
+[    887s] SUBIDO ck_075 en 0s; revisión 029658ce4a4b5b3860826bad9261b45859818b6a
+=== ejecución: ck_100
+[     46s]   empaquetado ck_100 {"sha_red": "7d30c5b58a41259c00b7356a118dab0a16c998e8c7b921357336d00d0868f0f0", "modo_compuerta": "full", "penalizacion_pares": 7.0, "tensores_compuerta": ["net.0.bias", "net.0.weight", "net.2.bias", "net.2.weight"]}
+[     74s] comprobaciones {"segundos_indice": 19, "forma": [1, 1000, 16384], "finito": true, "suma1": 5.525206761003432e-07, "causal": 4.392762431582042e-09, "despues": 0.766242022572391, "suma1_fila": 4.3209158340218323e-07, "nll_filas_vistas": [0.10779605060815811, 0.15566693246364594]}
+[     74s]   VRAM máx GB 13.18
+[     87s] SUBIDO ck_100 en 13s; revisión a7481f341cc9d08bdb9bf0dec4f7387cc429ee3a
+[    889s] RESULTADO ck_100 {"es": 0.8575333837456532, "ca": 0.9301594790730059, "gl": 0.9856000969520062, "eu": 1.0601540421920699, "ponderado": 0.9381960771416779, "segundos": 801}
+[    889s] SUBIDO ck_100 en 0s; revisión 98433e5fa4cc82a7e4ce096cfa9645c704896ba3
