@@ -1,0 +1,60 @@
+{
+ "nombre": "faro-v6",
+ "autores": [
+  "gomjota"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Faro v6: Low-active fine-grained MoE with corrected Delta Block, wide ByteLevel lexical memory and OSR/matched-filter PLE reader; strict 500k-row run with 1,888,000 row equivalents.",
+ "cambios": [
+  "Tronco 14L x d=320 con atención desacoplada Q=256/KV=128 (GQA 4/2, head_dim=64), RoPE completo, QK-Norm, XSA, puerta por cabeza, ValueRes v0, GatedV (SiLU(V)), U-Net por canal y Canon A/B/C/D.",
+  "Delta Block Attention Residuals corregido con fuente nula, deltas de bloques completados y delta parcial, claves de 80 dimensiones (d/4) y norm_gain por dimensión.",
+  "MoE-48 top-3 + experto compartido 448 con puerta en las 14 capas, routing sigmoide normalizado, Spline-KAN7 C1 y balanceo dual (sesgo FP32 con warmup + pérdida auxiliar 0,005).",
+  "Memoria léxica ancha de 8 tablas coprimas 262.144 x 96 con decodificación inversa ByteLevel UTF-8 estricta y tabla unigrama separada 16.384 x 32.",
+  "Lector propio OSR + matched filter + compuertas de contexto con stream unigrama separado, convolución causal k=4 con reinicio en <eos>, inyección de entrada y PLE de rango 32/16 en capas 1..13.",
+  "ROSA en dos profundidades (cruda hasta 6-grama en capa 0 y canónica/contextual en capa media).",
+  "Salida adaptativa de 11 ramas: puntero neuronal multicapa de 4 cabezas, cuatro sufijos exactos con descuento absoluto aprendido, rama 5-6g+skip, rama de sufijo canónica, router con 14 estadísticas exactas y calibración logit.",
+  "Optimizador NorMuon V4 (NS-5 tronco, NS-3 expertos, Cautious WD 0,02) + AdamW para tablas/proyecciones/cabeza; WSD 1-sqrt (40 % cooldown, suelo 0,005), EMA 0,002, batch 128 y Domain Annealing en dos fases con global_rw_norm y atenuación de z-loss al 50 % en cooldown.",
+  "Datos estrictos: primeras 500.000 filas del shard 0 en orden secuencial (fila mod 500.000), 1.888.000 filas en total = 1.888.000.000 tokens, filas_repetidas=1.388.000; tras la regla estricta se continuó desde ck_025 (472 M tokens, dentro de las 500.000 filas) con optimizador reiniciado en el paso 3687."
+ ],
+ "codigo": "https://github.com/gomjota/parametro-golfo/commit/c372872440a7c15a8b4fce7d5842208e8b5bbb61",
+ "pesos": {
+  "repo": "gomjota/faro-v6-minigolfo-s101",
+  "revision": "57da78e9ddc867b7dd3626e38b64dec11e1293e2"
+ },
+ "parametros": {
+  "totales": 331297916,
+  "activos": 26250716
+ },
+ "tokens": 1888000000,
+ "filas_repetidas": 1388000,
+ "flops": 297368110848000000,
+ "como_se_cuentan_los_flops": "Máximo de dos cuentas: (1) 6 x N_act x D = 2,97368110848e17 con 26.250.716 parámetros activos y 1.888.000.000 tokens; (2) cuenta conservadora medida con FlopCounterMode sobre el modelo causal (atención causal descontada), más Delta Block, Canon, Spline-KAN, GatedV, ROSA, lector PLE, U-Net, NorMuon V4, EMA e índices = 2,89972830788207e17. El máximo declarado es 2,97368110848e17 <= 3e17 (margen 0,88 %).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "1× NVIDIA L40S (g6e.xlarge spot, BF16; evaluación FP32)",
+ "horas_gpu": 12.3,
+ "tokens_por_s": 42589,
+ "vram_max_gb": 22.93,
+ "hiperparametros": {
+  "optimizador": "NorMuon V4 (NS-5 tronco, NS-3 expertos, Cautious WD 0.02) + AdamW",
+  "lr_muon": 0.016,
+  "lr_tokens": 0.009,
+  "lr_pairs": 0.008,
+  "lr_head": 0.0018,
+  "lr_scalar": 0.006,
+  "batch": 128,
+  "microbatch": 16,
+  "contexto": 1000,
+  "capas": 14,
+  "ancho": 320,
+  "atencion": "Q=256 / KV=128 GQA 4/2, head_dim=64",
+  "moe": "48 expertos top-3 + compartido 448, expert_dim 256, Spline-KAN7",
+  "schedule": "WSD 1-sqrt, decay_frac 0.40, floor 0.005",
+  "ema_rate": 0.002,
+  "z_loss": 0.0001,
+  "domain_annealing": "fase 1 lang_alpha 0.60 wiki_boost 1.60; fase 2 lang_alpha_cool 0.85 wiki_boost_cool 2.80; z_loss x0.5 en cooldown",
+  "semilla": 101,
+  "datos": "primeras 500.000 filas del shard 0 en orden, fila mod 500.000; 1.888.000 filas"
+ }
+}
