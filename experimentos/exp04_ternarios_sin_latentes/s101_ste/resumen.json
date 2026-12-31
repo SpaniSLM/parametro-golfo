@@ -1,0 +1,127 @@
+{
+  "experimento": "exp04_ternarios_sin_latentes",
+  "modo": "ste",
+  "variante": "ste",
+  "semilla": 101,
+  "parcial": false,
+  "pasos": 3906,
+  "tokens": 499968000,
+  "parametros_totales": 425637504,
+  "parametros_activos": 71743104,
+  "parametros_ternarizables": 377487360,
+  "flops_6nd_activos": 215215537324032000,
+  "inferencia_empaquetada_2b_mib": 181.84,
+  "inferencia_empaquetada_1p6b_mib": 163.84,
+  "estado_estatico_gib": 4.7573,
+  "param_gib": 1.5856,
+  "buffer_gib": 0.0005,
+  "opt_gib": 3.1712,
+  "vram_max_gib": 18.6009,
+  "microbatch": 16,
+  "lote": 128,
+  "segundos": 6501.05,
+  "horas_gpu": 1.8058,
+  "tokens_por_s": 76906,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "torch": "2.11.0+cu128",
+  "cuda": "12.8",
+  "nats_inicio_m0": 9.806195259094238,
+  "flips_acumulados": 0,
+  "trits_final": {
+    "p0": 0.28402794467078313,
+    "trits_distintos": 108766432,
+    "pct_trits_distintos": 28.81326463487413
+  },
+  "sonda": {
+    "muestras_por_grupo": 1024,
+    "estado": "sin indicio",
+    "fraccion_si_supera_umbral": null
+  },
+  "checkpoints": {
+    "ck_010": {
+      "paso": 391,
+      "tokens": 50048000,
+      "verify_hf": {
+        "total_matrices": 1152,
+        "max_unique": 3,
+        "p0_global": 0.2786184072494507,
+        "es_ternario_puro": true
+      },
+      "p0": 0.2786184072494507,
+      "trits_distintos": 31093456,
+      "pct_trits_distintos": 8.23695288764106
+    },
+    "ck_025": {
+      "paso": 976,
+      "tokens": 124928000,
+      "verify_hf": {
+        "total_matrices": 1152,
+        "max_unique": 3,
+        "p0_global": 0.26863125960032147,
+        "es_ternario_puro": true
+      },
+      "p0": 0.26863125960032147,
+      "trits_distintos": 69936890,
+      "pct_trits_distintos": 18.526948822869194
+    },
+    "ck_050": {
+      "paso": 1953,
+      "tokens": 249984000,
+      "verify_hf": {
+        "total_matrices": 1152,
+        "max_unique": 3,
+        "p0_global": 0.27859587139553493,
+        "es_ternario_puro": true
+      },
+      "p0": 0.27859587139553493,
+      "trits_distintos": 98507446,
+      "pct_trits_distintos": 26.095561451382107
+    },
+    "ck_075": {
+      "paso": 2930,
+      "tokens": 375040000,
+      "verify_hf": {
+        "total_matrices": 1152,
+        "max_unique": 3,
+        "p0_global": 0.28292657799190946,
+        "es_ternario_puro": true
+      },
+      "p0": 0.28292657799190946,
+      "trits_distintos": 106896140,
+      "pct_trits_distintos": 28.317806455824112
+    },
+    "ck_100": {
+      "paso": 3906,
+      "tokens": 499968000,
+      "verify_hf": {
+        "total_matrices": 1152,
+        "max_unique": 3,
+        "p0_global": 0.28402794467078313,
+        "es_ternario_puro": true
+      },
+      "p0": 0.28402794467078313,
+      "trits_distintos": 108766432,
+      "pct_trits_distintos": 28.81326463487413
+    }
+  },
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "head_sha256": "8d4c8798544b5659f6a06c122d60246712454f1505c7e2f179a908eac3f191ab",
+  "hiperparametros": {
+    "lr": 0.0006,
+    "betas": [
+      0.9,
+      0.95
+    ],
+    "wd": 0.1,
+    "clip": 1.0,
+    "warmup": 0.02,
+    "floor": 0.1,
+    "aux_weight": 0.005,
+    "umbral": 8,
+    "banda": 0.25,
+    "beta_dual": 0.98,
+    "eta_dual": 0.2,
+    "clip_u": 3.0
+  }
+}
