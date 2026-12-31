@@ -1,0 +1,45 @@
+=== ejecución: piloto ck_050
+[     50s] panel ck_050 filas 383488 a 383583 bytes 380216 bytes/token 3.961
+[     67s] enganche: diferencia máxima con el modelo sin tocar 3.814697265625e-06
+[    116s] variante A nll 2.794798 seg 48 fracción de rutas cambiadas 0.0
+[    164s] variante S67 nll 2.794674 seg 49 fracción de rutas cambiadas 1.0
+[    213s] variante S67t nll 2.794746 seg 49 fracción de rutas cambiadas 0.9588
+[    268s] variante K7 nll 2.796029 seg 55 fracción de rutas cambiadas 0.0
+[    331s] variante K8 nll 2.801016 seg 63 fracción de rutas cambiadas 0.0
+[    372s] variante K5 nll 2.7976 seg 41 fracción de rutas cambiadas 0.0
+[    372s] margen 6.º-7.º: cuantiles 10/25/50/75/90 [0.015, 0.0413, 0.1005, 0.205, 0.3496]
+[    373s] PILOTO {"corte": "ck_050", "filas": 96, "bpb_A": 1.0180423767373308, "solas": {"A": 0.0, "S67": -4.537682848759772e-05, "S67t": -1.896606930684719e-05, "K7": 0.0004482199695892142, "K8": 0.002264814611681487, "K5": 0.001020634169229817}, "mezclas": {"S67@0.1": [-0.1438, -0.1637, -0.124], "S67@0.2": [-0.2555, -0.295, -0.2143], "S67@0.3": [-0.336, -0.3982, -0.2743], "S67@0.5": [-0.4056, -0.5113, -0.3093], "S67t@0.1": [-0.1309, -0.1499, -0.1108], "S67t@0.2": [-0.2321, -0.2732, -0.1928], "S67t@0.3": [-0.3045, -0.3645, -0.2442], "S67t@0.5": [-0.3646, -0.4666, -0.2664], "K7@0.1": [-0.0938, -0.1217, -0.0654], "K7@0.2": [-0.1542, -0.21, -0.0994], "K7@0.3": [-0.1828, -0.2618, -0.1019], "K7@0.5": [-0.1488, -0.2735, -0.0121], "K8@0.1": [-0.12, -0.1676, -0.0741], "K8@0.2": [-0.1522, -0.2458, -0.0572], "K8@0.3": [-0.1046, -0.2476, 0.0372], "K8@0.5": [0.214, -0.0118, 0.4318], "K5@0.1": [-0.
+[    373s]   mejor mezcla todas@0.5: -0.493 mBPB  IC95 [-0.572, -0.408]
+[    373s]   mejor mezcla K5+K7@0.5: -0.454 mBPB  IC95 [-0.515, -0.390]
+[    373s]   mejor mezcla S67+K7@0.5: -0.406 mBPB  IC95 [-0.498, -0.312]
+[    373s]   mejor mezcla S67@0.5: -0.406 mBPB  IC95 [-0.511, -0.309]
+[    373s]   mejor mezcla S67t@0.5: -0.365 mBPB  IC95 [-0.467, -0.266]
+[    373s]   mejor mezcla todas@0.3: -0.347 mBPB  IC95 [-0.397, -0.295]
+[    373s]   mejor mezcla S67@0.3: -0.336 mBPB  IC95 [-0.398, -0.274]
+[    373s]   mejor mezcla K5+K7@0.3: -0.307 mBPB  IC95 [-0.345, -0.267]
+=== ejecución: piloto ck_025
+[     47s] panel ck_025 filas 192256 a 192351 bytes 384542 bytes/token 4.006
+[     58s] enganche: diferencia máxima con el modelo sin tocar 3.814697265625e-06
+[    106s] variante A nll 2.847297 seg 48 fracción de rutas cambiadas 0.0
+[    155s] variante S67 nll 2.847734 seg 48 fracción de rutas cambiadas 1.0
+[    203s] variante S67t nll 2.847882 seg 48 fracción de rutas cambiadas 0.9812
+[    258s] variante K7 nll 2.847671 seg 55 fracción de rutas cambiadas 0.0
+[    321s] variante K8 nll 2.850791 seg 63 fracción de rutas cambiadas 0.0
+[    362s] variante K5 nll 2.851588 seg 41 fracción de rutas cambiadas 0.0
+[    362s] margen 6.º-7.º: cuantiles 10/25/50/75/90 [0.0121, 0.033, 0.0804, 0.1641, 0.2781]
+[    363s] PILOTO {"corte": "ck_025", "filas": 96, "bpb_A": 1.025497961061719, "solas": {"A": 0.0, "S67": 0.00015715925229708994, "S67t": 0.00021074750618899074, "K7": 0.00013451853394608193, "K8": 0.0012581859296618703, "K5": 0.0015455138448636774}, "mezclas": {"S67@0.1": [-0.1159, -0.1368, -0.0965], "S67@0.2": [-0.2014, -0.2415, -0.1599], "S67@0.3": [-0.2575, -0.3189, -0.1956], "S67@0.5": [-0.2832, -0.3858, -0.1877], "S67t@0.1": [-0.1079, -0.1295, -0.0868], "S67t@0.2": [-0.1862, -0.2291, -0.1442], "S67t@0.3": [-0.2355, -0.2963, -0.1733], "S67t@0.5": [-0.2494, -0.3507, -0.147], "K7@0.1": [-0.122, -0.1498, -0.0936], "K7@0.2": [-0.2114, -0.2669, -0.1581], "K7@0.3": [-0.2698, -0.3502, -0.1884], "K7@0.5": [-0.2972, -0.4282, -0.1654], "K8@0.1": [-0.2118, -0.2626, -0.1608], "K8@0.2": [-0.3377, -0.4361, -0.2426], "K8@0.3": [-0.3854, -0.5234, -0.2436], "K8@0.5": [-0.2625, -0.4816, -0.0457], "K5
+[    363s]   mejor mezcla todas@0.5: -0.493 mBPB  IC95 [-0.574, -0.414]
+[    363s]   mejor mezcla S67+K7@0.5: -0.411 mBPB  IC95 [-0.501, -0.324]
+[    363s]   mejor mezcla K8@0.3: -0.385 mBPB  IC95 [-0.523, -0.244]
+[    363s]   mejor mezcla K5+K7@0.5: -0.355 mBPB  IC95 [-0.412, -0.297]
+[    363s]   mejor mezcla K7+K8@0.3: -0.354 mBPB  IC95 [-0.462, -0.253]
+[    363s]   mejor mezcla K7+K8@0.5: -0.348 mBPB  IC95 [-0.519, -0.168]
+[    363s]   mejor mezcla todas@0.3: -0.346 mBPB  IC95 [-0.395, -0.296]
+[    363s]   mejor mezcla K8@0.2: -0.338 mBPB  IC95 [-0.436, -0.243]
+=== ejecución: ck_100 (mezcla de rutas)
+[     39s]   empaquetado ck_100 {"sha_red": "7d30c5b58a41259c00b7356a118dab0a16c998e8c7b921357336d00d0868f0f0", "modo_compuerta": "full", "penalizacion_pares": 7.0, "tensores_compuerta": ["net.0.bias", "net.0.weight", "net.2.bias", "net.2.weight"]}
+[     63s] comprobaciones {"segundos_indice": 17, "forma": [1, 1000, 16384], "finito": true, "suma1": 3.014579306181986e-07, "causal": 9.695244342598774e-10, "despues": 0.760095390219743, "nll_una_ruta": [0.10779605060815811, 0.15566693246364594], "dif_mezcla": 0.10414361953735352, "suma1_fila": 4.3313896891383763e-07, "nll_filas_vistas": [0.10788825154304504, 0.15554165840148926]}
+[     63s]   VRAM máx GB 13.88
+[     75s] SUBIDO ck_100 en 11s; revisión 660ddfcf88ac74fffb57db7320bb72fb779d823c
+[    781s] RESULTADO ck_100 {"es": 0.8573214379460642, "ca": 0.9298079411230965, "gl": 0.9851243169944846, "eu": 1.0597608920870447, "ponderado": 0.9378672052193509, "segundos": 706}
+[    781s] SUBIDO ck_100 en 0s; revisión 47dab41fc961a1ff4804e85f7d698a4e5a616385
