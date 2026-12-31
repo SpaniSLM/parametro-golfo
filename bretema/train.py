@@ -24,22 +24,34 @@ BITS = 25
 DATASET = "rubenfb23/parametro-golfo-train"
 REV = "afaac338583a34e7437504a26f2bfb12f7424285"
 SHA = "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766"
-BATCH, LENGTH, STEPS = 20, 1000, 25000
+BATCH, LENGTH, ROWS = 40, 1000, 500_000
+STEPS_PER_PASS = ROWS // BATCH
+assert ROWS % BATCH == 0
 NS = 3
-# expertos, ancho de cada experto, lr del selector, lr de Muon
+# Una pareja por presupuesto. Solo cambia la vista léxica dentro de la pareja.
 VARIANTS = {
-    "a": (8, 448, .001, .010),
-    "b": (8, 512, .00035, .010),
-    "c": (12, 384, .00035, .010),
-    "d": (8, 448, .00035, .016),
+    "a": (16, 256, .00035, .010),
+    "b": (16, 256, .00035, .010),
+    "c": (24, 192, .00035, .010),
+    "d": (24, 192, .00035, .010),
 }
+
+
+def passes(variant):
+    return 2 if variant in ("a", "b") else 3
+
+
+def batch_rows(step):
+    start = (step % STEPS_PER_PASS) * BATCH
+    return slice(start, start+BATCH)
 
 
 def shards(step, rank, world):
     # Las cuatro particiones coinciden con los cuatro procesos de la referencia.
     if world not in (1, 2, 4) or not 0 <= rank < world:
         raise ValueError("Distribución inválida")
-    return [slice(step*BATCH+i, (step+1)*BATCH, 4) for i in range(rank,4,world)]
+    batch = batch_rows(step)
+    return [slice(batch.start+i, batch.stop, 4) for i in range(rank,4,world)]
 
 
 def update_stage(previous, start, end, world, seconds, peak):
@@ -59,7 +71,7 @@ def corpus(rank):
     table = pq.read_table(path, columns=["tokens", "lang", "source"])
     rows = table["tokens"].combine_chunks().flatten().to_numpy().reshape(-1, LENGTH+1)
     langs = table["lang"].to_pylist()
-    assert rows.shape == (STEPS*BATCH, LENGTH+1)
+    assert rows.shape == (ROWS, LENGTH+1)
     assert [langs.count(l) for l in ("es", "ca", "gl", "eu")] == [350000, 50000, 50000, 50000]
     sources = table["source"].to_pylist()
     assert sources.count("wiki") == 100000 and sources.count("web") == 400000
@@ -86,6 +98,7 @@ def audit(net, steps):
     detail["transiciones"] = 512*tokens
     detail["diferencias"] = 32*tokens*c.num_hidden_layers*c.hidden_size
     detail["enrutamiento"] = 64*tokens*c.num_hidden_layers*c.experts
+    detail["vista_lexica"] = 256*tokens
     slots = len(ORDERS) * (1 << BITS)
     if max(sum(detail.values()), 6*tokens*(active+len(ORDERS))) > 3*10**17:
         raise ValueError("Exceso de presupuesto")
@@ -131,13 +144,15 @@ def export(net, path, bank):
 
 def initialize(seed, double_pair, variant):
     experts, width, _, _ = VARIANTS[variant]
+    shape = dict(width=448, heads=7, layers=14, mlp=1280) if passes(variant)==2 else dict(
+        width=384, heads=6, layers=12, mlp=896)
     # Reutilizar la misma inicialización aleatoria fuera de la memoria léxica.
     torch.manual_seed(seed)
-    base = BretemaLM(BretemaConfig(mlp=1792, experts=experts, expert_width=width))
+    base = BretemaLM(BretemaConfig(**shape, adaptive_bank=True, lexical=32, experts=experts, expert_width=width))
     base.start()
     if not double_pair:
         return base
-    net = BretemaLM(BretemaConfig(mlp=1792, experts=experts, expert_width=width, double_pair=True, buckets=(65521, 65519)))
+    net = BretemaLM(BretemaConfig(**shape, adaptive_bank=True, lexical=32, experts=experts, expert_width=width, double_pair=True, buckets=(65521, 65519)))
     common = {k: v for k, v in base.state_dict().items() if not k.startswith(("mem.", "blend.", "lex."))}
     missing, extra = net.load_state_dict(common, strict=False)
     assert not extra and set(missing) == {"mem.0.weight", "mem.1.weight", "blend.weight", "lex.weight"}
@@ -153,9 +168,10 @@ def main():
     parser.add_argument("--doble-par", action="store_true", help="memoria de parejas de Brétema v2.1")
     parser.add_argument("--variante", required=True, choices=VARIANTS)
     args = parser.parse_args()
-    total = STEPS if args.pasos is None else args.pasos
-    if not 10 <= total <= STEPS or not 0 <= args.alpha <= 1:
-        parser.error("Se esperan 10 a 25000 pasos y alpha entre 0 y 1")
+    planned = passes(args.variante)*STEPS_PER_PASS
+    total = planned if args.pasos is None else args.pasos
+    if not 10 <= total <= planned or not 0 <= args.alpha <= 1:
+        parser.error("Se esperan 10 pasos hasta el máximo de la variante y alpha entre 0 y 1")
     out = args.salida
     rank = int(os.environ.get("LOCAL_RANK", 0))
     world = int(os.environ.get("WORLD_SIZE", 1))
@@ -167,7 +183,9 @@ def main():
     info = audit(net, total)
     config = dict(doble_par=args.doble_par, dataset=DATASET, revision=REV, sha256=SHA, semilla=args.semilla,
                   lote=BATCH, pasos=total, parcial=args.pasos is not None, alpha=args.alpha,
-                  variante="bretema-v8"+args.variante, micro_lote=5, torch=str(torch.__version__), gpu=torch.cuda.get_device_name(),
+                  variante="bretema-v9"+args.variante, micro_lote=BATCH//4,
+                  filas_distintas=min(total*BATCH, ROWS), filas_repetidas=max(0,total*BATCH-ROWS),
+                  vista_alterna=args.variante in ("b","d"), torch=str(torch.__version__), gpu=torch.cuda.get_device_name(),
                   codigo={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
                           for f in Path(__file__).parent.glob("*.py")})
     if rank == 0:
@@ -214,6 +232,7 @@ def main():
         a, b = (4/7)**alpha, 2**alpha
         fraction = .20 + min(.25, max(0., frac-.60))
         net.zero_grad(set_to_none=True)
+        net.lexical_pass = step//STEPS_PER_PASS if config["vista_alterna"] else None
         parts = shards(step, rank, world)
         loads = torch.zeros(len(routes), net.config.experts, device="cuda")
         for idx, sl in enumerate(parts):
@@ -242,7 +261,10 @@ def main():
                 if rank==0:
                     ema.blocks[i].routes.offset.lerp_(module.offset,max(.004,1/done))
         if rank == 0:
-            bank.update(rows[step*BATCH:done*BATCH])
+            # Una sola escritura por aparición distinta para evitar confirmar
+            # una transición únicamente por releer el mismo ejemplo.
+            if step < STEPS_PER_PASS:
+                bank.update(rows[batch_rows(step)])
             with torch.no_grad():
                 torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), max(.004, 1/done))
         if done % 25 == 0 or done in cuts or done == 1:

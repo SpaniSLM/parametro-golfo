@@ -1,0 +1,72 @@
+{
+  "doble_par": true,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "semilla": 101,
+  "lote": 40,
+  "pasos": 37500,
+  "parcial": false,
+  "alpha": 0.25,
+  "variante": "bretema-v9c",
+  "micro_lote": 10,
+  "filas_distintas": 500000,
+  "filas_repetidas": 1000000,
+  "vista_alterna": false,
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "codigo": {
+    "transitions.py": "faacb9ccf5c8f2f568c066536199f62e286cda081989cc43e516259634a8ff16",
+    "train.py": "1462322ff25f93a6f07cf2fc5e75ddcca46f38fcab01a57e45f07b5b054ff0ac",
+    "test_model.py": "303d8b3d760d2b0930aeee4d46ee0873d73691102b0f6be0f5a3e949cf1d6186",
+    "test_routes.py": "8756c7b09773f99bb522524217a04e8e3e0eae7e76a1143cff7d8fffd0bcd50a",
+    "modeling_bretema.py": "fd4e7e67c7ddc846278d3c2f2478d4b6af3e43caa6dc777415f9b1c16ef79643",
+    "test_transitions.py": "07195d49af22221b12458291a345418851e45fd293a4447d3feab8a8fa69f282",
+    "test_stages.py": "ac2db9ec8ea14b12727c5bb006a2bf3b4195a650ab9c283f0851baccf452bf8d"
+  },
+  "parametros": 205481052,
+  "parametros_neuronales": 71263324,
+  "celdas_int32": 134217728,
+  "parametros_activos": 32334944,
+  "tokens": 1500000000,
+  "flops_6nd": 291014496000000000,
+  "desglose": {
+    "matrices": 196651836000000000,
+    "atencion_y_recuperacion": 42089472000000000,
+    "muon": 11619060940800000,
+    "transiciones": 768000000000,
+    "diferencias": 221184000000000,
+    "enrutamiento": 27648000000000,
+    "vista_lexica": 384000000000
+  },
+  "flops_matriciales": 250610352940800000,
+  "etapa": "minigolfo",
+  "tramos": [
+    {
+      "desde": 0,
+      "hasta": 3750,
+      "gpus": 1,
+      "segundos": 4268.816906553999,
+      "vram": 7.179378986358643
+    },
+    {
+      "desde": 3750,
+      "hasta": 9375,
+      "gpus": 2,
+      "segundos": 4070.8213856380025,
+      "vram": 7.4386701583862305
+    },
+    {
+      "desde": 9375,
+      "hasta": 37500,
+      "gpus": 4,
+      "segundos": 14450.683788277995,
+      "vram": 7.172727584838867
+    }
+  ],
+  "gpus": 4,
+  "segundos": 22790.322080469996,
+  "horas_gpu": 19.503665230817216,
+  "tokens_por_s": 65817.4112109374,
+  "vram_max_gb": 7.4386701583862305
+}

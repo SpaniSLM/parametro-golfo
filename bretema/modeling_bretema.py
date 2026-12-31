@@ -12,7 +12,7 @@ class BretemaConfig(PretrainedConfig):
     model_type = "bretema"
 
     def __init__(self, width=640, layers=16, heads=10, mlp=1920, vocab_size=16384,
-                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, transition_bits=0, experts=0, expert_width=448, **kwargs):
+                 buckets=(32768, 32768, 16384), lexical=48, pointer=64, double_pair=False, transition_bits=0, experts=0, expert_width=448, adaptive_bank=False, **kwargs):
         kwargs.setdefault("tie_word_embeddings", False)
         kwargs.setdefault("bos_token_id", 0)
         kwargs.setdefault("eos_token_id", 1)
@@ -21,6 +21,7 @@ class BretemaConfig(PretrainedConfig):
         self.num_hidden_layers = layers
         self.num_attention_heads = heads
         self.mlp = mlp
+        self.adaptive_bank = adaptive_bank
         self.experts = experts
         self.expert_width = expert_width
         if experts and (experts < 2 or expert_width < 1 or mlp <= 2*expert_width):
@@ -63,6 +64,31 @@ def pair_indices(ids, buckets):
     prev = lag(ids)
     valid = (prev >= 0) & (prev != 1) & (ids != 1)
     return ((65599 * ids + prev) % buckets[0], (32771 * prev + ids) % buckets[1]), valid
+
+
+def lexical_view(ids, epoch):
+    """En dos de cada diez posiciones se oculta una pista y luego la opuesta."""
+    pos = torch.arange(ids.size(1), device=ids.device)
+    group = (ids*7 + lag(ids)*3 + pos) % 10
+    # Cada tabla conserva el 90 % nominal. La tercera pasada rota las posiciones.
+    selected = (group + epoch % 2) % 2
+    sparse = (group // 2 == epoch // 2)
+    return torch.stack([(~sparse | (selected != i)) for i in range(2)], -1)
+
+
+def trust_history(ids, original, recalled):
+    """Compara ambas ramas solo con tokens ya presentes, desde el último EOS."""
+    observed = ids[:, 1:, None]
+    def previous_logp(distribution):
+        p = distribution[:, :-1].gather(2, observed).clamp_min(1e-30)
+        return F.pad(p.log(), (0, 0, 1, 0))
+    gain = previous_logp(recalled) - previous_logp(original)
+    acc = gain.cumsum(1)
+    pos = torch.arange(ids.size(1), device=ids.device)
+    starts = torch.where(ids == 1, pos, 0).cummax(1).values
+    evidence = acc - acc.gather(1, starts.unsqueeze(-1))
+    w = (.5*evidence).sigmoid()
+    return w*recalled + (1-w)*original
 
 
 ORDERS = (3, 5, 8, 12)
@@ -203,6 +229,9 @@ class BretemaLM(PreTrainedModel):
         x = x + previous*self.shift*within.unsqueeze(-1)
         if self.config.double_pair:
             indices, valid = pair_indices(ids, self.config.buckets)
+            epoch = getattr(self, "lexical_pass", None)
+            if self.training and epoch is not None:
+                gates = gates * lexical_view(ids, epoch).to(gates.dtype) / .9
             parts = [norm(table(indices[i])) * (valid * gates[..., i]).unsqueeze(-1)
                      for i, table in enumerate(self.mem)]
         else:
@@ -290,7 +319,8 @@ class BretemaLM(PreTrainedModel):
         probs = logits.float().softmax(-1)*gen
         probs = probs.scatter_add(2, input_ids[:, None, :].expand_as(memory), memory)
         if self.config.transition_bits:
-            probs = self.recall(input_ids, probs)
+            recalled = self.recall(input_ids, probs)
+            probs = trust_history(input_ids, probs, recalled) if self.config.adaptive_bank else recalled
         logp = probs.clamp_min(1e-35).log()
         loss = None
         if labels is not None:
