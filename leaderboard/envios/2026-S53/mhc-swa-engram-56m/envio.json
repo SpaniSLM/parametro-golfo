@@ -4,7 +4,7 @@
   "hsilvosa"
  ],
  "semana": "2026-S53",
- "base": "engram-moe-41m-2ep",
+ "base": "#169",
  "aporta": "Atención híbrida SWA-128 por bloques exactos + Global (20L x d=512, 14x SWA-128 + 6x Global), DeepSeek mHC-4 (4 streams Birkhoff con Sinkhorn-Knopp x5), MoE-128x160 top-6 + shared 512, cabeza bilineal directa Engram-to-Logits (64d), cabeza de inducción neural j+1, ROSA-16g/sufijos Kneser-Ney hasta 16g, pairs_wd=0,03 + dropout acoplado a época y DualWeightEMA en 1,53 épocas exactas sobre 500.000 filas (765M tok, filas_repetidas=265.000, 0,9483 BPB)",
  "cambios": [
   "Backbone 20L x d=512 con atención híbrida por bloques exactos 14x SWA-128 ([128, 256]) + 6x Global ([2,5,9,13,16,19], Q=384/KV=128 GQA 6/2), RoPE+QK-Norm, máscara causal intra-documento <eos>, XSA, head-gate H^2, ValueRes v0, Canon-A/C (k=8) y ReadoutSkip",
