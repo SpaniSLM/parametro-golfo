@@ -1,0 +1,56 @@
+{
+ "nombre": "ouro",
+ "autores": [
+  "xoelrdgz"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "18L d=512 (GQA 8/2, 6 globales + 12 SWA-128 FlexAttention <eos>, MoE-48 top-4 SplineKAN C1, Canon k=8, léxica ByteLevel + PLE-48 + MorphEmbed, copia multi-rama KN + DeltaReadout) en 1,38 épocas de 500k filas (0,9789 BPB).",
+ "cambios": [
+  "Backbone 18L d=512 con GQA 8Q/2KV, atención híbrida 6 globales + 12 SWA-128 con FlexAttention y aislamiento estricto intra-documento en <eos>",
+  "MoE-48 top-4 (d_exp=288) + experto compartido con puerta (d_shared=640) con FFN de 2 matrices SplineKAN C1 de 7 nudos en F.grouped_mm BF16",
+  "Canon causal k=8, Soft-XSA, ValueRes, U-Net skips, residual x0 y balanceo de router ponderado por idioma (wRouter)",
+  "Memoria léxica/morfológica UTF-8 ByteLevel multi-hash + PLE-48 + MorphEmbed (2..4-gramas de caracteres) autocontenidos en el checkpoint",
+  "Cabeza de salida multi-rama verificada (CopyAbstain + 4 cabezas de puntero/inducción + 7 ramas de sufijo Kneser-Ney + CausalDeltaReadout)",
+  "NorMuon (NS=5 en 2D / NS=3 en 3D, escala max(1, sqrt(out/in)), Cautious WD) + LazyRowAdam disperso + WSD 1-sqrt (40% cooldown) + EMA desde 70% + reponderación progresiva por idioma/fuente en 1,3824 épocas de las primeras 500.000 filas"
+ ],
+ "codigo": "https://github.com/xoelrdgz/parametro-golfo/commit/2fb75db1fec6cfd7450e0ee44d996f27617a6323",
+ "pesos": {
+  "repo": "xoelrdgz/ouro-s101",
+  "revision": "6a3c88d699affe79419fdd2d4b5d4a775c59e913"
+ },
+ "parametros": {
+  "totales": 446091555,
+  "activos": 54976851
+ },
+ "tokens": 691200000,
+ "filas_repetidas": 191200,
+ "flops": 291500629568852400,
+ "como_se_cuentan_los_flops": "6ND activo (2,280e17) + 18 FLOPs por dimensión y par de atención en bloques FlexAttention de 128 completos (4,133e16) + softmax SDPA, SplineKAN, NorMuon NS=5/3 (1,569e16), copia multi-rama, DeltaReadout, Canon, PLE, MorphEmbed, acumulación y optimizador/EMA (2,9150e17 totales, sin descuentos por <eos> ni expertos vacíos).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "1x NVIDIA A100-SXM4-40GB",
+ "horas_gpu": 3.58,
+ "tokens_por_s": 53657,
+ "vram_max_gb": 28.23,
+ "hiperparametros": {
+  "batch": 64,
+  "microbatch": 16,
+  "pasos": 10800,
+  "epocas": 1.3824,
+  "lr_muon": 0.016,
+  "lr_muon_moe": 0.014,
+  "lr_adam": 0.002,
+  "lr_embed": 0.01,
+  "lr_lexical": 0.0085,
+  "weight_decay": 0.02,
+  "decay_schedule": "inv_sqrt",
+  "decay_frac": 0.4,
+  "lr_floor": 0.005,
+  "ema_decay": 0.9975,
+  "ema_start_frac": 0.7,
+  "dropout_start_frac": 0.6,
+  "lexical_dropout": 0.1,
+  "resid_dropout": 0.03
+ }
+}
