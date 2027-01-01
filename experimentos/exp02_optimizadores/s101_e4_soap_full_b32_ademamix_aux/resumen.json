@@ -1,0 +1,52 @@
+{
+  "experimento": "exp02_optimizadores",
+  "etapa": "minigolfo",
+  "variante": "e5-soap-full-b32-ademamix-aux",
+  "optimizador": "soap",
+  "aux_optimizador": "ademamix",
+  "calendario": "wsd_1sqrt",
+  "lote": 32,
+  "pasos_totales": 15625,
+  "opt_cfg": {
+    "lr_2d": 0.001,
+    "lr_emb": 0.00075,
+    "lr_1d": 0.0005,
+    "wd_2d": 0.1,
+    "wd_emb": 0.0,
+    "betas_aux": [
+      0.9,
+      0.95
+    ],
+    "betas_soap": [
+      0.95,
+      0.95
+    ],
+    "shampoo_beta": 0.95,
+    "precondition_frequency": 40,
+    "max_precond_dim": 4096,
+    "split_qkv": true,
+    "cautious_wd": true,
+    "aux_optimizer": "ademamix",
+    "aux_beta3": 0.999,
+    "aux_alpha": 5.0,
+    "aux_ademamix_warmup": 3906
+  },
+  "parcial": false,
+  "semilla": 101,
+  "parametros": 97638912,
+  "tokens": 500000000,
+  "flops_6nd": 292916736000000000,
+  "flops_opt_est": 34175205098127360,
+  "flops_total_est": 327091941098127360,
+  "gpus": 1,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "segundos": 4074,
+  "horas_gpu": 1.13,
+  "tokens_por_s": 122733,
+  "vram_max_gb": 13.91,
+  "max_attn_cs_final": 51.61,
+  "total_qk_clips": 0,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "torch": "2.14.1+cu132"
+}
