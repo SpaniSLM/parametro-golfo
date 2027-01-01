@@ -1,0 +1,43 @@
+{
+  "nombre": "stack4-dynk",
+  "autores": [
+    "DAG00DAG33"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Ablación controlada de 1 variable sobre stack4-base: enrutamiento causal Dynamic Top-K (0..6 expertos por token con controlador PID fijado en k_medio=3,014) — 0,9849 BPB (+0,0141 vs stack4-base, gana −0,0029 en ck_010)",
+  "cambios": [
+    "Ablación controlada de 1 variable sobre stack4-base (0,9708): sustituye top-3 fijo en MoE-48 por enrutamiento estrictamente causal Dynamic Top-K en {0..6} expertos por token mediante umbral por capa dynk_tau",
+    "Controlador proporcional amortiguado en dynk_tau + centrado a media cero de expert_bias manteniendo k_medio empírico = 3,0136 a lo largo de los 13.047 pasos",
+    "Cómputo iso-FLOPs auditado con k_medio empírico: 58,16M activos empíricos × 835M tokens (1,67 epochs, filas_repetidas=335.000) = 2,914e17 FLOPs (97,13%)",
+    "Todo lo demás 100% idéntico a stack4-base (18L MoE-48, 4-stream Birkhoff mHC, Engram L0/L6/L12, wRouter, optimizador, semilla 101)"
+  ],
+  "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/2ce21fd37f1e49ff8fa4cf12a36857f4d64b59e1",
+  "pesos": {
+    "repo": "digarcia33/parametro-golfo-stack4-dynk",
+    "revision": "e90211d8f2770b3bcd1ea9da2320a59ae17d67b3"
+  },
+  "parametros": {
+    "totales": 392293170,
+    "activos": 58158978
+  },
+  "tokens": 835000000,
+  "filas_repetidas": 335000,
+  "flops": 291376479780000000,
+  "como_se_cuentan_los_flops": "6 * N_activos_empiricos * D con mean_k_empirico=3,0136 (58.158.978 activos empíricos / 392.293.170 totales; 835M tokens = 1,67 epochs, filas_repetidas=335.000)",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "horas_gpu": 5.274,
+  "tokens_por_s": 43977,
+  "vram_max_gb": 26.52,
+  "hiperparametros": {
+    "arquitectura": "stack4-base con Dynamic Top-K causal (0..6 expertos, dynk_tau PID -> mean_k=3.0136)",
+    "optimizador": "NorMuon (lr=0.015, cwd=0.02) + AdEMAMix solo en embeddings + AdamW en mHC/gates/tablas dispersas",
+    "regularizacion": "lex_dropout=0.10, resid_dropout=0.03, EMA=0.997",
+    "schedule": "WSD 1-sqrt (warmup 2%, estable hasta 68%, decay 32%)",
+    "lote": 64,
+    "microbatch": 8,
+    "contexto": 1000
+  }
+}
