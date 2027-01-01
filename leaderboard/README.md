@@ -83,3 +83,13 @@ El entorno de GitHub `leaderboard` está limitado a la rama `main`. Su secreto `
 ### Resultados anteriores al formato común
 
 [H-Net](https://github.com/EduardGilM/parametro-golfo/releases/tag/hnet-minigolfo-s101) y [Cauce](https://github.com/EduardGilM/parametro-golfo/releases/tag/cauce-minigolfo-s101) de EduardGilM publicaron sus cinco evaluaciones en GitHub Releases. Los archivos de `anteriores/` conservan de cada `results_ck_*.json` solo los campos de evaluación extraídos con `preparar_envio.filtrar`. Mientras las PR estén abiertas se consultan sus publicaciones. El generador usa las copias guardadas cuando el resumen del entrenamiento entra en `main` por la PR correspondiente (#36 o #37). No descarga pesos ni ejecuta código de los participantes.
+
+## Piloto 40/60
+
+La clasificación pública sigue funcionando como hasta ahora. En paralelo, el piloto calcula el 40 % del BPB público y el 60 % del BPB agregado de un examen reservado sobre los mismos pesos finales. Se ordena antes de redondear. Cada persona conserva su mejor marca combinada entre propuestas vigentes y los empates exactos comparten puesto.
+
+- Cada hora se recoge la última tabla generada en main. El trabajo se reparte entre las máquinas disponibles. GitHub y Discord muestran los cambios en su próxima actualización.
+- Para entrar hace falta el envío completo con repositorio de Hugging Face y revisión inmutable. El directorio ck_100 debe contener config.json y model.safetensors. Las PR parciales permanecen en la clasificación pública.
+- Cada evaluación completada consume el turno de todos sus autores durante 24 horas. Se priorizan PR recientes. Una nueva propuesta pendiente no elimina una marca anterior de otra PR. Si cambian los pesos de una PR, su resultado anterior deja de aplicarse.
+- Los modelos con código propio, pesos fragmentados o requisitos incompatibles quedan en revisión. El piloto aún no cubre todas las arquitecturas y no decide el ganador. No se ejecutan scripts de los envíos.
+- El archivo pool.json se genera junto a la tabla y solo contiene metadatos de las propuestas públicas. No lo edites a mano.

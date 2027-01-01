@@ -11,6 +11,7 @@ import json
 import sys
 from pathlib import Path
 
+import piloto
 from comentarios import GUIA
 from comun import RAIZ, SEMANA, comprobar, datos_ampliados
 from historico import URL, aceptados, clasificacion
@@ -228,13 +229,18 @@ def main():
     for d in envios.values():
         if not d["referencia"]:
             print(id_marca(d))
+    filas = piloto.candidaturas(envios)
+    (RAIZ / "pool.json").write_text(json.dumps(filas, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    seccion, resumen = piloto.vistas(filas, piloto.consultar())
     if args.discord:
         mensaje = discord(envios, args.discord.with_suffix(".png"))
+        if resumen:
+            mensaje["content"] = resumen + "\n\n**Examen público** | " + mensaje["content"]
         args.discord.write_text(json.dumps(mensaje, ensure_ascii=False), encoding="utf-8")
     verificados = set(json.loads((RAIZ / "verificados.json").read_text(encoding="utf-8")))
     if args.comentarios:
         args.comentarios.write_text(json.dumps(comentarios(envios, prs, verificados)), encoding="utf-8")
-    (RAIZ / "LEADERBOARD.md").write_text(generar(envios, verificados), encoding="utf-8")
+    (RAIZ / "LEADERBOARD.md").write_text(generar(envios, verificados) + "\n" + seccion + "\n", encoding="utf-8")
     print(f"Escrito leaderboard/LEADERBOARD.md con {len(envios)} entradas.")
 
 
