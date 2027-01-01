@@ -14,7 +14,7 @@
   "Muon, AdamW por grupos y AdEMAMix con lote 64, EMA y ponderación progresiva por lengua y fuente. Las filas mantienen el orden oficial al repetir.",
   "Cada corte es la exportación directa del entrenamiento con la media móvil aplicada y se evalúa en una sola pasada. No se usan memorias construidas con el corpus, corrección BPE, interpolación entre cortes ni mezcla de rutas."
  ],
- "codigo": "https://github.com/ikergarcia1996/parametro-golfo/commit/8b252347abfafedb1568cb964d433422476982da",
+ "codigo": "https://github.com/ikergarcia1996/parametro-golfo/commit/830f6e781e20b5471f3e63503270fd65613f461e",
  "pesos": {
   "repo": "Iker/UltraGolfo-v9-Clean",
   "revision": "87daa98c94bdf98e199877f6035973de21e266da"
