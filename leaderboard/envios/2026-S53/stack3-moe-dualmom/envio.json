@@ -1,0 +1,42 @@
+{
+ "nombre": "stack3-moe-dualmom",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Ablación negativa controlada de 1 sola variable sobre stack3-moe-base (#166): extiende AdEMAMix a tablas hash dispersas y añade Dual-Timescale NorMuon (α=2,0 fijo, β_slow=0,995) a los 16 expertos MoE 3D en 2,00 epochs exactos (1.000M tokens). Empeora a 1,0237 BPB (+0,0322 vs #166), confirmando que AdEMAMix solo debe aplicarse a parámetros densos no-Muon y que un α lento fijo perjudica el routing y cooldown en MoE.",
+ "cambios": [
+  "Arquitectura MoE-16, datos (primeras 500.000 filas en orden sin barajar, 2,00 epochs exactos, filas_repetidas=500.000), semilla (101) y presupuesto (2,929e17 FLOPs) 100 % idénticos a stack3-moe-base (#166)",
+  "Único cambio controlado (--use-dualmom): aplica AdEMAMix (β1=0,9, β2=0,95, β3=0,999, α=5,0) a todos los parámetros no-Muon (incluyendo tablas hash Bigram/VE dispersas) y Dual-Timescale NorMuon (m_fast β=0,95 + α_moe=2,0·m_slow β=0,995 antes de Polar Express) a los 16 expertos MoE 3D",
+  "Resultado negativo limpio (+0,0322 BPB) que delimita exactamente dónde funciona (emb/1D densos en #138 y #176) y dónde falla (tablas hash dispersas con β3 > √β2 y α fija en expertos 3D) el momento a doble escala"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/1e946506dc1d1258193a4ae4902b3f9c6a2c7ae5",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack3-moe-dualmom",
+  "revision": "2cd71c50174db5ed2cbb8776a38f1143011513ec"
+ },
+ "parametros": {
+  "totales": 188281382,
+  "activos": 48821798
+ },
+ "tokens": 1000000000,
+ "filas_repetidas": 500000,
+ "flops": 292930788000000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 1.992,
+ "tokens_por_s": 139427,
+ "vram_max_gb": 27.0,
+ "hiperparametros": {
+  "arquitectura": "Idéntica a stack3-moe-base (#166): Stack3ForCausalLM 12L d=512 GQA 8Q/4KV (hd=64), 16 expertos top-2 (e_ffn=768) + 1 compartido (s_ffn=960), xIELU, CanonConv, XSA, Gated Attn, VE U-Net (3 pares dim=64), Dual Coprime BigramHash (65521/65519 x 32), 3-branch Copy+Suffix head",
+  "balanceo_moe": "aux-loss-free bias update (gamma=0.002 con decaimiento lineal) + Switch aux_loss_coef=0.005",
+  "optimizador": "NorMuon compilado (lr=0.015, wd=0.01, Polar Express 5 pasos) + AdamW (emb_lr=0.008, head_lr=0.004, scalar_lr=0.01)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 1%), lote=64, EMA=0.996",
+  "ponderacion_idioma": "rampa lineal 0->1 en 55% inicial hacia [ES 0.84, CA 1.35, GL 1.35, EU 1.45] normalizada por lote",
+  "ablacion_dualmom": "AdEMAMix (β1=0.9, β2=0.95, β3=0.999, α=5.0 warmup 20%) en emb/tablas/routers/head/escalares + Dual-Timescale NorMuon (β_slow=0.995, α_moe=2.0 warmup 20%) en expertos 3D routed_up/routed_down; microbatch=32, batch=64 (15.625 pasos)",
+  "datos": "Primeras 500.000 filas (shard 0) en orden exacto sin barajar, 2,00 epochs exactos (filas_repetidas=500.000)"
+ }
+}
