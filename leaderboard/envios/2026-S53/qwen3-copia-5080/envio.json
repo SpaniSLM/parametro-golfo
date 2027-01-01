@@ -1,0 +1,35 @@
+{
+  "nombre": "qwen3-copia-5080",
+  "autores": [
+    "jsancs"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Añade copia causal a Qwen3 con Muon y AdamW y obtiene 1,0771 BPB ponderado.",
+  "cambios": [
+    "Qwen3 de 15 capas, ancho 640, GQA 10/2, QK-Norm y SwiGLU.",
+    "Muon para matrices y AdamW para embeddings y escalas, lote de 100 filas y calendario WSD.",
+    "Cabeza de copia causal de ancho 64 con una puerta aprendida y reinicio en EOS."
+  ],
+  "codigo": "https://github.com/jsancs/parametro-golfo/commit/6879dd75d8215fed029be6547d51b703f58b9d51",
+  "pesos": {
+    "repo": "Javixy/parametro-golfo-minigolfo-qwen3-copia-5080",
+    "revision": "df429d55b5836fae2beea4479f898af6e82b8a65"
+  },
+  "parametros": {
+    "totales": 76945281,
+    "activos": 76945281
+  },
+  "tokens": 500000000,
+  "flops": 230835843000000000,
+  "como_se_cuentan_los_flops": "6ND",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "horas_gpu": 2.29930243010889,
+  "tokens_por_s": 60404.79367575471,
+  "vram_max_gb": 9.094933032989502,
+  "hiperparametros": {
+    "RELLENAR": "optimizador, learning rate, lote, contexto, capas, ancho"
+  }
+}
