@@ -1,0 +1,36 @@
+{
+  "nombre": "eco-pares-5080",
+  "autores": [
+    "jsancs"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Modela pares de tokens y refuerza la copia por sufijos para obtener 1,0666 BPB ponderado.",
+  "cambios": [
+    "Qwen3 de 15 capas, ancho 640, GQA 10/2, QK-Norm y SwiGLU de 1536.",
+    "Memoria de pares con dos tablas y una puerta aprendida en la entrada.",
+    "Copia causal con coincidencias de sufijos de uno a cuatro tokens.",
+    "Muon y AdamW, lote de 25 filas y WSD con 30 pasos de calentamiento."
+  ],
+  "codigo": "https://github.com/jsancs/parametro-golfo/commit/a555856dce4d078b6b07ad83ebe050163dee302c",
+  "pesos": {
+    "repo": "Javixy/parametro-golfo-minigolfo-eco-pares-5080",
+    "revision": "fd380f114a573bc9ed229aefd1916fc9e4c4fa6d"
+  },
+  "parametros": {
+    "totales": 73807369,
+    "activos": 73807369
+  },
+  "tokens": 500000000,
+  "flops": 221422107000000000,
+  "como_se_cuentan_los_flops": "6ND",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "horas_gpu": 2.214420262945609,
+  "tokens_por_s": 62720.20321207669,
+  "vram_max_gb": 4.999568462371826,
+  "hiperparametros": {
+    "RELLENAR": "optimizador, learning rate, lote, contexto, capas, ancho"
+  }
+}
