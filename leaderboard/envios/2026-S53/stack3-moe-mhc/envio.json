@@ -1,0 +1,42 @@
+{
+ "nombre": "stack3-moe-mhc",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Ablación controlada de 1 sola variable sobre stack3-moe-base (#166): sustituye las conexiones residuales U-Net/x0 por DeepSeek mHC de 4 streams (proyección de Birkhoff con 6 iteraciones de Sinkhorn-Knopp) en MoE-16 bajo la regla estricta de 500k filas. Baja el BPB de 0,9916 a 0,9865 (−0,0051 BPB, mejora en los 4 idiomas y en los 5 cortes) incluso entrenando 21M tokens menos (979M = 1,96 epochs).",
+ "cambios": [
+  "Arquitectura MoE-16, datos (primeras 500.000 filas en orden sin barajar), semilla (101), optimizador NorMuon+AdamW, cabeza de 3 ramas y ponderación de idiomas 100 % idénticos a stack3-moe-base (#166)",
+  "Único cambio controlado (--use-mhc): sustituye los skips U-Net/x0 escalares por DeepSeek Manifold-Constrained Hyper-Connections (4 streams paralelos [B,T,4,512] mezclados en cada subcapa de atención y MoE mediante matrices doblemente estocásticas H_res proyectadas con 6 pasos de Sinkhorn-Knopp, +1,18M parámetros activos)",
+  "Tokens ajustados a iso-FLOPs estricto: 979M tokens (1,96 epochs, filas_repetidas=479.000, 2,937e17 FLOPs = 97,9 % del presupuesto)"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/1e946506dc1d1258193a4ae4902b3f9c6a2c7ae5",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack3-moe-mhc",
+  "revision": "0711178f80c3ef2234f3d10ee36109de3dd72d44"
+ },
+ "parametros": {
+  "totales": 189461648,
+  "activos": 50002064
+ },
+ "tokens": 979000000,
+ "filas_repetidas": 479000,
+ "flops": 293712123936000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 3.132,
+ "tokens_por_s": 86834,
+ "vram_max_gb": 20.2,
+ "hiperparametros": {
+  "arquitectura": "Idéntica a stack3-moe-base (#166): Stack3ForCausalLM 12L d=512 GQA 8Q/4KV (hd=64), 16 expertos top-2 (e_ffn=768) + 1 compartido (s_ffn=960), xIELU, CanonConv, XSA, Gated Attn, VE U-Net (3 pares dim=64), Dual Coprime BigramHash (65521/65519 x 32), 3-branch Copy+Suffix head",
+  "balanceo_moe": "aux-loss-free bias update (gamma=0.002 con decaimiento lineal) + Switch aux_loss_coef=0.005",
+  "optimizador": "NorMuon compilado (lr=0.015, wd=0.01, Polar Express 5 pasos) + AdamW (emb_lr=0.008, head_lr=0.004, scalar_lr=0.01)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 1%), lote=64, EMA=0.996",
+  "ponderacion_idioma": "rampa lineal 0->1 en 55% inicial hacia [ES 0.84, CA 1.35, GL 1.35, EU 1.45] normalizada por lote",
+  "ablacion_mhc": "4 streams paralelos (mhc_streams=4), 6 iteraciones Sinkhorn-Knopp en FP32 (politopo de Birkhoff), 24 subcapas (12 Attn + 12 MoE), microbatch=16, batch=64 (15.297 pasos)",
+  "datos": "Primeras 500.000 filas (shard 0) en orden exacto sin barajar, 1,96 epochs (filas_repetidas=479.000)"
+ }
+}
