@@ -72,7 +72,14 @@ def descargar(url, token=None):
 def publicaciones(repo):
     # Sin token la API admite 60 consultas por hora, compartidas por IP, y en Actions no bastan.
     url = f"https://api.github.com/repos/{repo}/releases?per_page=100"
-    return descargar(url, os.environ.get("GH_TOKEN")) or []
+    resultado = []
+    pagina = 1
+    while True:
+        lote = descargar(f"{url}&page={pagina}", os.environ.get("GH_TOKEN")) or []
+        resultado.extend(lote)
+        if len(lote) < 100:
+            return resultado
+        pagina += 1
 
 
 def crudo(pr, ruta):

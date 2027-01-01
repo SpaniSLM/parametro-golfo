@@ -10,23 +10,27 @@ on:
   schedule:
     - cron: "17 * * * *"
 
-permissions:
-  contents: write
-  pull-requests: write
+permissions: {}
 
 concurrency:
   group: minigolfo-main
   cancel-in-progress: false
 
 jobs:
-  publicar:
+  generar:
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      sha: ${{ steps.codigo.outputs.commit }}
     if: github.repository == 'cervanteslabs/parametro-golfo' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    environment: leaderboard
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        id: codigo
         with:
+          persist-credentials: false
           ref: main
           fetch-depth: 0
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
@@ -38,22 +42,73 @@ jobs:
       - name: Validar y generar las dos vistas
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python leaderboard/generar.py --discord "$RUNNER_TEMP/discord.json" --comentarios "$RUNNER_TEMP/comentarios.json"
+        run: |
+          mkdir "$RUNNER_TEMP/tabla"
+          python leaderboard/generar.py --discord "$RUNNER_TEMP/tabla/discord.json" --comentarios "$RUNNER_TEMP/tabla/comentarios.json"
+          cp leaderboard/LEADERBOARD.md "$RUNNER_TEMP/tabla/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: tabla
+          path: ${{ runner.temp }}/tabla/
+          retention-days: 1
+          if-no-files-found: error
+
+  tabla:
+    needs: generar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.generar.outputs.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: tabla
+          path: ${{ runner.temp }}/tabla/
       - name: Publicar solo si ha cambiado la tabla
         run: |
+          cp "$RUNNER_TEMP/tabla/LEADERBOARD.md" leaderboard/LEADERBOARD.md
           git add -- leaderboard/LEADERBOARD.md
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Actualiza la clasificación histórica de Minigolfo'
             git push origin HEAD:main
           fi
+
+  discord:
+    needs: generar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    environment: leaderboard
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: tabla
+          path: ${{ runner.temp }}/tabla/
       - name: Actualizar el mensaje fijado
         env:
           DISCORD_MESSAGE_URL: ${{ secrets.DISCORD_MESSAGE_URL }}
         run: |
           curl --silent --show-error --fail --retry 4 --max-time 30 \
-            --request PATCH --form "payload_json=<$RUNNER_TEMP/discord.json;type=application/json" \
-            --form "files[0]=@$RUNNER_TEMP/discord.png;type=image/png" --output /dev/null "$DISCORD_MESSAGE_URL"
+            --request PATCH --form "payload_json=<$RUNNER_TEMP/tabla/discord.json;type=application/json" \
+            --form "files[0]=@$RUNNER_TEMP/tabla/discord.png;type=image/png" --output /dev/null "$DISCORD_MESSAGE_URL"
+
+  fichas:
+    needs: generar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {contents: read, pull-requests: write}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ needs.generar.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: tabla
+          path: ${{ runner.temp }}/tabla/
       - name: Actualizar las fichas de las PR abiertas
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python leaderboard/comentarios.py "$RUNNER_TEMP/comentarios.json"
+        run: python leaderboard/comentarios.py "$RUNNER_TEMP/tabla/comentarios.json"
