@@ -1,0 +1,62 @@
+{
+ "nombre": "lfm2-52m-normuon",
+ "autores": [
+  "AlejandroLavandeira"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Lfm2 híbrido conv/atención de 52,5M con NorMuon+AdamW e inicialización residual (1,0917 BPB, −0,0771 frente al baseline).",
+ "cambios": [
+  "Arquitectura nativa Lfm2ForCausalLM (12 capas: 8 convolución corta k=3 + 4 atención GQA 8/2, d=512, ff=1792, SwiGLU; 52,5M parámetros).",
+  "Optimizador NorMuon (NS5 con normalización por fila) en matrices 2D ocultas + AdamW en embeddings, normas y conv 1D, con recorte desacoplado e inicialización residual 0,02/sqrt(2L).",
+  "Presupuesto ajustado a 896,0M tokens (14.000 pasos × 64 filas × 1.000 tokens) manteniendo F_tri <= 3,0e17 FLOPs."
+ ],
+ "codigo": "https://github.com/AlejandroLavandeira/parametro-golfo/commit/dc9dbf83475ff44251333f10ba05394c9f040126",
+ "pesos": {
+  "repo": "Champikch/minigolfo-lfm2-52m-normuon",
+  "revision": "9b3275eb1915761eaed2876b7057d6df0991babd"
+ },
+ "parametros": {
+  "totales": 52454400,
+  "activos": 52454400
+ },
+ "tokens": 896000000,
+ "flops": 292944347136000000,
+ "como_se_cuentan_los_flops": "F_tri = (6*P_mat + 6*n_conv*d*k + 6*n_attn*q_dim*(T+1))*D = 2,929e17 (6ND = 2,820e17; NS5 de NorMuon = 7,162e15; suma F_tri+NS5 = 3,001e17). Consume 896.000 filas en orden estricto del dataset común (Issue #17).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 0.3701,
+ "tokens_por_s": 747146,
+ "vram_max_gb": 9.78,
+ "hiperparametros": {
+  "arquitectura": "Lfm2ForCausalLM",
+  "capas": 12,
+  "capas_conv": 8,
+  "capas_atencion": 4,
+  "conv_k": 3,
+  "ancho": 512,
+  "cabezas_q": 8,
+  "cabezas_kv": 2,
+  "mlp": 1792,
+  "contexto": 1000,
+  "lote": 64,
+  "pasos": 14000,
+  "optimizador": "NorMuon+AdamW",
+  "muon_lr": 0.02,
+  "muon_wd": 0.01,
+  "embed_lr": 0.0015,
+  "embed_wd": 0.1,
+  "norm_lr": 0.0006,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "warmup": 0.02,
+  "lr_final": 0.1,
+  "recorte": 1.0,
+  "recorte_desacoplado": true,
+  "inicializacion_residual": true,
+  "precision": "BF16"
+ }
+}
