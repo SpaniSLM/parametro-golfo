@@ -1,0 +1,52 @@
+{
+ "nombre": "paola-refinador-rutas",
+ "autores": [
+  "pablosanchezcontento-afk"
+ ],
+ "semana": "2026-S53",
+ "base": "#287",
+ "aporta": "Sobre la red y las tablas de #287 sin reentrenar: frases, pares BPE y compuerta de #284 reajustada, 1.536 candidatos por cubo y, en ck_100, mezcla final con ck_075, mezcla de rutas de expertos y un refinador propio de la cohorte de 64 candidatas finales.",
+ "cambios": [
+  "Frases, pares BPE y compuerta de frases-compuerta (CalvoSeko, PR #283/#284), que se inspira en Baciyelmo v2 (fj-blanco, PR #264/#265). La compuerta de 483 parámetros se reajusta con la red de #287 congelada, con el procedimiento de su fit_gate.py (filas 191.232–192.255 y 382.464–383.487, semilla 101). Se usa desde ck_050, como en #284.",
+  "El índice de frases busca 1.536 candidatos por cubo en vez de 96, elegido en desarrollo con filas de entreno que ck_050 aún no había visto (desde la 383.488).",
+  "Solo en ck_100: mezcla final 0,95·p(ck_100) + 0,05·p(ck_075) de la misma trayectoria (idea de CalvoSeko, PR #288/#289). previous.safetensors es el ck_075 de #287 y comparte las tablas de ck_100.",
+  "Solo en ck_100: mezcla de rutas de expertos 0,5·top-6 + 0,25·(6.º experto por el 7.º) + 0,25·top-7 en la rama principal (VictorUceda, PR #304/#305/#307).",
+  "Solo en ck_100: refinador de la cohorte de 64 candidatas finales (código propio, 7.425 parámetros). Reparte la masa de la cohorte con rasgos de la red, las memorias, bytes y prefijo BPE del token y apariciones previas en el documento, y conserva su total. Se aplica en cada pasada antes de mezclar. Preajuste en 1.400 filas tras ck_050; afinado en las filas 264.992–265.631 (512 de ajuste y 128 de validación, secuenciales), con el tramo [249.600, 312.000) excluido de las tablas, del índice y de las excepciones BPE durante la calibración.",
+  "Ingeniería para 12 GB: índice de frases y tablas de n-gramas en la CPU (búsquedas en la CPU, producto y suma en la GPU); frente al forward original, 9,5e-7 por token como máximo.",
+  "ck_010 a ck_075 son los de E3 (solo el primer cambio y el segundo); ck_100 lleva todos. El examen no se usó para elegir ni ajustar nada."
+ ],
+ "codigo": "https://github.com/pablosanchezcontento-afk/parametro-golfo/tree/529349609ca3c0996ccfdb9974f59285b1281995/experimentos/paola-refinador-rutas",
+ "pesos": {
+  "repo": "Pablosc528/minigolfo-paola-refinador-rutas",
+  "revision": "4c7eea86f61abdfc9322ab118cc7e7bf7fc19ab6"
+ },
+ "parametros": {
+  "totales": 2665607567,
+  "activos": 130346243
+ },
+ "tokens": 769080000,
+ "filas_repetidas": 269080,
+ "flops": 299992847000000000,
+ "como_se_cuentan_los_flops": "Los 2,99122242231552e17 del entreno de #287 (su declaración, sin cambios) más todo lo que se ha ejecutado después con filas de entreno, contado de forma conservadora con el forward completo medido (1,44175676e11 FLOPs por fila): compuerta (2.048 filas y reserva) 2,98026e14; piloto de rutas heredado de #305 y comprobaciones 1,7329e14; comprobaciones 2,88e12; caché tras ck_050 (1.400 filas) 2,0199e14; ajustes exploratorios de módulos descartados ≈4,0e13; preajuste del refinador 2,55e13; control de una variante descartada ≈5e12; caché en ck_100 (641 filas) 9,2417e13; memoria de documento en la caché de ck_050 8,138e12; afinado del refinador en ck_100 (dos variantes) 1,2738e13; verificación y control 3,31e12; variante descartada del refinador 7,316e12. Total ≈2,99993e17. La indexación entera y el examen no se cuentan. Parámetros: totales = todos los valores de los safetensors de ck_100 (red de ck_100 con sus tablas 1.316.006.471, red de ck_075 con sus tablas 1.316.006.471 y refinador con sus tablas del tokenizador 33.594.625); activos = 2 × 65.169.409 (las dos redes, con la compuerta de 483) + 7.425 del refinador.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL para la base (#287); RTX 5070 y RTX 5060 para la calibración",
+ "horas_gpu": 1.5324,
+ "tokens_por_s": 138673.2,
+ "vram_max_gb": 77.46,
+ "hiperparametros": {
+  "red": "la de #287 sin cambios: alberti_v4_b_moe128g, 18 capas × 512, MoE 128 × 160 top-6, memoria conjunta de órdenes 3 a 7",
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas_base": 264992,
+  "filas_repetidas_calibracion": 4088,
+  "compuerta": "483 parámetros, 16 → 24 → 3 con SiLU; AdamW 0,004, decaimiento 0,01, recorte 0,1, EMA 0,02, lote 2, 2 × 512 pasos",
+  "indice_candidatos_por_cubo": 1536,
+  "mezcla_final": {"ck_100": 0.95, "ck_075": 0.05},
+  "rutas": {"top6": 0.5, "cambio_6_7": 0.25, "top7": 0.25},
+  "refinador": "cohorte de 64, MLP de 41 rasgos y 64 ocultas, sin rasgo de lengua y con rasgos de documento; preajuste en la caché de ck_050 (1.120 filas de ajuste y 280 de validación) y afinado en ck_100 (512 + 128 filas, secuencial); se queda la variante mejor en validación"
+ }
+}
