@@ -1,0 +1,558 @@
+{
+  "ce_val_inicial": 3.18073,
+  "ce_val_final": 3.18073,
+  "delta_ce_val": 0.0,
+  "bloques_aceptados": 0,
+  "bloques_totales": 12,
+  "flips_totales": 0,
+  "n_libres_total": 8493453,
+  "n_ternarios_total": 84934656,
+  "pct_flips_sobre_libres": 0.0,
+  "pct_flips_sobre_total": 0.0,
+  "cal_opt_bloques": 96,
+  "cal_val_bloques": 32,
+  "free_frac": 0.1,
+  "hamming_cap": 0.2,
+  "sweeps": 3,
+  "damp": 0.01,
+  "refit_alpha": false,
+  "flops_extra_est": 756117772959744,
+  "segundos": 30.19,
+  "bloques": [
+    {
+      "bloque": 0,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.192194,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141538,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35382,
+          "sweep_moves": 35382,
+          "sweeps_run": 2,
+          "pred_gain": 0.025804
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11793,
+          "sweep_moves": 11793,
+          "sweeps_run": 2,
+          "pred_gain": 0.006643
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47184,
+          "sweep_moves": 47184,
+          "sweeps_run": 2,
+          "pred_gain": 0.048345
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47179,
+          "sweep_moves": 47179,
+          "sweeps_run": 2,
+          "pred_gain": 0.040211
+        }
+      }
+    },
+    {
+      "bloque": 1,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.180949,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141557,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35389,
+          "sweep_moves": 35389,
+          "sweeps_run": 1,
+          "pred_gain": 0.008477
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.003768
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.019449
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.01759
+        }
+      }
+    },
+    {
+      "bloque": 2,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.18219,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141542,
+      "flips_aceptados": 0,
+      "n_libres": 707787,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35383,
+          "sweep_moves": 35383,
+          "sweeps_run": 2,
+          "pred_gain": 0.011526
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.005426
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47177,
+          "sweep_moves": 47177,
+          "sweeps_run": 2,
+          "pred_gain": 0.021496
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235929,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.018713
+        }
+      }
+    },
+    {
+      "bloque": 3,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.182258,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141555,
+      "flips_aceptados": 0,
+      "n_libres": 707787,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35389,
+          "sweep_moves": 35389,
+          "sweeps_run": 1,
+          "pred_gain": 0.015407
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.00502
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235929,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.024132
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47184,
+          "sweep_moves": 47184,
+          "sweeps_run": 2,
+          "pred_gain": 0.020236
+        }
+      }
+    },
+    {
+      "bloque": 4,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.183489,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141520,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35377,
+          "sweep_moves": 35377,
+          "sweeps_run": 2,
+          "pred_gain": 0.014655
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.00762
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47161,
+          "sweep_moves": 47161,
+          "sweeps_run": 2,
+          "pred_gain": 0.02674
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.021294
+        }
+      }
+    },
+    {
+      "bloque": 5,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.183956,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141519,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35389,
+          "sweep_moves": 35389,
+          "sweeps_run": 1,
+          "pred_gain": 0.015738
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.007036
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47148,
+          "sweep_moves": 47148,
+          "sweeps_run": 2,
+          "pred_gain": 0.028205
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.022037
+        }
+      }
+    },
+    {
+      "bloque": 6,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.189232,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141557,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35389,
+          "sweep_moves": 35389,
+          "sweeps_run": 1,
+          "pred_gain": 0.018277
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.007342
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.029818
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.021703
+        }
+      }
+    },
+    {
+      "bloque": 7,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.190645,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141536,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35379,
+          "sweep_moves": 35379,
+          "sweeps_run": 2,
+          "pred_gain": 0.021047
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11785,
+          "sweep_moves": 11785,
+          "sweeps_run": 2,
+          "pred_gain": 0.01314
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.030217
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.02221
+        }
+      }
+    },
+    {
+      "bloque": 8,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.193855,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141534,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35371,
+          "sweep_moves": 35371,
+          "sweeps_run": 2,
+          "pred_gain": 0.034301
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11791,
+          "sweep_moves": 11791,
+          "sweeps_run": 2,
+          "pred_gain": 0.011989
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.033743
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.025563
+        }
+      }
+    },
+    {
+      "bloque": 9,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.188167,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141543,
+      "flips_aceptados": 0,
+      "n_libres": 707787,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35375,
+          "sweep_moves": 35375,
+          "sweeps_run": 2,
+          "pred_gain": 0.026992
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.009674
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.035199
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235929,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.027547
+        }
+      }
+    },
+    {
+      "bloque": 10,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.186998,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141551,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35389,
+          "sweep_moves": 35389,
+          "sweeps_run": 1,
+          "pred_gain": 0.021003
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.0088
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47180,
+          "sweep_moves": 47180,
+          "sweeps_run": 2,
+          "pred_gain": 0.038725
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.030039
+        }
+      }
+    },
+    {
+      "bloque": 11,
+      "aceptado": false,
+      "ce_antes": 3.18073,
+      "ce_candidato": 3.199234,
+      "ce_vigente": 3.18073,
+      "flips_propuestos": 141557,
+      "flips_aceptados": 0,
+      "n_libres": 707788,
+      "modulos": {
+        "qkv": {
+          "n_weights": 1769472,
+          "n_free": 176946,
+          "flips_accepted": 35389,
+          "sweep_moves": 35389,
+          "sweeps_run": 1,
+          "pred_gain": 0.022257
+        },
+        "proj": {
+          "n_weights": 589824,
+          "n_free": 58982,
+          "flips_accepted": 11796,
+          "sweep_moves": 11796,
+          "sweeps_run": 1,
+          "pred_gain": 0.009256
+        },
+        "up": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.039919
+        },
+        "down": {
+          "n_weights": 2359296,
+          "n_free": 235930,
+          "flips_accepted": 47186,
+          "sweep_moves": 47186,
+          "sweeps_run": 1,
+          "pred_gain": 0.033999
+        }
+      }
+    }
+  ],
+  "verificacion_ternaria": {
+    "ok": true,
+    "max_unique_per_projection": 3,
+    "ternary_params": 84934656,
+    "p_0": 0.3285
+  },
+  "origen_resume": "/workspace/repo/resultados/exp03_ternarios_h3/minigolfo/a2a-bfix-s101/resume.pt"
+}
