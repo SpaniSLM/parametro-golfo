@@ -348,6 +348,18 @@ class PropuestasTest(unittest.TestCase):
         self.assertAlmostEqual(d["ponderado"], self.base["ponderado"])
         self.assertNotIn("pr-88", self.resultados(body=url.replace("Ada", "Otra"), rutas=[]))
 
+    def test_publicaciones_paginadas(self):
+        with patch("propuestas.descargar", side_effect=[[{}] * 100, [{"id": 101}]]) as leer:
+            self.assertEqual(propuestas.publicaciones("Ada/repo")[-1]["id"], 101)
+            self.assertTrue(leer.call_args.args[0].endswith("&page=2"))
+
+    def test_deja_de_leer_comentarios_al_encontrar_las_fichas(self):
+        ficha = {"user": {"login": "github-actions[bot]"}, "body": comentarios.MARCA, "issue_url": "issues/42"}
+        with patch("comentarios.subprocess.check_output", return_value=json.dumps([ficha] * 100)) as leer:
+            self.assertEqual(dict(comentarios.existentes({})), {})
+            self.assertEqual(dict(comentarios.existentes({42: None})), {42: ficha})
+            leer.assert_called_once()
+
     def test_la_consulta_de_publicaciones_usa_el_token_si_existe(self):
         for entorno, esperado in (({"GH_TOKEN": "secreto"}, "Bearer secreto"), ({}, None)):
             with patch.dict("os.environ", entorno, clear=True), \

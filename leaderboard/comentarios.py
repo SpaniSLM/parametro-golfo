@@ -6,17 +6,26 @@ import time
 from pathlib import Path
 
 from historico import REPO, URL
-from propuestas import paginas
 
 MARCA = "<!-- minigolfo:clasificacion -->"
 GUIA = f"[Guía de envío]({URL}/blob/main/leaderboard/README.md)"
 
 
-def existentes():
-    for pagina in paginas(f"repos/{REPO}/issues/comments?per_page=100"):
-        for c in pagina:
+def existentes(fichas):
+    pendientes = set(fichas)
+    pagina = 1
+    while pendientes:
+        ruta = f"repos/{REPO}/issues/comments?per_page=100&sort=created&direction=desc&page={pagina}"
+        lote = json.loads(subprocess.check_output(["gh", "api", ruta]))
+        for c in lote:
             if c["user"]["login"] == "github-actions[bot]" and (c["body"] or "").startswith(MARCA):
-                yield int(c["issue_url"].rsplit("/", 1)[1]), c
+                numero = int(c["issue_url"].rsplit("/", 1)[1])
+                if numero in pendientes:
+                    pendientes.remove(numero)
+                    yield numero, c
+        if len(lote) < 100:
+            break
+        pagina += 1
 
 
 def cambios(fichas, anteriores):
@@ -34,7 +43,7 @@ def cambios(fichas, anteriores):
 
 
 def publicar(fichas):
-    anteriores = dict(existentes())
+    anteriores = dict(existentes(fichas))
     for i, (metodo, ruta, cuerpo) in enumerate(cambios(fichas, anteriores)):
         if i:
             time.sleep(1.5)
