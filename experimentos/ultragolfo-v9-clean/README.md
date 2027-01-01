@@ -2,7 +2,7 @@
 
 En Minigolfo, esta red obtiene **0,932895 BPB** ponderado en el último corte con una sola pasada hacia delante. No usa tablas de recuentos del corpus, índice de frases, máscara de pares BPE, interpolación entre cortes ni mezcla de rutas. Todo lo que puntúa está en los pesos publicados.
 
-[Pesos por corte](https://huggingface.co/Iker/UltraGolfo-v9-Clean) · [Resultado final filtrado](results_ck_100.json) · [Configuración de entrada](config_gu840.json) · [Auditoría de cómputo](flops_audit.json)
+[Pesos por corte](https://huggingface.co/Iker/UltraGolfo-v9-Clean) · Resultados filtrados: [ck_010](results_ck_010.json), [ck_025](results_ck_025.json), [ck_050](results_ck_050.json), [ck_075](results_ck_075.json) y [ck_100](results_ck_100.json) · [Configuración de entrada](config_gu840.json) · [Auditoría de cómputo](flops_audit.json)
 
 | Corte | Paso | ES | CA | GL | EU | Ponderado |
 |---|---:|---:|---:|---:|---:|---:|
