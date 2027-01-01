@@ -1,0 +1,885 @@
+{
+ "benchmarks_vs_corpus_golfo": {
+  "cobertura": [
+   {
+    "origen": "rubenfb23/parametro-golfo-train@afaac338583a34e7437504a26f2bfb12f7424285:data:tokens:tokenizer/spanislm-16k-baseline/tokenizer.json",
+    "bloques": 2000000,
+    "gb_comprimidos_leidos": 3.31,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 2503434
+   }
+  ],
+  "documentos_cruzados": 54753,
+  "documentos_con_coincidencias": [
+   {
+    "title": "es/xnli/test/1026",
+    "n13": 18,
+    "n13_encontrados": 1,
+    "fraccion": 0.0556
+   },
+   {
+    "title": "es/xnli/test/1027",
+    "n13": 16,
+    "n13_encontrados": 1,
+    "fraccion": 0.0625
+   },
+   {
+    "title": "es/xnli/test/1028",
+    "n13": 23,
+    "n13_encontrados": 1,
+    "fraccion": 0.0435
+   },
+   {
+    "title": "es/xnli/test/3216",
+    "n13": 34,
+    "n13_encontrados": 2,
+    "fraccion": 0.0588
+   },
+   {
+    "title": "es/xnli/test/3217",
+    "n13": 27,
+    "n13_encontrados": 2,
+    "fraccion": 0.0741
+   },
+   {
+    "title": "es/xnli/test/3218",
+    "n13": 33,
+    "n13_encontrados": 2,
+    "fraccion": 0.0606
+   },
+   {
+    "title": "es/paws/test/84",
+    "n13": 42,
+    "n13_encontrados": 3,
+    "fraccion": 0.0714
+   },
+   {
+    "title": "es/paws/test/110",
+    "n13": 27,
+    "n13_encontrados": 2,
+    "fraccion": 0.0741
+   },
+   {
+    "title": "es/paws/test/121",
+    "n13": 29,
+    "n13_encontrados": 1,
+    "fraccion": 0.0345
+   },
+   {
+    "title": "es/paws/test/133",
+    "n13": 48,
+    "n13_encontrados": 1,
+    "fraccion": 0.0208
+   },
+   {
+    "title": "es/paws/test/154",
+    "n13": 25,
+    "n13_encontrados": 4,
+    "fraccion": 0.16
+   },
+   {
+    "title": "es/paws/test/566",
+    "n13": 28,
+    "n13_encontrados": 3,
+    "fraccion": 0.1071
+   },
+   {
+    "title": "es/paws/test/1285",
+    "n13": 41,
+    "n13_encontrados": 11,
+    "fraccion": 0.2683
+   },
+   {
+    "title": "es/paws/test/1338",
+    "n13": 26,
+    "n13_encontrados": 7,
+    "fraccion": 0.2692
+   },
+   {
+    "title": "es/paws/test/1603",
+    "n13": 41,
+    "n13_encontrados": 6,
+    "fraccion": 0.1463
+   },
+   {
+    "title": "es/paws/test/1665",
+    "n13": 25,
+    "n13_encontrados": 4,
+    "fraccion": 0.16
+   },
+   {
+    "title": "es/paws/test/1711",
+    "n13": 23,
+    "n13_encontrados": 4,
+    "fraccion": 0.1739
+   },
+   {
+    "title": "es/paws/test/1851",
+    "n13": 41,
+    "n13_encontrados": 1,
+    "fraccion": 0.0244
+   },
+   {
+    "title": "es/paws/test/1904",
+    "n13": 33,
+    "n13_encontrados": 6,
+    "fraccion": 0.1818
+   },
+   {
+    "title": "es/paws/validation/23",
+    "n13": 27,
+    "n13_encontrados": 1,
+    "fraccion": 0.037
+   },
+   {
+    "title": "es/paws/validation/89",
+    "n13": 43,
+    "n13_encontrados": 3,
+    "fraccion": 0.0698
+   },
+   {
+    "title": "es/paws/validation/156",
+    "n13": 40,
+    "n13_encontrados": 5,
+    "fraccion": 0.125
+   },
+   {
+    "title": "es/paws/validation/348",
+    "n13": 24,
+    "n13_encontrados": 4,
+    "fraccion": 0.1667
+   },
+   {
+    "title": "es/paws/validation/368",
+    "n13": 32,
+    "n13_encontrados": 3,
+    "fraccion": 0.0938
+   },
+   {
+    "title": "es/paws/validation/485",
+    "n13": 30,
+    "n13_encontrados": 2,
+    "fraccion": 0.0667
+   },
+   {
+    "title": "es/paws/validation/589",
+    "n13": 30,
+    "n13_encontrados": 3,
+    "fraccion": 0.1
+   },
+   {
+    "title": "es/paws/validation/914",
+    "n13": 41,
+    "n13_encontrados": 5,
+    "fraccion": 0.122
+   },
+   {
+    "title": "es/paws/validation/961",
+    "n13": 26,
+    "n13_encontrados": 2,
+    "fraccion": 0.0769
+   },
+   {
+    "title": "es/paws/validation/1131",
+    "n13": 42,
+    "n13_encontrados": 2,
+    "fraccion": 0.0476
+   },
+   {
+    "title": "es/paws/validation/1184",
+    "n13": 27,
+    "n13_encontrados": 2,
+    "fraccion": 0.0741
+   },
+   {
+    "title": "es/paws/validation/1304",
+    "n13": 25,
+    "n13_encontrados": 2,
+    "fraccion": 0.08
+   },
+   {
+    "title": "es/paws/validation/1355",
+    "n13": 11,
+    "n13_encontrados": 2,
+    "fraccion": 0.1818
+   },
+   {
+    "title": "es/paws/validation/1501",
+    "n13": 42,
+    "n13_encontrados": 7,
+    "fraccion": 0.1667
+   },
+   {
+    "title": "es/belebele/test/298",
+    "n13": 120,
+    "n13_encontrados": 1,
+    "fraccion": 0.0083
+   },
+   {
+    "title": "es/belebele/test/299",
+    "n13": 130,
+    "n13_encontrados": 1,
+    "fraccion": 0.0077
+   },
+   {
+    "title": "es/belebele/test/461",
+    "n13": 96,
+    "n13_encontrados": 1,
+    "fraccion": 0.0104
+   },
+   {
+    "title": "es/belebele/test/462",
+    "n13": 103,
+    "n13_encontrados": 1,
+    "fraccion": 0.0097
+   },
+   {
+    "title": "es/belebele/test/681",
+    "n13": 116,
+    "n13_encontrados": 1,
+    "fraccion": 0.0086
+   },
+   {
+    "title": "es/belebele/test/682",
+    "n13": 102,
+    "n13_encontrados": 1,
+    "fraccion": 0.0098
+   },
+   {
+    "title": "ca/paws/test-00000-of-00001.parquet/1920",
+    "n13": 43,
+    "n13_encontrados": 3,
+    "fraccion": 0.0698
+   },
+   {
+    "title": "ca/paws/validation-00000-of-00001.parquet/1501",
+    "n13": 43,
+    "n13_encontrados": 3,
+    "fraccion": 0.0698
+   },
+   {
+    "title": "ca/belebele/test/782",
+    "n13": 107,
+    "n13_encontrados": 2,
+    "fraccion": 0.0187
+   },
+   {
+    "title": "gl/paws/paws_gl_test.tsv/1961",
+    "n13": 31,
+    "n13_encontrados": 1,
+    "fraccion": 0.0323
+   }
+  ]
+ },
+ "examen_v1_2_vs_corpus_golfo": {
+  "cobertura": [
+   {
+    "origen": "rubenfb23/parametro-golfo-train@afaac338583a34e7437504a26f2bfb12f7424285:data:tokens:tokenizer/spanislm-16k-baseline/tokenizer.json",
+    "bloques": 2000000,
+    "gb_comprimidos_leidos": 3.31,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 2503434
+   }
+  ],
+  "documentos_cruzados": 600,
+  "documentos_con_coincidencias": []
+ },
+ "benchmarks_es_vs_mid_training": {
+  "cobertura": [
+   {
+    "origen": "openeurollm/EuroMultiSynth-Instruct:data/es:messages",
+    "lotes": 1,
+    "gb_comprimidos_leidos": 0.11,
+    "gb_comprimidos_total": 0.11,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 99709
+   },
+   {
+    "origen": "OVHaiLLM/Math-Enrich-Multilingual:enrich/es:rewritten_problem+rewritten_solution",
+    "lotes": 8,
+    "gb_comprimidos_leidos": 0.21,
+    "gb_comprimidos_total": 0.21,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 752687
+   },
+   {
+    "origen": "HuggingFaceTB/stackexchange_2025_md:es.stackoverflow.com:ThreadText",
+    "lotes": 20,
+    "gb_comprimidos_leidos": 0.36,
+    "gb_comprimidos_total": 0.36,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 183775
+   }
+  ],
+  "documentos_cruzados": 15762,
+  "documentos_con_coincidencias": []
+ },
+ "benchmarks_ca_vs_mid_training": {
+  "cobertura": [
+   {
+    "origen": "openeurollm/EuroMultiSynth-Instruct:data/ca:messages",
+    "lotes": 1,
+    "gb_comprimidos_leidos": 0.17,
+    "gb_comprimidos_total": 0.17,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 166246
+   },
+   {
+    "origen": "OVHaiLLM/Math-Enrich-Multilingual:enrich/ca:rewritten_problem+rewritten_solution",
+    "lotes": 7,
+    "gb_comprimidos_leidos": 0.19,
+    "gb_comprimidos_total": 0.19,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 691178
+   }
+  ],
+  "documentos_cruzados": 15511,
+  "documentos_con_coincidencias": []
+ },
+ "benchmarks_gl_vs_mid_training": {
+  "cobertura": [
+   {
+    "origen": "openeurollm/EuroMultiSynth-Instruct:data/gl:messages",
+    "lotes": 1,
+    "gb_comprimidos_leidos": 0.2,
+    "gb_comprimidos_total": 0.2,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 193629
+   }
+  ],
+  "documentos_cruzados": 10716,
+  "documentos_con_coincidencias": []
+ },
+ "benchmarks_eu_vs_mid_training": {
+  "cobertura": [
+   {
+    "origen": "openeurollm/EuroMultiSynth-Instruct:data/eu:messages",
+    "lotes": 1,
+    "gb_comprimidos_leidos": 0.05,
+    "gb_comprimidos_total": 0.05,
+    "fraccion_leida": 1.0,
+    "documentos_leidos": 50716
+   }
+  ],
+  "documentos_cruzados": 12764,
+  "documentos_con_coincidencias": []
+ },
+ "control_positivo_corpus_golfo": {
+  "documentos_cruzados": 64,
+  "documentos_encontrados_enteros": 64
+ },
+ "copa_xcopa_frases_vs_corpus_golfo": {
+  "por_longitud": {
+   "5_palabras": {
+    "es": {
+     "frases": 348,
+     "enteras_en_corpus": 44
+    },
+    "ca": {
+     "frases": 307,
+     "enteras_en_corpus": 34
+    },
+    "eu": {
+     "frases": 446,
+     "enteras_en_corpus": 6
+    }
+   },
+   "6_palabras": {
+    "es": {
+     "frases": 311,
+     "enteras_en_corpus": 15
+    },
+    "ca": {
+     "frases": 352,
+     "enteras_en_corpus": 6
+    },
+    "eu": {
+     "frases": 190,
+     "enteras_en_corpus": 0
+    }
+   },
+   "7_palabras": {
+    "es": {
+     "frases": 210,
+     "enteras_en_corpus": 1
+    },
+    "ca": {
+     "frases": 294,
+     "enteras_en_corpus": 4
+    },
+    "eu": {
+     "frases": 84,
+     "enteras_en_corpus": 0
+    }
+   },
+   "8+_palabras": {
+    "es": {
+     "frases": 262,
+     "enteras_en_corpus": 1
+    },
+    "ca": {
+     "frases": 518,
+     "enteras_en_corpus": 2
+    },
+    "eu": {
+     "frases": 25,
+     "enteras_en_corpus": 0
+    }
+   }
+  },
+  "frases_enteras_en_corpus": [
+   {
+    "title": "es/copa/test/11/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/14/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/14/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/31/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/61/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/71/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/72/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/79/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/89/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/98/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/131/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/184/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/194/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/199/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/215/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/235/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/257/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/266/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/276/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/287/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/289/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/316/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/324/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/333/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/348/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/352/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/379/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/388/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/397/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/403/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/416/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/443/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/457/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/469/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/496/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/15/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/17/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/21/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/25/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/45/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/70/frase3",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/74/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/76/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/validation/93/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/11/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/43/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/43/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/70/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/72/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/87/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/115/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/125/frase0",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/153/frase0",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/160/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/189/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/222/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/222/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/246/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/249/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/289/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/348/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/354/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/373/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/387/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/417/frase0",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/433/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/434/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/test/485/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/17/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/27/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/31/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/34/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/38/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/74/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/84/frase0",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/85/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/94/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "ca/copa/validation/95/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "eu/xcopa/xcopa_test.jsonl/31/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "eu/xcopa/xcopa_test.jsonl/56/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "eu/xcopa/xcopa_test.jsonl/113/frase1",
+    "palabras": 5
+   },
+   {
+    "title": "eu/xcopa/xcopa_test.jsonl/125/frase0",
+    "palabras": 5
+   },
+   {
+    "title": "eu/xcopa/xcopa_test.jsonl/492/frase0",
+    "palabras": 5
+   },
+   {
+    "title": "eu/xcopa/xcopa_validation.jsonl/38/frase2",
+    "palabras": 5
+   },
+   {
+    "title": "es/copa/test/21/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/48/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/50/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/50/frase3",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/71/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/95/frase3",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/105/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/107/frase3",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/118/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/161/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/276/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/312/frase3",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/364/frase3",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/test/498/frase3",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/validation/54/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "ca/copa/test/169/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "ca/copa/test/194/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "ca/copa/test/289/frase1",
+    "palabras": 6
+   },
+   {
+    "title": "ca/copa/test/397/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "ca/copa/test/416/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "ca/copa/test/473/frase2",
+    "palabras": 6
+   },
+   {
+    "title": "es/copa/validation/76/frase3",
+    "palabras": 7
+   },
+   {
+    "title": "ca/copa/test/177/frase1",
+    "palabras": 7
+   },
+   {
+    "title": "ca/copa/test/207/frase0",
+    "palabras": 7
+   },
+   {
+    "title": "ca/copa/test/333/frase2",
+    "palabras": 7
+   },
+   {
+    "title": "ca/copa/validation/54/frase1",
+    "palabras": 7
+   },
+   {
+    "title": "es/copa/test/371/frase2",
+    "palabras": 8
+   },
+   {
+    "title": "ca/copa/test/95/frase1",
+    "palabras": 8
+   },
+   {
+    "title": "ca/copa/validation/76/frase2",
+    "palabras": 8
+   }
+  ]
+ }
+}
