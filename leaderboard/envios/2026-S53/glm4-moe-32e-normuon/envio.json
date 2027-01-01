@@ -1,0 +1,64 @@
+{
+ "nombre": "glm4-moe-32e-normuon",
+ "autores": [
+  "AlejandroLavandeira"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Glm4Moe nativo (32 expertos top-2 + 1 compartido, 44,8M activos / 327,9M totales) con NorMuon+AdamW y balanceo aux-loss-free (1,0238 BPB, −0,1449).",
+ "cambios": [
+  "Arquitectura nativa Glm4MoeForCausalLM (12 capas MoE, d=512, h_moe=512, 32 expertos top-2 + 1 compartido, GQA 8/2, QK-Norm; 44,8M activos / 327,9M totales).",
+  "Balanceo de expertos sin pérdida auxiliar (bias dinámico e_score_correction_bias con gamma=1e-3 hasta 70 % y decaimiento lineal a 0 en 80 %) y enrutado en FP32.",
+  "Optimizador NorMuon+AdamW con recorte desacoplado e inicialización residual; 958,7M tokens (14.980 pasos × 64 filas × 1.000 tokens) bajo F_tri <= 3,0e17 FLOPs."
+ ],
+ "codigo": "https://github.com/AlejandroLavandeira/parametro-golfo/commit/dc9dbf83475ff44251333f10ba05394c9f040126",
+ "pesos": {
+  "repo": "Champikch/minigolfo-glm4-moe-32e-normuon",
+  "revision": "b3d49c96854177a391c4fb1b8d3054dd33753924"
+ },
+ "parametros": {
+  "totales": 327890944,
+  "activos": 44775424
+ },
+ "tokens": 958720000,
+ "flops": 292934272942080000,
+ "como_se_cuentan_los_flops": "F_tri sobre parámetros activos (atención + router + top-2 + 1 experto compartido + reserva router): (6*P_mat_act + 6*L*q_dim*(T+1) + L*(6*k*d+512))*D = 2,929e17 (6ND activos = 2,576e17; NS5 de NorMuon sobre todos los expertos = 6,521e16; suma F_tri+NS5 = 3,581e17). Consume 958.720 filas en orden estricto del dataset común (Issue #17).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 1.3391,
+ "tokens_por_s": 228792,
+ "vram_max_gb": 45.83,
+ "hiperparametros": {
+  "arquitectura": "Glm4MoeForCausalLM",
+  "capas": 12,
+  "ancho": 512,
+  "cabezas_q": 8,
+  "cabezas_kv": 2,
+  "expertos_enrutados": 32,
+  "top_k": 2,
+  "expertos_compartidos": 1,
+  "h_experto": 512,
+  "contexto": 1000,
+  "lote": 64,
+  "pasos": 14980,
+  "optimizador": "NorMuon+AdamW",
+  "muon_lr": 0.02,
+  "muon_wd": 0.01,
+  "embed_lr": 0.0015,
+  "embed_wd": 0.1,
+  "norm_lr": 0.0006,
+  "router_lr": 0.0006,
+  "moe_gamma": 0.001,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "warmup": 0.02,
+  "lr_final": 0.1,
+  "recorte": 1.0,
+  "recorte_desacoplado": true,
+  "inicializacion_residual": true,
+  "precision": "BF16"
+ }
+}
