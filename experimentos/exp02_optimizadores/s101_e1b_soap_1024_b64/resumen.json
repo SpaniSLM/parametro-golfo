@@ -1,0 +1,49 @@
+{
+  "experimento": "exp02_optimizadores",
+  "etapa": "minigolfo",
+  "variante": "e1b-soap-1024-b64",
+  "optimizador": "soap",
+  "aux_optimizador": "adamw",
+  "calendario": "wsd_1sqrt",
+  "lote": 64,
+  "pasos_totales": 7812,
+  "opt_cfg": {
+    "lr_2d": 0.0014,
+    "lr_emb": 0.00105,
+    "lr_1d": 0.0007,
+    "wd_2d": 0.1,
+    "wd_emb": 0.0,
+    "betas_aux": [
+      0.8,
+      0.95
+    ],
+    "betas_soap": [
+      0.95,
+      0.95
+    ],
+    "shampoo_beta": 0.95,
+    "precondition_frequency": 20,
+    "max_precond_dim": 1024,
+    "split_qkv": true,
+    "cautious_wd": true,
+    "aux_optimizer": "adamw"
+  },
+  "parcial": false,
+  "semilla": 101,
+  "parametros": 97638912,
+  "tokens": 499968000,
+  "flops_6nd": 292897989328896000,
+  "flops_opt_est": 5548535105716224,
+  "flops_total_est": 298446524434612224,
+  "gpus": 1,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "segundos": 3233,
+  "horas_gpu": 0.9,
+  "tokens_por_s": 154629,
+  "vram_max_gb": 12.14,
+  "max_attn_cs_final": 56.5,
+  "total_qk_clips": 0,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "torch": "2.14.1+cu132"
+}
