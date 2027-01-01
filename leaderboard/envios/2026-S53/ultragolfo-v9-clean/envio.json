@@ -1,0 +1,142 @@
+{
+ "nombre": "ultragolfo-v9-clean",
+ "autores": [
+  "ikergarcia1996"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "UltraGolfo-v9-Clean es la red GolfoUltra v8 con logits bigrama directos, evaluada sola en una pasada: sin tablas del corpus, índice de frases, máscara BPE, interpolación ni rutas. Su hermano UltraGolfo-v9 añade esa capa de inferencia a estos pesos.",
+ "cambios": [
+  "Red propia entrenada desde cero con 16 capas de ancho 576, GQA 6/2 de dimensión 64, SWA-256 por bloques y una capa global de cada cuatro.",
+  "Por capa hay 768 expertos de ancho 96, diez activos por token y un experto compartido. Incluye tablas léxicas con hash, morfología, punteros y mezcla de salida sobre la propia ventana.",
+  "DirectBigramLogits: una matriz aprendida de 16.384 × 16.384, iniciada en cero, suma la fila del token actual a los logits con una compuerta entre 0 y 2. Se entrena con AdamW (lr 0,004, decaimiento 0,08).",
+  "Frente a GolfoUltra v8 (#334) sube el dropout por tramos de las tablas léxicas de 0,08/0,12 a 0,10/0,15 y su decaimiento de 0,03 a 0,05.",
+  "Muon, AdamW por grupos y AdEMAMix con lote 64, EMA y ponderación progresiva por lengua y fuente. Las filas mantienen el orden oficial al repetir.",
+  "Cada corte es la exportación directa del entrenamiento con la media móvil aplicada y se evalúa en una sola pasada. No se usan memorias construidas con el corpus, corrección BPE, interpolación entre cortes ni mezcla de rutas."
+ ],
+ "codigo": "https://github.com/ikergarcia1996/parametro-golfo/commit/8b252347abfafedb1568cb964d433422476982da",
+ "pesos": {
+  "repo": "Iker/UltraGolfo-v9-Clean",
+  "revision": "87daa98c94bdf98e199877f6035973de21e266da"
+ },
+ "parametros": {
+  "totales": 1995320469,
+  "activos": 51074248
+ },
+ "tokens": 783808000,
+ "filas_repetidas": 283808,
+ "flops": 296997263998575571,
+ "como_se_cuentan_los_flops": "La red procesa 12.247 pasos × 64 filas × 1.000 tokens. Las matrices activas cuestan 6 × 51.074.248 × 783.808.000 = 240.194.425.058.304.000 FLOPs. En FlexAttention se cobran íntegros los bloques ejecutados de 128 × 128. Por fila se usan (12 × 344.064 + 4 × 589.824) pares × 2 × 6 cabezas × 64 × 9 productos (2 de ida y 7 de vuelta), en total 35.150.260.384.825.344. Se añaden 3.195.478.216.802.304 por relleno de expertos, 276.113.912.758.272 de morfología, 3.934.358.743.552.000 por punteros y reserva elemento a elemento (incluida la suma de la fila bigrama), 1.203.929.088.000.000 de lectura delta y 13.042.698.594.333.651 por optimizador, recorte y EMA, incluida la matriz bigrama. Total de flops_audit.json con nueve productos por par de atención = 296.997.263.998.575.571. La evaluación queda fuera del entrenamiento.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 3.21,
+ "tokens_por_s": 67878,
+ "vram_max_gb": 67.11,
+ "hiperparametros": {
+  "arquitectura": "GolfoUltra v8 con DirectBigramLogits",
+  "capas": 16,
+  "ancho": 576,
+  "contexto": 1000,
+  "atencion": "GQA 6/2 × 64, SWA-256 alineada a bloques de 128, global cada 4 capas, máscara por documento",
+  "expertos": 768,
+  "ancho_experto": 96,
+  "top_k": 10,
+  "experto_compartido_por_capa": [
+   448,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   384,
+   640
+  ],
+  "activacion": "splinekan7_w7",
+  "logits_bigrama": {
+   "forma": [
+    16384,
+    16384
+   ],
+   "parametros": 268435456,
+   "lr": 0.004,
+   "weight_decay": 0.08,
+   "sesgo_inicial_compuerta": -2.0
+  },
+  "dropout_por_tramos": [
+   [
+    0.0,
+    0.1,
+    0.0,
+    0.02,
+    0.02
+   ],
+   [
+    0.58,
+    0.1,
+    0.0,
+    0.02,
+    0.02
+   ],
+   [
+    0.58,
+    0.15,
+    0.0,
+    0.03,
+    0.04
+   ],
+   [
+    0.88,
+    0.15,
+    0.0,
+    0.03,
+    0.04
+   ],
+   [
+    1.0,
+    0.03,
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "wd_tablas_lexicas": 0.05,
+  "lote": 64,
+  "microlote": 16,
+  "pasos": 12247,
+  "optimizador": "Muon (5 iteraciones, 3 en espacio de Gram para expertos), AdamW y AdEMAMix en embeddings y cabeza",
+  "lr_muon": 0.0125,
+  "wd_muon": 0.025,
+  "lr_embeddings": 0.008,
+  "lr_cabeza": 0.0016,
+  "calendario": "wsd_1sqrt",
+  "fraccion_calentamiento": 0.0026,
+  "fraccion_descenso": 0.4,
+  "fraccion_lr_minima": 0.005,
+  "recorte": 1.0,
+  "ema": 0.998,
+  "precision": "BF16 en el entrenamiento, FP32 en la exportación y la evaluación",
+  "filas_distintas": 500000,
+  "filas_repetidas": 283808,
+  "pasos_cortes": [
+   1225,
+   3062,
+   6124,
+   9185,
+   12247
+  ],
+  "inferencia": "Una pasada por corte, sin memorias externas, interpolación ni rutas adicionales",
+  "envio_hermano": "UltraGolfo-v9 (0,927032 BPB) parte de estos pesos y añade la capa de inferencia",
+  "parametros_aprendidos": 1994833045,
+  "criterio_parametros": "Totales según verificar.py: 1.994.833.045 aprendidos (268.435.456 en la matriz bigrama) más 487.424 búferes persistentes (sesgos de equilibrio de los routers e índices derivados del tokenizador). Activos de matrices por token durante el entrenamiento con top-10.",
+  "configuracion": "experimentos/ultragolfo-v9-clean/config_gu840.json"
+ }
+}
