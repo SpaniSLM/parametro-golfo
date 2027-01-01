@@ -1,0 +1,42 @@
+{
+ "nombre": "cinza-v1",
+ "autores": [
+  "xoelrdgz"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer denso 16L d=640 (GQA 2:1, lm_head desacoplado) sobre la base de Lume con memoria léxica de bigramas/trigramas y cabeza de copia causal probabilística de sufijos 1-3 (1,0508 BPB).",
+ "cambios": [
+  "Geometría 16L d=640 con GQA 2:1 (10 Q / 5 KV), SwiGLU 1792, lm_head desacoplado y proyecciones fusionadas kv_proj/gate_up con Split Muon",
+  "Memoria léxica de bigramas y trigramas (262.144 x 48 c/u) con RMSNorm por orden y compuerta condicionada al token actual",
+  "Cabeza de copia causal probabilística (sufijos exactos 1-3, opción nula invariante a la longitud, decaimiento logarítmico de recencia y mezcla exacta con F.nll_loss)",
+  "LRs diferenciados en AdamW para tablas dispersas (lr_lexical=1,2e-2, lr_embed=4,5e-3, lr_adam=1,5e-3) y warmup de momentum en Muon"
+ ],
+ "codigo": "https://github.com/xoelrdgz/parametro-golfo/commit/eb6350314858f73f12f83a80743cfa19f4f896d3",
+ "pesos": {
+  "repo": "xoelrdgz/cinza-v1-s101",
+  "revision": "fe026a4c19c5db467f9a505fa17750a4b7cd4a1e"
+ },
+ "parametros": {
+  "totales": 121302776,
+  "activos": 85651928
+ },
+ "tokens": 500000000,
+ "flops": 290997642000000000,
+ "como_se_cuentan_los_flops": "6*N_activo*D (256,956e15) + SDPA causal cuadrática y softmax (31,471e15) + Canon, skips, ValueRes, x0_res, attn_gate, normas, RoPE, SwiGLU, residuales, CE, memoria léxica y copia causal + mezcla (2,571e15). Total: 290.997.642.000.000.000.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "1x NVIDIA L4 (24 GB)",
+ "horas_gpu": 4.98,
+ "tokens_por_s": 27892,
+ "vram_max_gb": 15.78,
+ "hiperparametros": {
+  "arquitectura": "16L, d=640, GQA 10/5, SwiGLU=1792, lm_head desacoplado, Canon k=4, ValueRes, U-Net skips, x0_res, attn_gate, memoria léxica 262k x 48 (2/3-gramas), copia causal d=64 (sufijos 1-3)",
+  "optimizador": "Muon (lr=2e-3, wd=0.05, Split kv/gate_up) + AdamW (lr_adam=1.5e-3, lr_embed=4.5e-3, lr_lexical=1.2e-2, wd=0 en tablas/Canon/normas/escalares)",
+  "calendario": "WSD (warmup 2%, decay coseno 30%, floor 0.05) + EMA 0.995 desde el 80%",
+  "lote": 32,
+  "pasos": 15625,
+  "contexto": 1000,
+  "precision": "BF16 + torch.compile"
+ }
+}
