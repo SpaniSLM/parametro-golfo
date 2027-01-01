@@ -46,7 +46,8 @@ def clasificar(filas, resultados):
         oculto = dato.get("score")
         if (dato.get("status") != "done" or type(oculto) not in (int, float)
                 or not math.isfinite(oculto) or not 0 < oculto <= 100):
-            estado = {"queued": "En cola", "running": "Evaluando"}.get(dato.get("status"), "En revisión")
+            estado = {"queued": "En cola", "running": "Evaluando",
+                      "pending": "Evaluado, pendiente de publicación"}.get(dato.get("status"), "En revisión")
             pendientes.append((pr, estado))
             continue
         publico = fila["public"]

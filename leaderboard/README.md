@@ -94,6 +94,7 @@ La clasificación pública sigue funcionando como hasta ahora. En paralelo, el p
 
 - Cada hora se recoge la última tabla generada en main. El trabajo se reparte entre las máquinas disponibles. GitHub y Discord muestran los cambios en su próxima actualización.
 - Para entrar hace falta el envío completo con repositorio de Hugging Face y revisión inmutable. Los parciales se muestran sin puesto en GitHub y quedan fuera de Discord y del piloto.
-- Cada evaluación completada consume el turno de todos sus autores durante 24 horas. Se priorizan PR recientes. Una nueva propuesta pendiente no elimina una marca anterior de otra PR. Si cambian los pesos de una PR, su resultado anterior deja de aplicarse.
-- Los modelos con código propio, pesos fragmentados o requisitos incompatibles quedan en revisión. El piloto aún no cubre todas las arquitecturas y no decide el ganador. No se ejecutan scripts de los envíos.
+- Cada hora se reinician los turnos. Se prioriza a quienes llevan menos evaluaciones en esa hora. Dentro de cada ronda van primero quienes aún no tienen nota vigente, después las mejoras de marca pública y luego el resto. En el primer turno se elige el mejor BPB público pendiente. Si hay capacidad libre, se dan más turnos y se recuperan también los envíos antiguos. Las propuestas compartidas cuentan para todos sus autores.
+- Las notas privadas se publican en cuatro cortes diarios a las 00, 06, 12 y 18 UTC. Una nueva propuesta pendiente no elimina una marca anterior de otra PR. Si cambian los pesos de una PR, su resultado anterior deja de aplicarse.
+- Los nodos compatibles admiten pesos fragmentados y código propio en un contenedor sin red. Un modelo que no se pueda cargar puede quedar en revisión. El piloto no decide el ganador.
 - El archivo pool.json se genera junto a la tabla y solo contiene metadatos de las propuestas públicas. No lo edites a mano.

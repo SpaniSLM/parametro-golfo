@@ -43,6 +43,12 @@ class Piloto(unittest.TestCase):
         self.assertEqual(len(pendientes), 3)
         self.assertIn((3, "En revisión"), pendientes)
 
+    def test_no_publica_la_nota_hasta_el_corte(self):
+        pendiente = dict(nota(1, .9), status="pending", score=None)
+        tabla, pendientes = piloto.clasificar(self.filas, {1: pendiente})
+        self.assertEqual(tabla, [])
+        self.assertIn((1, "Evaluado, pendiente de publicación"), pendientes)
+
     def test_fallo_del_piloto_no_bloquea_la_tabla(self):
         with patch("piloto.urlopen", side_effect=TimeoutError) as abrir:
             self.assertIsNone(piloto.consultar())
