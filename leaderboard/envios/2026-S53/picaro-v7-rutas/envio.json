@@ -1,0 +1,122 @@
+{
+ "nombre": "picaro-v7-rutas",
+ "autores": [
+  "VictorUceda"
+ ],
+ "semana": "2026-S53",
+ "base": "#303",
+ "aporta": "picaro-v7-2027 (ArthurOstapenko, PR #303), con sus pesos y tablas byte a byte, y un solo cambio en ck_100: al evaluar, la salida es una mezcla en probabilidad de tres pasadas del mismo modelo con rutas de expertos distintas (0,5 · ruta normal + 0,25 · ruta con el 6.º experto sustituido por el 7.º + 0,25 · ruta con 7 expertos). No se entrena ni se ajusta nada y no hay parámetros nuevos. Comprueba que la mezcla de rutas de la PR #305 se transfiere a otro modelo con la misma MoE.",
+ "cambios": [
+  "ÚNICO CAMBIO respecto a picaro-v7-2027 (PR #303), solo en ck_100: la distribución de salida es 0,5·p(ruta normal, top-6 de 128 expertos por capa) + 0,25·p(ruta con el 6.º experto elegido sustituido por el 7.º, en las 18 capas) + 0,25·p(ruta con 7 expertos, pesos renormalizados). Cada p es una pasada completa del modelo de la PR #303 (red, memorias, frases y sus tres módulos de post-entrenamiento) con los mismos pesos. La elección de expertos es por token y solo mira su propia posición, así que la mezcla es causal. En el código son dos líneas de _route_moe y un bloque final; mezcla_rutas=false devuelve la salida de la PR #303.",
+  "ck_010, ck_025, ck_050 y ck_075 son los de la PR #303 (los de picaro-v6-s101), byte a byte en pesos y tablas y con una sola ruta. Se han vuelto a examinar aquí y coinciden con los publicados. La mezcla solo se aplica en el último corte, como en las PR #289, #299 y #305.",
+  "La receta venía fijada de la PR #305 y se comprobó en este modelo sin el examen, con un piloto (piloto_rutas.py) en dos paneles de 96 filas de entreno que el corte no había visto: filas 380.000–380.095 con ck_050 y 190.400–190.495 con ck_025. Dio −0,51 mBPB [−0,62; −0,41] y −0,37 mBPB [−0,47; −0,26] (IC 95 % por filas). El examen se ejecutó una sola vez.",
+  "Esas lecturas del piloto son pasadas sin gradiente sobre bloques posteriores a un corte congelado; no ajustan ningún parámetro (los pesos 0,5/0,25/0,25 son fijos). Se declaran como filas repetidas y su cómputo se suma.",
+  "Todo lo demás es de la PR #303 y se reproduce a continuación tal como lo declara su autor.",
+  "Conserva intactos los cortes causales ck_010..ck_075 de picaro-v6-s101 (#290/#291, 0 filas extra) y continúa estrictamente en orden secuencial sobre las siguientes 4.000 filas de la época 2 [258.400, 262.400) (dentro del tramo 4, filas_repetidas=262.400), realizando toda la calibración en validación cruzada de 4 pliegues sobre tablas disjuntas que excluyen el tramo 4 (L4, hdcm_no_L4, prefijo_500000_no_L4) antes del intercambio sin pérdida a las tablas causales completas [0, 500.000).",
+  "Añade HDCM-Fusion (5.973 parámetros, -0,57 mBPB OOF en 4/4 idiomas): recuento exacto de documentos distintos df en r3..r7, bigrama selectivo r2_sel (df>=4, M/B>=0,25), r8 y órdenes canónicos insensibles a tildes/mayúsculas c3..c6, combinados mediante cascada provider/altpred y Product-of-Experts sobre soporte disperso (K=24) condicionado por incertidumbre neuronal (H_t, lmax, margen) y sorpresa relativa.",
+  "Añade OGRD-Phrase (20 escalares, -1,34 mBPB OOF en 4/4 idiomas): sustituye el reparto uniforme 1/n en coincidencias múltiples de la memoria de frases de aparición única (adaptada de Baciyelmo v2 #264/#265) por un oráculo causal centrado por entropía psi_t(v) = log q_t(v) + H_t con softmax-1 dependiente de la profundidad (gammas=[0,219..0,396]), elevando el acierto follow multi-coincidencia del 28,97 % al 34,68 % y llevando ck_100 a 0,9382 BPB en FP32.",
+  "Añade EG-CLR (149.154 parámetros, -1,07 mBPB OOF y -1,18 mBPB adicionales en bpb_heldout): refinador competitivo Top-48 (Top-40 post-fusión U Top-8 base) sin embeddings nuevos por token que reutiliza W_head, W_tok y MorphEmbed congelados junto a un tensor determinista 48x48x6 de conflictos léxicos (same_canon, subsunción de prefijos en bytes, pref3, suf3, bpe_conflict) en 1 capa de autoatención de 4 cabezas (d_r=64) con compuerta de coactivación y conservación exacta de LogSumExp: 0,9370 BPB (0,937024; ES 0,8565, CA 0,9299, GL 0,9844, EU 1,0578) con future_diff=0,0, batch_diff=0,0 y logsumexp_err<=4,47e-7 en los 5 cortes."
+ ],
+ "codigo": "https://github.com/VictorUceda/parametro-golfo/commit/4935023ebce140537c6446f8ce85a28911fa9152",
+ "pesos": {
+  "repo": "victorucd/minigolfo-picaro-v7-rutas-s101",
+  "revision": "6632727e92aae03b869700200c51caff7ed8cde8"
+ },
+ "parametros": {
+  "totales": 2847141899,
+  "activos": 65472139
+ },
+ "tokens": 763586000,
+ "filas_repetidas": 263586,
+ "flops": 298755538412044000,
+ "como_se_cuentan_los_flops": "Suma exacta y conservadora de: (1) entrenamiento conjunto desde cero del tronco picaro-v6-s101 = 2,97218e17 FLOPs (auditoría dual max(6*N_act*D, FlopCounterMode MATH causal) sobre 758.400 filas = 500.000 distintas + 258.400 repetidas), más (2) post-entrenamiento de picaro-v7-2027 sobre las 4.000 filas secuenciales consecutivas [258.400, 262.400) = 1,3635e15 FLOPs: pasada forward compartida sobre 4.000 filas + 512 filas de diagnóstico MTS (0,5894 PF), validación cruzada 4-fold de HDCM-Fusion (0,0086 PF) y OGRD-Phrase (0,0001 PF), y validación cruzada 4-fold + ajuste final de EG-CLR contando explícitamente todas las multiplicaciones matriciales de atención, FFN y proyección sobre los 65.256.912 tokens activos entrenados (0,7655 PF). Total = 2,98582e17 <= 3,00e17 FLOPs (+1,42 PF de margen). La construcción determinista de tablas enteras (df, r2_sel, r8, c3..c6, frases) no añade pasos de optimización. `parametros.totales` (2.847.141.899) suma todos los elementos exactos de los 3 shards safetensors de `ck_100` (714.532.619 entrenables + buffers deterministas + tablas exactas r2_sel..r8, c3..c6 y memoria de frases), coincidiendo exactamente con `verificar.py`. AÑADIDO DE ESTE ENVÍO sobre lo declarado en la PR #303 (2.985815e+17): (a) piloto de rutas, 2 paneles × (96 filas × 6 rutas + 2 pasadas de control) = 1.156 pasadas de 1.000 tokens, contadas como 2·N_act·1.000 más la atención, con los parámetros activos de ck_100 (cota superior para los cortes intermedios) y 2.949.120 parámetros activos más por experto adicional: 1.696330e+14; (b) comprobaciones de este montaje, 30 pasadas sobre filas de entreno: 4.367056e+12. Total 2.987555e+17 <= 3e17. La evaluación del examen (tres pasadas por documento en ck_100) es inferencia y no cuenta. `tokens` y `filas_repetidas` incluyen esas 1186 pasadas sobre filas de entreno.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA B200 (entrenamiento, PR #303); NVIDIA H200 y A10G (exámenes de este envío)",
+ "horas_gpu": 1.65,
+ "tokens_por_s": 172150.6,
+ "vram_max_gb": 119.68,
+ "hiperparametros": {
+  "filas_distintas": 500000,
+  "filas_repetidas": 262400,
+  "filas_calibracion_secuencial": 4000,
+  "rango_calibracion_secuencial": [
+   258400,
+   262400
+  ],
+  "epocas": 1.5248,
+  "capas": 18,
+  "d_model": 512,
+  "attn_dim": 384,
+  "cabezas_q": 6,
+  "cabezas_kv": 2,
+  "head_dim": 64,
+  "clean_clb_streams": 2,
+  "value_embeds": 2,
+  "moe_experts": 128,
+  "moe_topk": 6,
+  "moe_expert_dim": 160,
+  "moe_shared_dim": 576,
+  "contexto": 1000,
+  "batch": 48,
+  "pasos_tronco": 15800,
+  "ck100_interp_ck075_alpha": 0.2,
+  "hdcm_raw_orders": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "hdcm_canon_orders": [
+   3,
+   4,
+   5,
+   6
+  ],
+  "hdcm_support_k": 24,
+  "hdcm_params": 5973,
+  "hdcm_hmm_enabled": false,
+  "ogrd_phrase_params": 20,
+  "ogrd_phrase_gammas": [
+   0.219,
+   0.2255,
+   0.2941,
+   0.3197,
+   0.396
+  ],
+  "ogrd_phrase_hmm_stay": 0.9687,
+  "ogrd_phrase_lex_boost_log": 0.6469,
+  "egclr_cohort_k": 48,
+  "egclr_d_r": 64,
+  "egclr_heads": 4,
+  "egclr_conflict_channels": 6,
+  "egclr_params": 149154,
+  "egclr_exact_lse_invariance": true,
+  "utf8_dfa_states": 12,
+  "entrenables": 714532619,
+  "pasadas_inferencia": 3,
+  "mezcla_rutas_ck100": {
+   "ruta_normal": 0.5,
+   "sexto_por_septimo": 0.25,
+   "siete_expertos": 0.25,
+   "pasadas": 3
+  },
+  "mezcla_rutas_piloto": {
+   "filas_ck_050": [
+    380000,
+    380096
+   ],
+   "filas_ck_025": [
+    190400,
+    190496
+   ],
+   "mejora_mbpb": [
+    -0.513,
+    -0.37
+   ]
+  }
+ }
+}
