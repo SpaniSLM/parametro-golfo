@@ -14,7 +14,7 @@
   "Solo en ck_100 se interpolan las medias móviles de ck_100 y ck_075 (0,8/0,2), se calibran 23.977 parámetros de compuertas contextuales sobre 2.048 filas repetidas (con exclusión de tramo) y se mezclan seis rutas (rutas6) por probabilidad.",
   "Envío emparejado con UltraGolfo-v9-Clean (0,932895 BPB, exactamente la misma red neuronal base en una sola pasada sin capa post-hoc ni rutas múltiples). Las filas originales no se redistribuyen: la primera consulta recupera el prefijo del primer fichero oficial y comprueba su SHA-256."
  ],
- "codigo": "https://github.com/ikergarcia1996/parametro-golfo/commit/91731fb8fe9b2ba683fe12aa137d1c6525911c7a",
+ "codigo": "https://github.com/ikergarcia1996/parametro-golfo/commit/a06bb93d63ec33ae65574a2a6de17adb14f2cbd1",
  "pesos": {
   "repo": "Iker/UltraGolfo-v9",
   "revision": "f003b871168cd37eb29661634ef011f84589d396"
