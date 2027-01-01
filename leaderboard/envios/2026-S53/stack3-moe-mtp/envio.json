@@ -1,0 +1,42 @@
+{
+ "nombre": "stack3-moe-mtp",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Ablación controlada de 1 sola variable sobre stack3-moe-base (#166): añade cabeza secuencial DeepSeek-V3 MTP (predicción t+2, apagada en el último 25 % para 0 coste en eval) contabilizando honestamente todos sus FLOPs de entrenamiento (851M tokens = 1,70 epochs). Queda en 0,9967 BPB (+0,0052 vs #166): acelera la pérdida inicial pero el impuesto de FLOPs de un segundo lm_head (+18 %) no compensa a escala 48M activos.",
+ "cambios": [
+  "Arquitectura MoE-16, datos (primeras 500.000 filas en orden sin barajar), semilla (101), optimizador NorMuon+AdamW, cabeza de 3 ramas y ponderación de idiomas 100 % idénticos a stack3-moe-base (#166)",
+  "Único cambio controlado (--use-mtp): añade un módulo secuencial DeepSeek-V3 MTP (t+2) con peso lambda=0,25 que decae linealmente de 55 % a 75 % y se apaga totalmente en el 25 % final (0 FLOPs extra en evaluación)",
+  "Contabilidad conservadora de FLOPs: incluye tanto el bloque MTP (3,28M) como la segunda proyección lm_head (8,39M) multiplicados por 0,75 (+8,75M activos efectivos -> 851M tokens, 1,70 epochs, filas_repetidas=351.000, 2,940e17 FLOPs)"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/1e946506dc1d1258193a4ae4902b3f9c6a2c7ae5",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack3-moe-mtp",
+  "revision": "a9bf42001753fb342fc18b7df497f858fc01273c"
+ },
+ "parametros": {
+  "totales": 191558184,
+  "activos": 48821798
+ },
+ "tokens": 851000000,
+ "filas_repetidas": 351000,
+ "flops": 293956788183000000,
+ "como_se_cuentan_los_flops": "6 * (N_activos_eval + 0.75 * N_mtp_train) * D, contabilizando tanto el bloque MTP (3,28M) como la proyección lm_head extra (8,39M) durante el 75 % inicial activo",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 2.194,
+ "tokens_por_s": 107759,
+ "vram_max_gb": 18.58,
+ "hiperparametros": {
+  "arquitectura": "Idéntica a stack3-moe-base (#166): Stack3ForCausalLM 12L d=512 GQA 8Q/4KV (hd=64), 16 expertos top-2 (e_ffn=768) + 1 compartido (s_ffn=960), xIELU, CanonConv, XSA, Gated Attn, VE U-Net (3 pares dim=64), Dual Coprime BigramHash (65521/65519 x 32), 3-branch Copy+Suffix head",
+  "balanceo_moe": "aux-loss-free bias update (gamma=0.002 con decaimiento lineal) + Switch aux_loss_coef=0.005",
+  "optimizador": "NorMuon compilado (lr=0.015, wd=0.01, Polar Express 5 pasos) + AdamW (emb_lr=0.008, head_lr=0.004, scalar_lr=0.01)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 1%), lote=64, EMA=0.996",
+  "ponderacion_idioma": "rampa lineal 0->1 en 55% inicial hacia [ES 0.84, CA 1.35, GL 1.35, EU 1.45] normalizada por lote",
+  "ablacion_mtp": "Stack3MTPHead secuencial t+2 (enmascarado intra-documento en <eos>), mtp_weight=0.25 con rampa a 0 entre 55 % y 75 % (apagado en el último 25 %), microbatch=16, batch=64 (13.297 pasos)",
+  "datos": "Primeras 500.000 filas (shard 0) en orden exacto sin barajar, 1,70 epochs (filas_repetidas=351.000)"
+ }
+}
