@@ -1,0 +1,52 @@
+{
+ "nombre": "mhc-swa-engram-56m",
+ "autores": [
+  "hsilvosa"
+ ],
+ "semana": "2026-S53",
+ "base": "#169",
+ "aporta": "Atención híbrida SWA-128 por bloques exactos + Global (20L x d=512, 14x SWA-128 + 6x Global), DeepSeek mHC-4 (4 streams Birkhoff con Sinkhorn-Knopp x5), MoE-128x160 top-6 + shared 512, cabeza bilineal directa Engram-to-Logits (64d), cabeza de inducción neural j+1, ROSA-16g/sufijos Kneser-Ney hasta 16g, pairs_wd=0,03 + dropout acoplado a época y DualWeightEMA en 1,53 épocas exactas sobre 500.000 filas (765M tok, filas_repetidas=265.000, 0,9483 BPB)",
+ "cambios": [
+  "Backbone 20L x d=512 con atención híbrida por bloques exactos 14x SWA-128 ([128, 256]) + 6x Global ([2,5,9,13,16,19], Q=384/KV=128 GQA 6/2), RoPE+QK-Norm, máscara causal intra-documento <eos>, XSA, head-gate H^2, ValueRes v0, Canon-A/C (k=8) y ReadoutSkip",
+  "Sustitución de los saltos U-Net de 1 stream por DeepSeek mHC-4 (Manifold-Constrained Hyper-Connections de 4 streams proyectados al politopo de Birkhoff mediante Sinkhorn-Knopp de 5 iteraciones en las 40 sub-capas)",
+  "20/20 capas MoE-128x160 top-6 + experto compartido con compuerta (512), Spline-KAN7, F.grouped_mm BF16 y balanceo ponderado por idioma (40/20/20/20 x byte^0,65, sesgo FP32 congelado al 90% + aux 0,005)",
+  "Cabeza bilineal directa Engram-to-Logits (6 tablas coprimas UTF-8/morfología 131k x 16 -> cuello 64d con compuerta desde h_final -> proyección directa 64 x 16.384 a logits), MorphEmbed (48d), ROSA-0 (16g) / ROSA-2 (8g, L=10) por doubling O(4*T^2), cabeza 3 del puntero como inducción neural j+1 y 5 sufijos Kneser-Ney top-24 hasta 16g + rama canónica + 14 estadísticas exactas",
+  "NorMuon V4 (NS5 2D / NS3 expertos, Cautious WD=0,025) + Safe Dense-Only AdEMAMix (alpha=3,0, beta3=0,995) + AdamW con pairs_wd=0,03 en todas las tablas dispersas, dropout tensorial acoplado a época (lex: 0,08->0,12->0,02; resid: 0,02->0,035->0,0), annealing de dominio en 3 fases, DualWeightEMA post-hoc (0,0012 / 0,0025) y 1,53 épocas exactas (765M tokens, filas_repetidas=265.000)"
+ ],
+ "codigo": "https://github.com/hsilvosa/parametro-golfo/commit/57fb1d845dedb1238617fff8bd376bc3841e0f28",
+ "pesos": {
+  "repo": "hsilvosa/minigolfo-mhc-swa-engram-56m",
+  "revision": "a3019c3559abd26f1f90b61da6e38f54c6d6289f"
+ },
+ "parametros": {
+  "totales": 863840775,
+  "activos": 56222206
+ },
+ "tokens": 765000000,
+ "filas_repetidas": 265000,
+ "flops": 292781260706906250,
+ "como_se_cuentan_los_flops": "6ND activo (2,5806e17) + mezcla mHC-4 (1,5041e15) + atención híbrida (2,3513e16: descuento triangular solo en 6 capas globales y cuenta íntegra sin descuento en 14 capas SWA-128 por bloques [128, 256]) + puntero completo (5,8752e14) + NorMuon V4 NS5 2D y NS3 en 128 expertos (9,0484e15) + reserva ROSA/sufijos/AdEMAMix/Dual-EMA (6,8785e13) = 2,9278e17; verificado con PyTorch FlopCounterMode (SDPBackend.MATH, ctx=1000) causal + NorMuon V4 + reserva = 2,8991e17 (analítico +1,02% conservador)",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell",
+ "horas_gpu": 5.229,
+ "tokens_por_s": 40641,
+ "vram_max_gb": 74.64,
+ "hiperparametros": {
+  "capas": 20,
+  "ancho": 512,
+  "cabezas": "Q=384/KV=128 (GQA 6/2, dh=64), híbrido 14x SWA-128 + 6x Global ([2,5,9,13,16,19])",
+  "contexto": 1000,
+  "residuales": "DeepSeek mHC-4 (4 streams Birkhoff, Sinkhorn-Knopp x5 en 40 sub-capas)",
+  "moe": "128 expertos top-6 (exp=160, shared=512 gated, Spline-KAN7, balanceo 40/20/20/20 x byte^0,65)",
+  "memoria_dispersa": "MorphEmbed(48) + lex_v6 (10x262k x 96 UTF-8) + ROSA-0(16g)/ROSA-2(8g) + Engram [3,8,13,18]+post (edim=24) + PLE=48",
+  "salida": "11 ramas: gen + Engram-to-Logits (6x131k x 16 -> 64d -> 16384) + puntero 4x32 (cabeza 3 inducción j+1) + 5 sufijos KN top-24 (1..16g) + canon + 14 stats",
+  "optimizador": "NorMuon V4 (lr=0.017, Cautious WD=0.025, NS5/NS3) + Safe AdEMAMix (alpha=3.0, beta3=0.995) + AdamW tablas (pairs_wd=0.03)",
+  "regularizacion": "pairs_wd=0.03 + dropout tensorial acoplado a época (lex: 0.08->0.12->0.02, resid: 0.02->0.035->0.0)",
+  "schedule": "WSD 1-sqrt (warmup=30, decay=40%, floor=0.005) + DualWeightEMA (0.0012 / 0.0025; ck_100=0.0012)",
+  "lote": 100,
+  "pasos": 7650,
+  "epocas": "1.53 exactas (500.000 filas distintas + 265.000 filas repetidas en orden)",
+  "annealing_dominio": "3 fases: (0.40,0.35,1.30) -> (0.65,0.55,1.85) -> (0.85,0.70,2.65) en cooldown, global_rw_norm=True"
+ }
+}
