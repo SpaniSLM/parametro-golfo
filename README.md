@@ -44,7 +44,7 @@ Cada ejecución entrega código, configuración, semilla, checkpoints, parámetr
 
 ## Clasificación histórica
 
-La [clasificación de minigolfo](leaderboard/LEADERBOARD.md) recoge la mejor marca de cada participante entre las PR abiertas y fusionadas con resultados comprobables. Los coautores comparten la marca. Cada envío formal es una PR con su ejecución, sus parámetros y lo que aporta respecto a una base. La [guía de envío](leaderboard/README.md) explica los pasos.
+La [clasificación de minigolfo](leaderboard/LEADERBOARD.md) recoge la mejor marca de cada participante entre los envíos completos de PR abiertas y fusionadas. Los experimentos parciales se muestran sin puesto. Los coautores comparten la marca. Cada envío formal es una PR con su ejecución, sus parámetros y lo que aporta respecto a una base. La [guía de envío](leaderboard/README.md) explica los pasos.
 
 ## Datos
 

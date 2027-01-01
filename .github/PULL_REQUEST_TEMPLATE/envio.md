@@ -39,4 +39,4 @@ Base: <!-- baseline, #N de la PR de origen (también abierta) o SEMANA/nombre. C
 - [ ] `python leaderboard/generar.py --comprobar` da el envío por válido.
 - [ ] La PR solo añade mi carpeta.
 - [ ] He usado como máximo las primeras 500.000 filas del dataset común, en orden, y no he usado el examen para entrenar.
-- [ ] Los pesos son públicos.
+- [ ] La revisión pública contiene los cinco directorios ck_NNN en la raíz, cada uno con configuración, tokenizador oficial, pesos y módulos necesarios.

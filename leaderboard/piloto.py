@@ -3,7 +3,7 @@ import json
 import math
 from urllib.request import Request, urlopen
 
-from comun import datos_ampliados
+from comun import clasificable
 from historico import URL
 
 API = "https://minigolfo-pool.cervanteslabs-discord.workers.dev/scores"
@@ -12,7 +12,7 @@ API = "https://minigolfo-pool.cervanteslabs-discord.workers.dev/scores"
 def candidaturas(envios):
     filas = []
     for d in envios.values():
-        if d["referencia"] or datos_ampliados(d):
+        if not clasificable(d):
             continue
         pesos = d.get("pesos", {})
         autores = sorted({a.strip().removeprefix("@").lower() for a in d["autores"]})

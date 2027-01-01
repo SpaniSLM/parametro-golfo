@@ -45,8 +45,11 @@ def propuestas():
             archivos = pr["files"]
             if archivos["pageInfo"]["hasNextPage"]:
                 ruta = f"repos/{REPO}/pulls/{pr['number']}/files?per_page=100"
-                pr["rutas"] = [f["filename"] for pag in paginas(ruta) for f in pag if f["status"] != "removed"]
+                ficheros = [f for pag in paginas(ruta) for f in pag]
+                pr["solo_altas"] = all(f["status"] == "added" for f in ficheros)
+                pr["rutas"] = [f["filename"] for f in ficheros if f["status"] != "removed"]
             else:
+                pr["solo_altas"] = all(f["changeType"] == "ADDED" for f in archivos["nodes"])
                 pr["rutas"] = [f["path"] for f in archivos["nodes"] if f["changeType"] != "DELETED"]
             yield pr
 

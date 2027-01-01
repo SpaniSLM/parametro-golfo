@@ -13,7 +13,8 @@ from pathlib import Path
 
 import piloto
 from comentarios import GUIA
-from comun import RAIZ, SEMANA, comprobar, datos_ampliados
+from comun import RAIZ, SEMANA, clasificable, comprobar, datos_ampliados
+from requisitos import revisar_envios, validar
 from historico import URL, aceptados, clasificacion
 from imagen import discord
 from propuestas import incorporar, propuestas
@@ -23,7 +24,7 @@ CABECERA = """# Leaderboard de minigolfo
 
 Mejor marca histórica por persona. Cuenta el BPB ponderado del último checkpoint en el examen v1.2. Cuanto más bajo, mejor. La referencia queda fuera del ranking. [Cómo participar](README.md).
 
-«Parcial» indica que hay evaluación pero falta el envío completo. «Completo» valida los cinco cortes y los datos declarados. Solo «Verificado» implica reproducción confirmada por el equipo.
+«Parcial» muestra el BPB sin puesto hasta que el envío supere las comprobaciones. «Completo» valida los cinco cortes y los datos declarados. Solo «Verificado» implica reproducción confirmada por el equipo.
 
 «Δ base» compara el BPB con la base declarada. Un valor negativo indica mejora. La comparación con el baseline se muestra aparte. El baseline tiene una sola semilla y todavía no sabemos qué diferencia de BPB se debe al azar.
 
@@ -82,8 +83,8 @@ def estado(d, verificados):
     if datos_ampliados(d):
         texto = "Datos ampliados"
     else:
-        texto = "Completo" if "pesos" in d else "Parcial"
-        if "pr" in d and any(id_marca({**d, "pr": n}) in verificados for n in numeros(d)):
+        texto = "Completo" if clasificable(d) else "Parcial"
+        if clasificable(d) and "pr" in d and any(id_marca({**d, "pr": n}) in verificados for n in numeros(d)):
             texto = "Verificado"
     if d.get("cortes", 5) < 5:
         texto += f" ({d['cortes']}/5 cortes)"
@@ -113,7 +114,11 @@ def diferencia(d, envios):
 def tabla(filas, envios, verificados):
     lineas = ["| # | Envío | Estado | BPB | ES | CA | GL | EU | Δ base | Qué aporta | Parámetros | FLOPs | Pesos |",
               "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|"]
-    for puesto, d in enumerate(sorted(filas, key=lambda d: (d["ponderado"], d["clave"])), 1):
+    puesto = 0
+    for d in sorted(filas, key=lambda d: (not clasificable(d), d["ponderado"], d["clave"])):
+        if clasificable(d):
+            puesto += 1
+        posicion = puesto if clasificable(d) else "—"
         delta = diferencia(d, envios)
         ruta = f"referencia/{d['nombre']}" if d["referencia"] else f"envios/{d['clave']}"
         nombre = f"[{d['nombre']}]({ruta}/envio.json)" + (" (referencia)" if d["referencia"] else "")
@@ -122,7 +127,7 @@ def tabla(filas, envios, verificados):
         nombre += f" | {estado(d, verificados)}"
         if "resultado" in d:
             puntuaciones = " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
-            lineas.append(f"| {puesto} | {nombre} | **{num(d['ponderado'])}** | {puntuaciones} | "
+            lineas.append(f"| {posicion} | {nombre} | **{num(d['ponderado'])}** | {puntuaciones} | "
                           f"{delta} | [Evaluación final]({d['resultado']}) | — | — | — |")
             continue
         if "release" in d:
@@ -130,7 +135,7 @@ def tabla(filas, envios, verificados):
         else:
             pesos = f"[HF](https://huggingface.co/{d['pesos']['repo']}/tree/{d['pesos']['revision']})"
         lineas.append(
-            f"| {'—' if d['referencia'] else puesto} | {nombre} | **{num(d['ponderado'])}** | " + " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
+            f"| {posicion} | {nombre} | **{num(d['ponderado'])}** | " + " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
             + f" | {delta} | {celda(d['aporta'])} | {num(d['parametros']['totales'] / 1e6, 1)} M"
             + f" | {num(d['flops'] / 1e17, 3)}e17 | {pesos} |")
     return "\n".join(lineas)
@@ -184,6 +189,8 @@ def comentarios(envios, prs, verificados):
                   f"**{num(bpb)} BPB** | {num(mejora, 2, True)} % frente al baseline"]
         if datos_ampliados(d):
             lineas.append("Fuera de clasificación por superar las 500.000 filas distintas.")
+        elif not clasificable(d):
+            lineas.append("Sin puesto. " + celda(d.get("incidencia", "Falta el envío formal con sus pesos."), 450))
         else:
             personas = list(dict.fromkeys(a.strip().lstrip("@").lower() for a in d["autores"]))
             puestos = ", ".join(f"{a} ({mejores[a]}.º)" for a in personas)
@@ -192,7 +199,7 @@ def comentarios(envios, prs, verificados):
                           + (f"Esta marca está a {num(distancia, 6)} BPB del líder." if distancia else "Marca líder."))
         if d.get("base") and d["base"] != "baseline":
             lineas.append("Δ BPB: " + diferencia(d, envios))
-        if "pesos" in d:
+        if clasificable(d):
             lineas.append(f"5/5 checkpoints | {num(d['flops'] / 1e17, 3)} × 10¹⁷ FLOPs declarados | "
                           "Versión declarada del dataset correcta")
         elif "resultado" in d:
@@ -216,8 +223,10 @@ def main():
     args = ap.parse_args()
     if args.comprobar:
         try:
-            d = comprobar(args.comprobar.resolve())
-        except ValueError as error:
+            carpeta = args.comprobar.resolve()
+            d = comprobar(carpeta)
+            validar(d, carpeta.parent.name)
+        except (ValueError, RuntimeError) as error:
             sys.exit(f"El envío no es válido. {error}")
         print(f"Envío válido. BPB ponderado {num(d['ponderado'])}")
         return
@@ -225,7 +234,9 @@ def main():
     if fallos:
         sys.exit("No se genera la tabla.\n" + "\n".join(fallos))
     prs = {pr["number"]: pr for pr in propuestas()}
-    envios = relacionar(cumplen_reglas(incorporar(aceptados(envios), prs.values())), prs)
+    envios = cumplen_reglas(incorporar(aceptados(envios), prs.values()))
+    revisar_envios(envios, prs)
+    envios = relacionar(envios, prs)
     for d in envios.values():
         if not d["referencia"]:
             print(id_marca(d))

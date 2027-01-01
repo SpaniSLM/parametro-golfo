@@ -33,7 +33,12 @@ def puntuar(resultado):
     puntos = validar_bpb(resultado, leer(MANIFEST))
     # No todos los JSON registran la ventana. Los que no cumplen y no la registran van en excluidos.json.
     args = (resultado.get("config") or {}).get("model_args")
-    for ventana in (resultado.get("max_length"), args.get("max_length") if isinstance(args, dict) else None):
+    ventanas = [resultado.get("max_length")]
+    if isinstance(args, dict):
+        ventanas.append(args.get("max_length"))
+    elif isinstance(args, str):
+        ventanas.extend(re.findall(r"(?:^|,)\s*max_length\s*=\s*([^,]*)", args))
+    for ventana in ventanas:
         if ventana is not None and str(ventana) != str(VENTANA):
             raise ValueError(f"se evaluó con una ventana de {ventana} tokens y la regla fija {VENTANA}")
     return puntos
@@ -60,7 +65,7 @@ def comprobar(carpeta):
     if not isinstance(d, dict):
         raise ValueError("envio.json no es un objeto")
     # El estado y los enlaces de publicación solo los asigna el generador.
-    for campo in ("pr", "provisional", "resultado", "cortes", "release", "pr_codigo"):
+    for campo in ("pr", "provisional", "resultado", "cortes", "release", "pr_codigo", "incidencia", "referencia", "clave"):
         d.pop(campo, None)
     if d.get("nombre") != carpeta.name or not NOMBRE.fullmatch(carpeta.name):
         fallos.append("`nombre` debe coincidir con la carpeta y usar minúsculas, números y guiones")
@@ -96,7 +101,7 @@ def comprobar(carpeta):
         fallos.append("`codigo` debe ser un enlace https a un commit")
     pesos = d.get("pesos")
     if (not isinstance(pesos, dict) or not isinstance(pesos.get("repo"), str) or not re.match(r"^[\w.-]+/[\w.-]+$", pesos["repo"])
-            or not re.match(r"^[0-9a-f]{40}$", str(pesos.get("revision")))):
+            or not isinstance(pesos.get("revision"), str) or not re.fullmatch(r"[0-9a-f]{40}", pesos["revision"])):
         fallos.append("`pesos` necesita `repo` de Hugging Face y `revision` con sus 40 caracteres")
     if d.get("revision_datos") != REVISION_DATOS:
         fallos.append(f"`revision_datos` debe ser {REVISION_DATOS}")
@@ -117,3 +122,7 @@ def comprobar(carpeta):
     d["bpb"] = puntos["ck_100"]
     d["ponderado"] = sum(PESOS[l] * puntos["ck_100"][l] for l in PESOS)
     return d
+
+
+def clasificable(d):
+    return not d["referencia"] and "pesos" in d and not d.get("incidencia") and not datos_ampliados(d)

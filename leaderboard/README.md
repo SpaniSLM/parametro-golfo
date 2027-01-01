@@ -4,7 +4,7 @@ Se comparan propuestas de minigolfo con el mismo cómputo, los mismos datos y el
 
 ## Reglas
 
-- Cada persona conserva su BPB final más bajo entre las PR abiertas y fusionadas, incluidas las encadenadas. Los borradores y las cerradas sin fusionar quedan fuera. Al reabrir se vuelve a calcular la marca. Los empates exactos comparten puesto. El baseline es solo una referencia.
+- Cada persona conserva su BPB final más bajo entre los envíos completos de PR abiertas y fusionadas, incluidas las encadenadas. Los borradores y las cerradas sin fusionar quedan fuera. Al reabrir se vuelve a calcular la marca. Los empates exactos comparten puesto. El baseline es solo una referencia.
 - Incluye en `autores` los usuarios de GitHub de todas las personas que participaron. Cada una recibe la misma marca. Se ignoran las mayúsculas y la arroba inicial.
 - La semana ISO (por ejemplo `2026-S53`) organiza las carpetas para conservar la compatibilidad con los envíos. No hay reinicios semanales.
 - Se aplican las [reglas del proyecto](../README.md#reglas), con 3 × 10¹⁷ FLOPs, el [dataset común](../README.md#datos) en su orden y el tokenizador oficial. Se entrena como máximo con las primeras 500.000 filas. Si sobran FLOPs, se vuelve a empezar desde la primera y se declaran las filas repetidas en `filas_repetidas`. Los envíos con más de 500.000 filas distintas aparecen como «Datos ampliados» y no cuentan para el ranking.
@@ -24,9 +24,9 @@ Cada PR abierta con resultados recibe una ficha de GitHub Actions que se edita c
 
 ## Experimentos en PR de código
 
-También puntúan las PR con un JSON final de lm-eval válido. Añade `results_ck_100.json` a la PR o enlaza la publicación de GitHub del autor o del proyecto que contiene ese archivo. Si hay réplicas, enlaza primero la principal. También se busca la publicación del fork del autor cuyo commit coincide con la PR cuando se incluye un resumen de entrenamiento. Para indicar coautores usa una línea `Autores: @usuario1, @usuario2` en la descripción. Por defecto se atribuye a quien abre la PR.
+Las PR con un JSON final de lm-eval válido se muestran sin puesto hasta que se vinculen a un envío completo. Añade `results_ck_100.json` a la PR o enlaza la publicación de GitHub del autor o del proyecto que contiene ese archivo. Si hay réplicas, enlaza primero la principal. También se busca la publicación del fork del autor cuyo commit coincide con la PR cuando se incluye un resumen de entrenamiento. Para indicar coautores usa una línea `Autores: @usuario1, @usuario2` en la descripción. Por defecto se atribuye a quien abre la PR.
 
-El generador recalcula el BPB y muestra cuántos cortes hay si faltan evaluaciones intermedias. Las cifras del título o de una tabla por sí solas no puntúan. La revisión de pesos, datos y cómputo sigue siendo manual. Los agentes deben preparar el envío completo según [AGENTS.md](../AGENTS.md).
+El generador recalcula el BPB y muestra cuántos cortes hay si faltan evaluaciones intermedias. Las cifras del título o de una tabla por sí solas no puntúan. Reproducir la marca y contrastar el entrenamiento real con lo declarado sigue requiriendo una revisión aparte. Los agentes deben preparar el envío completo según [AGENTS.md](../AGENTS.md).
 
 ## Cómo enviar
 
@@ -43,7 +43,11 @@ python evals/bpb_heldout/tools/evaluar_ejecucion.py $RUN --salida resultados/eva
 python leaderboard/preparar_envio.py --nombre mi-idea --run $RUN --eval resultados/eval-mi-idea
 ```
 
-3. Completa los campos `RELLENAR` de `envio.json` y compruébalo.
+3. Publica los pesos y completa todos los campos `RELLENAR` de `envio.json`. Usa un commit de GitHub y una revisión pública de Hugging Face con SHA de 40 caracteres. Se necesita conexión para comprobarlos.
+
+   En la raíz de esa revisión crea `ck_010/`, `ck_025/`, `ck_050/`, `ck_075/` y `ck_100/`. Cada carpeta debe incluir directamente el `tokenizer.json` oficial, un `config.json` (ventana 1000, vocabulario 16384, EOS 1, BOS 0 o nulo) y pesos Safetensors. Para modelos estándar usa `model.safetensors` o su índice con todos los fragmentos. Si usas `auto_map`, incluye los módulos Python referenciados para cargar el modelo y su configuración. La comprobación lee metadatos e índices sin descargar los pesos ni ejecutar el modelo.
+
+   Ejecuta el validador local antes de abrir la PR.
 
 ```bash
 python leaderboard/generar.py --comprobar leaderboard/envios/SEMANA/mi-idea
@@ -74,7 +78,7 @@ El código de un envío es de terceros, así que léelo antes de ejecutarlo.
 
 ## Publicación
 
-El [workflow](../.github/workflows/leaderboard.yml) se ejecuta en `main` y también se puede relanzar desde Actions. Necesita el historial completo, la CLI `gh` autenticada y escritura de contenidos para actualizar `LEADERBOARD.md` y de PR para mantener las fichas. Al abrir, editar, actualizar, cerrar, reabrir o cambiar el estado de borrador de una PR, se lanza el generador de `main`. El [aviso de cambios](../.github/workflows/actualizar-marcas.yml) usa `pull_request_target` con permisos de lectura. Consulta las rutas y los JSON del envío desde el código de `main`, también en la primera PR de un fork. La clasificación se actualiza al terminar el aviso, sin tener que aprobar la ejecución de código del participante. Cada hora se vuelven a buscar evaluaciones publicadas después. Solo se leen JSON, sin ejecutar código de las ramas propuestas. Los cambios directos sin PR no puntúan.
+El [workflow](../.github/workflows/leaderboard.yml) se ejecuta en `main` y también se puede relanzar desde Actions. Necesita el historial completo, la CLI `gh` autenticada y escritura de contenidos para actualizar `LEADERBOARD.md` y de PR para mantener las fichas. Al abrir, editar, actualizar, cerrar, reabrir o cambiar el estado de borrador de una PR, se lanza el generador de `main`. El [aviso de cambios](../.github/workflows/actualizar-marcas.yml) usa `pull_request_target` con permisos de lectura. Consulta las rutas y los JSON del envío desde el código de `main`, también en la primera PR de un fork. La clasificación se actualiza al terminar el aviso, sin tener que aprobar la ejecución de código del participante. Cada hora se vuelven a buscar evaluaciones publicadas después. El check falla si detecta errores. La clasificación vuelve a comprobar los envíos sin ejecutar código propuesto. Solo el generador de main reutiliza comprobaciones externas correctas de las mismas revisiones durante seis horas. Los cambios directos sin PR no puntúan.
 
 Para previsualizar desde la raíz con un clon completo y `gh` autenticado, instala `Pillow==13.0.0` y la fuente DejaVu Sans (Arial en macOS). Ejecuta `python leaderboard/generar.py --discord /tmp/minigolfo.json`. Esto escribe el Markdown, el JSON y la tabla PNG localmente. Solo el workflow publica. Discord muestra las primeras 11 personas y enlaza la tabla completa. Si hay más, la última fila se desvanece y el pie de la imagen indica el total de participantes.
 
@@ -89,7 +93,7 @@ El entorno de GitHub `leaderboard` está limitado a la rama `main`. Su secreto `
 La clasificación pública sigue funcionando como hasta ahora. En paralelo, el piloto calcula el 40 % del BPB público y el 60 % del BPB agregado de un examen reservado sobre los mismos pesos finales. Se ordena antes de redondear. Cada persona conserva su mejor marca combinada entre propuestas vigentes y los empates exactos comparten puesto.
 
 - Cada hora se recoge la última tabla generada en main. El trabajo se reparte entre las máquinas disponibles. GitHub y Discord muestran los cambios en su próxima actualización.
-- Para entrar hace falta el envío completo con repositorio de Hugging Face y revisión inmutable. El directorio ck_100 debe contener config.json y model.safetensors. Las PR parciales permanecen en la clasificación pública.
+- Para entrar hace falta el envío completo con repositorio de Hugging Face y revisión inmutable. Los parciales se muestran sin puesto en GitHub y quedan fuera de Discord y del piloto.
 - Cada evaluación completada consume el turno de todos sus autores durante 24 horas. Se priorizan PR recientes. Una nueva propuesta pendiente no elimina una marca anterior de otra PR. Si cambian los pesos de una PR, su resultado anterior deja de aplicarse.
 - Los modelos con código propio, pesos fragmentados o requisitos incompatibles quedan en revisión. El piloto aún no cubre todas las arquitecturas y no decide el ganador. No se ejecutan scripts de los envíos.
 - El archivo pool.json se genera junto a la tabla y solo contiene metadatos de las propuestas públicas. No lo edites a mano.

@@ -35,8 +35,15 @@ jobs:
       - name: Preparar la imagen de Discord
         run: |
           python -m pip install --only-binary=:all: Pillow==13.0.0
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/minigolfo-validaciones
+          key: pesos-${{ hashFiles('leaderboard/pesos.py', 'leaderboard/requisitos.py') }}-${{ github.run_id }}
+          restore-keys: |
+            pesos-${{ hashFiles('leaderboard/pesos.py', 'leaderboard/requisitos.py') }}-
       - name: Validar y generar las dos vistas
         env:
+          MINIGOLFO_CACHE: ${{ runner.temp }}/minigolfo-validaciones
           GH_TOKEN: ${{ github.token }}
         run: python leaderboard/generar.py --discord "$RUNNER_TEMP/discord.json" --comentarios "$RUNNER_TEMP/comentarios.json"
       - name: Publicar solo si ha cambiado la tabla

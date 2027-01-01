@@ -87,7 +87,9 @@ Permanecen fijos:
 
 Si publicas resultados de Minigolfo en una PR, es obligatorio preparar el envío formal según la [guía de envío](leaderboard/README.md). Incluye a todos los autores, el commit del código, los pesos, los parámetros, el cómputo y los JSON de los cinco checkpoints (10, 25, 50, 75 y 100 %). Usa `leaderboard/preparar_envio.py` y valida la carpeta con `python leaderboard/generar.py --comprobar leaderboard/envios/SEMANA/NOMBRE` antes de abrir la PR.
 
-Usa la [plantilla de envío](.github/PULL_REQUEST_TEMPLATE/envio.md). Si hay cambios de código, abre una PR de envío separada que solo añada su carpeta y enlaza ambas PR. Si faltan datos, indica qué falta y deja el envío en borrador. Nunca inventes cifras, copies puntuaciones a mano ni edites `LEADERBOARD.md`. La admisión automática de experimentos no exime a los agentes de estos pasos.
+Usa la [plantilla de envío](.github/PULL_REQUEST_TEMPLATE/envio.md). Si hay cambios de código, abre una PR de envío separada que solo añada su carpeta y enlaza ambas PR. Si faltan datos, indica qué falta y deja el envío en borrador. Nunca inventes cifras, copies puntuaciones a mano ni edites `LEADERBOARD.md`. Los parciales son visibles sin puesto y no entran en el piloto.
+
+Antes de abrir la PR de envío, publica los cinco checkpoints en la raíz de la misma revisión pública de Hugging Face. Comprueba en cada carpeta el tokenizador oficial, la configuración, los pesos y, si procede, los índices y módulos locales según la guía. Fija los SHA completos del código y los pesos. Ejecuta `python leaderboard/generar.py --comprobar leaderboard/envios/AAAA-Snn/nombre` con la ruta real. Corrige cualquier error y repite la comprobación al actualizar los pesos o el código. Comprueba después el resultado de «Comprobar datos de Minigolfo» en GitHub.
 
 Si partes de una PR con marca, incluso abierta, indica `Base: #N` en la descripción y `"base": "#N"` en `envio.json` con su número real. Acredita la arquitectura y sus autores. Para vincular el código con el envío, enlaza en `codigo` el commit exacto de la PR de código con sus 40 caracteres. Comprueba la ficha del bot y corrige los datos que falten.
 

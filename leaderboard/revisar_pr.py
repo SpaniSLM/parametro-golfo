@@ -1,9 +1,10 @@
-"""Avisos de formato para la PR. La clasificación se calcula aparte en main."""
+"""Comprueba el envío sobre datos públicos sin ejecutar la rama de la PR."""
 import json
 import os
 import re
 from pathlib import Path
 
+from requisitos import validar
 from vinculos import BASE_PR, base_de_pr
 from propuestas import REPO, experimento, formal, paginas
 
@@ -17,6 +18,7 @@ def revisar(pr):
         carpeta = carpetas.pop()
         try:
             d = formal(pr, carpeta)
+            validar(d, carpeta.split('/')[2], pr)
         except ValueError as error:
             return str(error)
         if base_de_pr(pr["body"]) or BASE_PR.fullmatch(d["base"]):
@@ -31,7 +33,7 @@ def revisar(pr):
         avisos = []
         if datos["faltan"]:
             archivos = ", ".join(f"results_{c}.json" for c in datos["faltan"])
-            avisos.append(f"El BPB final cuenta. Para completar la evaluación añade {archivos}.")
+            avisos.append(f"El BPB parcial se muestra sin puesto. Para completar la evaluación añade {archivos}.")
         if not re.search(r"(?im)^[- *]*autores[^\n]*:[ *]*@?[a-z0-9]", pr["body"]):
             avisos.append("Se usará el autor de la PR. Indica todos los participantes en una línea Autores: @usuario1, @usuario2.")
         return " ".join(avisos) or None
@@ -44,8 +46,12 @@ def datos_pr(evento):
     # La copia local es main. Consulta las rutas de la PR sin descargar su código.
     numero = evento["number"]
     archivos = paginas(f"repos/{REPO}/pulls/{numero}/files?per_page=100")
-    rutas = [f["filename"] for pagina in archivos for f in pagina if f["status"] != "removed"]
-    return dict(rutas=rutas, number=numero, author=evento["user"], title=evento["title"],
+    ficheros = [f for pagina in archivos for f in pagina]
+    if any(f["status"] in ("removed", "renamed") and
+           f.get("previous_filename", f["filename"]).startswith("leaderboard/envios/") for f in ficheros):
+        raise ValueError("No borres ni renombres envíos anteriores")
+    rutas = [f["filename"] for f in ficheros if f["status"] != "removed"]
+    return dict(rutas=rutas, solo_altas=all(f["status"] == "added" for f in ficheros), number=numero, author=evento["user"], title=evento["title"],
                 body=evento["body"] or "", headRefOid=evento["head"]["sha"])
 
 
@@ -57,4 +63,5 @@ if __name__ == "__main__":
         aviso = f"Revisa los JSON con el validador de la guía. {error}"
     if aviso:
         seguro = aviso.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-        print(f"::warning title=Minigolfo::{seguro} Guía: https://github.com/cervanteslabs/parametro-golfo/blob/main/leaderboard/README.md")
+        print(f"::error title=Minigolfo::{seguro} Guía: https://github.com/cervanteslabs/parametro-golfo/blob/main/leaderboard/README.md")
+        raise SystemExit(1)

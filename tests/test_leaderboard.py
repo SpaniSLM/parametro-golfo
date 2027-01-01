@@ -257,8 +257,7 @@ class HistoricoTest(unittest.TestCase):
                 d = historico.anterior(nombre, ruta)
                 self.assertAlmostEqual(d["ponderado"], bpb, places=4)
                 self.envios[nombre] = d
-        self.assertEqual(generar.clasificacion(self.envios)[0][2]["pr"], 36)
-        self.assertEqual(len(generar.clasificacion(self.envios)), 1)
+        self.assertEqual(generar.clasificacion(self.envios), [])
 
 
 class PropuestasTest(unittest.TestCase):
@@ -320,7 +319,8 @@ class PropuestasTest(unittest.TestCase):
             datos = self.resultados(state=estado, isDraft=borrador)
             self.assertEqual("pr-88" in datos, cuenta)
             if cuenta:
-                self.assertEqual([a for _, a, _ in generar.clasificacion(datos)], ["Ada", "Kai"])
+                self.assertEqual(generar.clasificacion(datos), [])
+                self.assertEqual(generar.piloto.candidaturas(datos), [])
                 self.assertIn("Parcial (1/5 cortes)", generar.generar(datos, set()))
                 with tempfile.TemporaryDirectory() as tmp:
                     mensaje = generar.discord(datos, Path(tmp) / "discord.png")["attachments"][0]
@@ -332,9 +332,11 @@ class PropuestasTest(unittest.TestCase):
         registro = {generar.id_marca(datos["pr-88"])}
         for estado in ("OPEN", "MERGED"):
             datos = self.resultados(state=estado)
-            self.assertIn("Verificado (1/5 cortes)", generar.generar(datos, registro))
+            self.assertNotIn("Verificado (1/5 cortes)", generar.generar(datos, registro))
+            datos["pr-88"].update(pesos=self.base["pesos"], cortes=5)
+            self.assertEqual("Verificado", generar.estado(datos["pr-88"], registro))
             datos["pr-88"]["ponderado"] -= 0.001
-            self.assertIn("Parcial", generar.generar(datos, registro))
+            self.assertEqual("Completo", generar.estado(datos["pr-88"], registro))
 
     def test_puntuacion_inventada_o_examen_parcial_no_valen(self):
         self.assertNotIn("pr-88", self.resultados(body="0,001 BPB", rutas=[]))
@@ -359,10 +361,13 @@ class PropuestasTest(unittest.TestCase):
         carpeta = "leaderboard/envios/2026-S53/prueba"
         def datos(url):
             if url.endswith("/envio.json"):
-                return dict(comun.leer(BASE / "envio.json"), nombre="prueba", base="baseline", autores=["Kai", "Lin"])
+                return dict(comun.leer(BASE / "envio.json"), nombre="prueba", base="baseline", autores=["Kai", "Lin"],
+                            codigo="https://github.com/Kai/modelo/commit/" + "a" * 40)
             return comun.leer(BASE / "bpb" / url.split("/")[-1])
-        pr = dict(self.pr, rutas=[carpeta + "/envio.json"], baseRefName="experimento/otra")
-        with patch("propuestas.descargar", side_effect=datos):
+        rutas = [carpeta + "/envio.json", *(f"{carpeta}/bpb/{c}.json" for c in comun.CORTES)]
+        pr = dict(self.pr, rutas=rutas, baseRefName="experimento/otra")
+        with patch("propuestas.descargar", side_effect=datos), patch("requisitos.validar_pesos"), \
+                patch("requisitos.validar_codigo"):
             self.assertIsNone(revisar_pr.revisar(pr))
             d = propuestas.incorporar({"baseline": self.base}, [pr])["pr-88"]
         self.assertEqual(d["autores"], ["Kai", "Lin"])
