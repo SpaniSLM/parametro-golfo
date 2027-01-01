@@ -1,0 +1,43 @@
+{
+  "nombre": "stack4-deltanet",
+  "autores": [
+    "DAG00DAG33"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Ablación controlada de 1 variable sobre stack4-base: híbrido 2:1 Chunkwise Gated DeltaNet (12 capas memoria delta O(1) + 6 Full Attn) — 0,9842 BPB (+0,0134 vs stack4-base, 3× menos caché KV)",
+  "cambios": [
+    "Ablación controlada de 1 variable sobre stack4-base (0,9708): sustituye 12 de las 18 capas de atención Softmax por Chunkwise WY Gated DeltaNet (6 cabezas × hd=64, chunk=64, conv causal k=4, reset exacto de estado en <eos>)",
+    "Mantiene 6 capas Full Softmax Attention en las capas {2, 5, 8, 11, 14, 17} con los 3 pares de Value Embeddings U-Net emparejados sobre ellas",
+    "Compensación iso-FLOPs estricta: 62,08M activos (+4,02M por la puerta de salida g_proj) → 787M tokens (1,57 epochs, filas_repetidas=287.000, 2,932e17 FLOPs)",
+    "Todo lo demás 100% idéntico a stack4-base (18L MoE-48 top-3, 4-stream Birkhoff mHC, Engram L0/L6/L12, wRouter, optimizador, semilla 101)"
+  ],
+  "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/2ce21fd37f1e49ff8fa4cf12a36857f4d64b59e1",
+  "pesos": {
+    "repo": "digarcia33/parametro-golfo-stack4-deltanet",
+    "revision": "dd3cfd91d2283c39c777d1d414b47e2a8b5ce8ca"
+  },
+  "parametros": {
+    "totales": 396314442,
+    "activos": 62083914
+  },
+  "tokens": 787000000,
+  "filas_repetidas": 287000,
+  "flops": 293160241908000000,
+  "como_se_cuentan_los_flops": "6 * N_activos * D (62.083.914 activos / 396.314.442 totales; 787M tokens = 1,57 epochs sobre las primeras 500.000 filas, filas_repetidas=287.000)",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "horas_gpu": 4.391,
+  "tokens_por_s": 49785,
+  "vram_max_gb": 19.5,
+  "hiperparametros": {
+    "arquitectura": "stack4-base con híbrido 2:1 Chunkwise Gated DeltaNet (12 DeltaNet 6×64 + 6 Full Attn en L2/5/8/11/14/17)",
+    "optimizador": "NorMuon (lr=0.015, cwd=0.02) + AdEMAMix solo en embeddings + AdamW en mHC/gates/tablas dispersas",
+    "regularizacion": "lex_dropout=0.10, resid_dropout=0.03, EMA=0.997",
+    "schedule": "WSD 1-sqrt (warmup 2%, estable hasta 68%, decay 32%)",
+    "lote": 64,
+    "microbatch": 8,
+    "contexto": 1000
+  }
+}
