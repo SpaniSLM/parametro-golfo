@@ -1,0 +1,64 @@
+{
+ "nombre": "picaro-v2",
+ "autores": [
+  "ArthurOstapenko"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Rompe la barrera de 1,0000 BPB de forma legítima a max_length=1000 (0,9665 BPB; 0,9900 ya en ck_075) combinando escalado IsoFLOP a 1.000M tokens con MoE-16 de grano fino en las 12 capas (balanceo dual bias+aux), memoria léxica canónica de 4 tablas coprimas, Spline-KAN C1 de 7 nudos, lector ROSA en capa 0, salida adaptativa de 8 ramas y NorMuon V4.",
+ "cambios": [
+  "Escalado Chinchilla IsoFLOP a 1.000M tokens (prefijo secuencial estricto de shards 0+1) con arquitectura 12L d=512 GQA-4 MoE-16 en todas las capas (compartido=576 + 16x576 top-2; 48,07M activos / 197,49M totales; 6ND_act=2,884e17 y FlopCounterMode causal completo=2,930e17 <= 3e17).",
+  "Balanceo MoE dual sin colapso: sesgo de router FP32 (gamma=0,005 hasta 90%) combinado con pérdida auxiliar Switch (0,005) sobre F.grouped_mm BF16 fusionado.",
+  "Memoria léxica dispersa canónica de 4 tablas coprimas (131071/131063/131059/131041 x 96, 50,3M parámetros de consulta sin FLOPs de matmul): bigrama crudo + bigrama/trigrama/4-grama con tabla canónica NFKC+minúsculas+sin espacio (buffer determinista).",
+  "Activación Spline-KAN cuadrática C1 de 7 nudos por canal (wd=0, compartida por capa MoE para mantener grouped_mm), lector ROSA causal trigrama/bigrama en capa 0 (0 FLOPs matmul), Canon-A/C (k=4), Value Residual, U-Net por canal, XSA, atención con compuerta y máscara intra-documento.",
+  "Salida adaptativa de 8 ramas [gen, ptr0(64), ptr1(64), 1-grama, 2-grama, 3-grama, 4-grama, 5-6-grama+1-skip]: dos cabezas de puntero neurales independientes (temperatura aprendida, 32 buckets logarítmicos de distancia, sesgo de frecuencia causal, bono léxico 1..3-grama, reset <eos> y clave nula) + 5 ramas de sufijo causal con decaimiento temporal por orden y 6 estadísticas de coincidencia.",
+  "Optimizador NorMuon V4 (NS-5 tronco / NS-3 los 16 expertos) con Cautious WD (0,02), enfriamiento WSD 1-sqrt (40%, suelo 0,03), EMA (0,0025) y rampa suave global insesgada idioma/dominio (global_rw_norm)."
+ ],
+ "codigo": "https://github.com/ArthurOstapenko/parametro-golfo/commit/f83804c326d072283c675db5acb148f9b767b8e1",
+ "pesos": {
+  "repo": "Mindcraft/picaro-v2-minigolfo-s101",
+  "revision": "7e40d24d5c7ffc58ab05a947bcbfea7c644b4aab"
+ },
+ "parametros": {
+  "totales": 197486288,
+  "activos": 48069776
+ },
+ "tokens": 1000000000,
+ "flops": 292997382225750000,
+ "como_se_cuentan_los_flops": "Conteo causal exacto con FlopCounterMode (matrices densas + atención causal intra-doc + puntero + NorMuon V4 NS-5/NS-3 en tronco y los 16 expertos + EMA + índices léxicos = 2,930e17) y 6*N_act*D (48,07M activos x 1.000M tokens = 2,884e17); se reporta el máximo (2,930e17 <= 3,0e17).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA B200",
+ "horas_gpu": 0.7215,
+ "tokens_por_s": 385009.3,
+ "vram_max_gb": 46.55,
+ "hiperparametros": {
+  "layers": 12,
+  "d_model": 512,
+  "kv_heads": 4,
+  "ffn": 1728,
+  "batch": 64,
+  "context_length": 1000,
+  "optimizer": "NorMuon-V4 + AdamW",
+  "lr_muon": 0.016,
+  "decay_shape": "sqrt",
+  "decay_frac": 0.4,
+  "ema_mode": "ema",
+  "ema_rate": 0.0025,
+  "lang_alpha": 0.55,
+  "wiki_boost": 1.45,
+  "wiki_tail_boost": 1.0,
+  "dual_bigrams": false,
+  "lex_v3_tables": 4,
+  "lex_v3_canon": true,
+  "ffn_act": "splinekan",
+  "moe_experts": 16,
+  "moe_topk": 2,
+  "pointer": 128,
+  "pointer_heads": 2,
+  "rosa_layer0": true,
+  "adaptive_output_v4": true,
+  "suffix_branch": true,
+  "canon_conv": true
+ }
+}
