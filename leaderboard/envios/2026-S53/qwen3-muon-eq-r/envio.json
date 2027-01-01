@@ -1,0 +1,47 @@
+{
+ "nombre": "qwen3-muon-eq-r",
+ "autores": [
+  "gomjota"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Arquitectura Qwen3 estándar de Hugging Face entrenada desde cero con MuonEq-R en lugar de AdamW: 1,0989 de BPB ponderado en la semilla 101 (media de dos semillas 1,0988 frente a 1,1688 del baseline).",
+ "cambios": [
+  "Arquitectura Qwen3 estándar (12 capas, ancho 768, 12 cabezas de 64, SwiGLU 2048, RMSNorm, QK-Norm con q_norm inicializado en 5,0, embeddings atados y sin sesgos de atención) en lugar del GPT denso con LayerNorm y GELU.",
+  "Optimizador MuonEq-R para las matrices 2D de los bloques (lr 0,02, momentum 0,95 con Nesterov, 5 pasos de Newton-Schulz, weight decay desacoplado 0,05, normalización por filas antes de Newton-Schulz) y AdamW para embedding, normas y escalares (lr 6e-4, betas 0,9/0,95, wd 0,1 solo en embedding), en lugar de AdamW."
+ ],
+ "codigo": "https://github.com/gomjota/parameter-golfo-qwen3-muon/commit/1c3a2d95fc112392a2d6c537e50e7add8c507190",
+ "pesos": {
+  "repo": "gomjota/parameter-golfo-qwen3-muon",
+  "revision": "279cd8b3121a50f142d8612b5653784bbcd1d7e8"
+ },
+ "parametros": {
+  "totales": 97538304,
+  "activos": 97538304
+ },
+ "tokens": 499968000,
+ "flops": 292596184645632000,
+ "como_se_cuentan_los_flops": "6 × N × D con N = 97.538.304 parámetros activos y D = 499.968.000 tokens (2,926 × 10¹⁷ FLOPs). El coste estimado de las 5 iteraciones de Newton-Schulz de Muon es 6,582 × 10¹⁵ y deja el total estimado en 2,992 × 10¹⁷, por debajo de 3 × 10¹⁷.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA L40S",
+ "horas_gpu": 1.14,
+ "tokens_por_s": 122292,
+ "vram_max_gb": 19.41,
+ "hiperparametros": {
+  "optimizador": "MuonEq-R para matrices 2D (lr=0,02, momentum=0,95, Nesterov, 5 pasos de Newton-Schulz, wd=0,05, row-norm antes de Newton-Schulz) + AdamW para embedding y parámetros 1D (lr=6e-4, betas 0,9/0,95, wd=0,1 solo en embedding)",
+  "calendario": "warmup 2 %, coseno hasta el 10 % del lr máximo, recorte de gradiente 1,0",
+  "lote_tokens": 128000,
+  "microbatch": 32,
+  "contexto": 1000,
+  "capas": 12,
+  "ancho": 768,
+  "cabezas": 12,
+  "mlp": "SwiGLU 2048",
+  "vocabulario": 16384,
+  "qk_norm": "QK-Norm con q_norm.weight inicializado en 5,0",
+  "embeddings_atados": true,
+  "precision": "bf16",
+  "semillas": "101 (1,0989) y 2025 (1,0987)"
+ }
+}
