@@ -1,7 +1,7 @@
 """Tabla independiente del piloto 40/60, sin acceso al examen."""
 import json
 import math
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from comun import datos_ampliados
 from historico import URL
@@ -23,7 +23,7 @@ def candidaturas(envios):
 
 def consultar():
     try:
-        with urlopen(API, timeout=10) as r:
+        with urlopen(Request(API, headers={"User-Agent": "Minigolfo/1.0"}), timeout=10) as r:
             datos = json.loads(r.read(2_000_000))
         return {x["pr"]: x for x in datos["results"]}
     except (OSError, ValueError, KeyError, TypeError):

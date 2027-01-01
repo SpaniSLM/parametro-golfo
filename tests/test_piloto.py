@@ -44,6 +44,7 @@ class Piloto(unittest.TestCase):
         self.assertIn((3, "En revisión"), pendientes)
 
     def test_fallo_del_piloto_no_bloquea_la_tabla(self):
-        with patch("piloto.urlopen", side_effect=TimeoutError):
+        with patch("piloto.urlopen", side_effect=TimeoutError) as abrir:
             self.assertIsNone(piloto.consultar())
+            self.assertEqual(abrir.call_args.args[0].get_header("User-agent"), "Minigolfo/1.0")
         self.assertEqual(piloto.vistas(self.filas, None)[1], "")
