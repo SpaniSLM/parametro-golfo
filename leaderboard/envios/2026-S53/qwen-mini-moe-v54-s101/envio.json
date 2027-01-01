@@ -1,0 +1,159 @@
+{
+ "nombre": "qwen-mini-moe-v54-s101",
+ "autores": [
+  "maarcoscuesta18"
+ ],
+ "semana": "2026-S53",
+ "base": "#203",
+ "aporta": "Qwen Mini MoE V5.4: 144 expertos ReLU² top-5, atención híbrida SWA-128/Soft-XSA, memoria de prefijos exactos 2-8, prior BPE y NorMuon V7 + AdEMAMix.",
+ "cambios": [
+  "Parto de mi Qwen Mini MoE V4.1 (PR #203, 0,9989 BPB) e incorporo ideas inspiradas en Cauce Léxico (PR #48, @EduardGilM), recuperación/calibración de frases y reglas de frontera (PR #265 de @fj-blanco, PR #267 de @pablosanchezcontento-afk y PR #283 de @CalvoSeko), y mezcla ortogonal residual, restricciones UTF-8 y arranque rápido de EMA (PR #280 de @ArthurOstapenko).",
+  "Tronco de 18 capas (ancho 512, GQA 8/2) con aislamiento de documentos por EOS, atención híbrida SWA-128 en 12 capas y global en 6 (capas 2, 5, 8, 11, 14, 17), Soft-XSA, Value Embeddings con puerta, salto residual x0, doble flujo residual con rotación ortogonal, filtros Canon de 6 retardos, 9 saltos U-Net y lectura de profundidad en capas 3, 9 y 15.",
+  "MoE de grano fino con 144 expertos ReLU² (ancho 176) top-5 + 1 experto compartido (ancho 256) con dispatch grouped_mm en BF16, mezcla sigmoide normalizada, controlador integral con EMA ponderada 0,12 y pérdida auxiliar (0,002) del paso anterior exacto.",
+  "Memoria léxica ampliada (8 bancos × 262.144 × 48, capas léxicas [0, 4, 9, 14], PLE 32) sin ruido en evaluación, buscador causal ROSA, memoria externa de prefijos exactos de 2/3/4/6/8 tokens (23 bits, 896 MiB, consultas cruzadas por paridad en entrenamiento y congelada en evaluación) con calibración acotada y tabla de fronteras BPE/UTF-8 de 32 MiB derivada del tokenizador oficial.",
+  "Optimizador NorMuon V7 con Polar Express (5 iteraciones en tronco y expertos) y decaimiento cauteloso + AdEMAMix (α=3, β₃=0,995, rampa 1.500 pasos) + AdamW por grupo, calendario WSD 1-sqrt (warmup 1 %, estable 69 %, cooldown 30 %, suelo 0,5 %), z-loss 1e-4, rampa de pesos por idioma alineada con BPB y dropout por etapa (0,10/0,02 → 0,14/0,03 al repetir → 0,05/0,00 al final).",
+  "Entrenamiento de 750 M de tokens en 15.000 pasos (lote 50, micro 25, 500.000 filas distintas + 250.000 repeticiones en orden desde la fila 0), arranque rápido de EMA (suelo 0,002) y mezcla final 80/20 con ck_075."
+ ],
+ "codigo": "https://github.com/maarcoscuesta18/parametro-golfo/commit/f721c3eb1b7437460fd96a9ed7d70f4f0399b3e4",
+ "pesos": {
+  "repo": "maarcoscuesta18/parametro-golfo-minigolfo-qwen-mini-moe-v54-s101",
+  "revision": "e52125e2f9ff3f2c079c6cd286b20f0d3d7bde99"
+ },
+ "parametros": {
+  "totales": 629432192,
+  "activos": 45341504
+ },
+ "tokens": 750000000,
+ "filas_repetidas": 250000,
+ "flops": 295035711774551168,
+ "como_se_cuentan_los_flops": "Estimación por operaciones de los 15.000 pasos (750 M tokens) según el desglose de qwen_moe/train.py y resumen.json (295,036 PF < 300 PF): suma 6 operaciones por peso activo en proyecciones del tronco, 5 de 144 expertos ReLU² y 1 experto compartido (197,157 PF), router (5,972 PF), puntero denso (1,472 PF), atención híbrida SWA-128/global + recomputación Flex/varlen + reserva de teselas de 128 (44,845 PF), escalares del modelo (7,771 PF), filtros Canon, Soft-XSA, dropout, memoria léxica, ROSA, VE, x0, doble flujo residual, memoria calibrada de prefijos 2/3/4/6/8 y tabla BPE (5,196 PF), Polar Express 5/5 sobre todas las matrices de tronco y los 144+1 expertos (32,055 PF), y AdEMAMix, AdamW, recorte de gradiente, recomputación CE, EMA e interpolación final (0,568 PF), sin descuentos por BF16. Como referencia, 6ND activos (45.341.504) es 204,037 PF y con tabla de tokens completa es 241,774 PF.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 2.7408212112688886,
+ "tokens_por_s": 76011,
+ "vram_max_gb": 51.203285504,
+ "hiperparametros": {
+  "arquitectura": "qwen-mini-moe-v54",
+  "lote": 50,
+  "micro": 25,
+  "contexto": 1000,
+  "pasos": 15000,
+  "capas": 18,
+  "ancho": 512,
+  "cabezas": 8,
+  "kv_cabezas": 2,
+  "atencion": "flex_hibrida_swa128_soft_xsa",
+  "swa_window": 128,
+  "num_experts": 144,
+  "top_k": 5,
+  "expertos_compartidos": 1,
+  "expert_size": 176,
+  "shared_size": 256,
+  "relu2_experts": true,
+  "ple_dim": 32,
+  "bancos_lexicos": 8,
+  "buckets": 262144,
+  "memory_dim": 48,
+  "capas_lexicas": [
+   0,
+   4,
+   9,
+   14
+  ],
+  "lectura_profundidad": [
+   3,
+   9,
+   15
+  ],
+  "rosa": true,
+  "value_embeds": true,
+  "x0_residual": true,
+  "doble_residuo": true,
+  "pointer_heads": 4,
+  "pointer_dim": 32,
+  "puntero_sufijos": true,
+  "sufijos": [
+   1,
+   2,
+   3,
+   4,
+   6
+  ],
+  "longitudes_prefijo": [
+   2,
+   3,
+   4,
+   6,
+   8
+  ],
+  "prefijos_bits": 23,
+  "prefijos_calibrados": true,
+  "fronteras_bpe": true,
+  "copia_canonica": 2,
+  "mezcla_conjunta": true,
+  "residuo_v": true,
+  "canon_retardos": 6,
+  "saltos": 9,
+  "control_router": "integral",
+  "mezcla_expertos": "sigmoide_normalizada",
+  "carga_ema_ponderada": 0.12,
+  "aux_router": "paso_anterior_exacto",
+  "aux_loss_coef": 0.002,
+  "router_gamma": 0.005,
+  "z_loss": 0.0001,
+  "pesos_router": {
+   "es": 4,
+   "ca": 14,
+   "gl": 14,
+   "eu": 14
+  },
+  "nll": "rampa_bpb_idioma_lote",
+  "rampa_idioma": true,
+  "dropout_por_etapa": {
+   "primera": [
+    0.1,
+    0.02
+   ],
+   "repeticion": [
+    0.14,
+    0.03
+   ],
+   "final": [
+    0.05,
+    0.0
+   ]
+  },
+  "optimizador": "normuon-v7-ademamix-adamw",
+  "polar_express": true,
+  "wd_cauteloso": true,
+  "lr_muon": 0.012,
+  "lr_experts": 0.015,
+  "lr_router": 0.001,
+  "lr_ple": 0.007,
+  "lr_lexical": 0.007,
+  "wd_muon": 0.03,
+  "wd_lexical_tocado": 0.02,
+  "ns_trunk": 5,
+  "ns_experts": 5,
+  "strength": 0.25,
+  "beta2": 0.9607194133743974,
+  "adapt": 0.05,
+  "grad_stats": true,
+  "grupo_qk": 4,
+  "wsd": {
+   "warmup": 0.01,
+   "estable": 0.69,
+   "cooldown": 0.3,
+   "caida": "1-sqrt",
+   "final": 0.005
+  },
+  "clip": 1.0,
+  "ema_min": 0.002,
+  "ema_rapida": true,
+  "mezcla_ck075": 0.2,
+  "precision": "bf16",
+  "dispatch": "grouped_mm",
+  "fast_v54": true
+ }
+}
