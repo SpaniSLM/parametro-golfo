@@ -1,0 +1,209 @@
+{
+ "nombre": "moe128g-ns5-memoria",
+ "autores": [
+  "Neorichi"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "moe128g-ns5 (PR #251) con la memoria de conteos de n-gramas de moe128-memoria (PR #246, de pablosanchezcontento-afk), aplicada sin cambios: su código (commit 470b76d5), sus filas de tablas y de ajuste, sus órdenes 3-7 y su compuerta con estado (250 iteraciones, semilla 0). La red no se toca. Mide si la mejora del optimizador de moe128g-ns5 y la de la memoria se suman.",
+ "cambios": [
+  "ÚNICO CAMBIO respecto a moe128g-ns5 (PR #251): la memoria de moe128-memoria (PR #246, pablosanchezcontento-afk, Apache-2.0), con su código y su receta tal cual. Es una capa fija a la salida: conteos exactos de n-gramas (órdenes 3 a 7, pares vistos al menos 2 veces) de las filas de entreno que ya ha visto cada corte (filas 0-62.399, 0-187.199, 0-374.399 y 0-499.199), mezclados con la distribución de la red por una compuerta de 4.744 parámetros (MLP 18->64->6 sobre rasgos baratos más una lineal 523->6 sin sesgo sobre el estado final y las 11 ramas de salida). La compuerta se ajusta en 2.050 filas de entreno que no están en las tablas (250-800 por corte). Nunca se usa el examen. p = p_red*(w0 + sum_c w_c(1 - S_c/B_c)) + sum_c w_c A_c/B_c suma 1 y es causal.",
+  "ÚNICO CAMBIO respecto a moe128-sobre-alberti-v4 (PR #212): expert_ns_iters 3 -> 5 en NorMuon W7. Los 18 x 128 expertos se ortogonalizan con 4 iteraciones de Muon (3,4445, -4,775, 2,0315) y 1 de pulido (1,875, -1,25, 0,375), como ya hacía alberti-v4 con las matrices densas 2D (ns_iters=5); antes eran 3 iteraciones de Muon sin pulido. En código, train_w7.py pasa --expert-ns-iters al optimizador, que ya aceptaba ese parámetro.",
+  "Base: alberti-v4 de Iznardo (PR #193, commit f2c477a), preset alberti_v4_b, sin cambios salvo el MoE. Las líneas siguientes resumen alberti-v4 con el texto de su envío.",
+  "ÚNICO CAMBIO respecto a alberti-v4: 18/18 capas MoE-128 x 160 top-6 (en alberti-v4, MoE-64 x 320 top-3). El router pasa de 512->64 a 512->128 (+32.768 parámetros por capa) y los coeficientes Spline-KAN compartidos de 9 x 320 a 9 x 160. Se mantienen el experto compartido de 576 con puerta, wRouter por idioma, router FP32 y la dispatch FP32 determinista en eval.",
+  "1,53 vueltas exactas en orden secuencial estricto sobre las primeras 500.000 filas del dataset oficial (sin barajar, filas_repetidas=264.992, 764,992 M tokens = 11.953 pasos x B=64), igual que alberti-v4.",
+  "Tronco de alberti-v4: 18L x d=512, atención desacoplada Q=384 / KV=128 (GQA 6/2), Soft-XSA, GatedAttn, ValueRes, 2 Value Embeddings, U-Net por canal, Canon-A/C k=8, ReadoutSkip + backout.",
+  "Memoria léxica y recuperación de alberti-v4: lex_v6 + PLE-48 + 3 Engram, MorphEmbed + MoS-Morph, ROSA doble, CausalDeltaReadoutV2, puntero de 4 cabezas y router CopyAbstain de 11 ramas.",
+  "Optimización de alberti-v4: NorMuon W7 + Safe Dense-Only AdEMAMix + AdamW, dropout acoplado a época, Domain Annealing en 3 fases, WSD 1-sqrt 40 % y EMA=0,0020 (se envía ck_100 con EMA)."
+ ],
+ "codigo": "https://github.com/Neorichi/parametro-golfo/commit/6504bb7bf5acb03fb6b56a3034adf439470ed3aa",
+ "pesos": {
+  "repo": "neorichi/minigolfo-moe128g-ns5-memoria-s101",
+  "revision": "d4a569d746a5d0ca694b0e073b584227821d7e72"
+ },
+ "parametros": {
+  "totales": 1314313912,
+  "activos": 65169054
+ },
+ "tokens": 767042000,
+ "filas_repetidas": 267042,
+ "flops": 299411184023320000,
+ "como_se_cuentan_los_flops": "La red, moe128g-ns5 (PR #251), declara 2.991011e+17 (6*N_act*D; ver su envío). La memoria añade lo mismo que en la PR #246: (1) pasadas hacia delante sin gradiente de la red de cada corte sobre sus filas de ajuste, 2050 filas x (2*65164310*1000 + 4*18*384*500.500 de la atención causal) = 2.955412e+14; (2) ajuste de la compuerta, 6 x 4744 parámetros x 2,050,000 tokens x 250 iteraciones = 1.458780e+13. Las tablas solo usan enteros (hash, ordenación y recuento). No hubo pruebas para elegir la variante. Total 2.994112e+17 <= 3e17. Parámetros: totales incluye las 600,084,378 entradas enteras de las tablas (búferes ng_*, no se entrenan), para que coincida con lo que cuenta verificar.py; sin ellas son 714,229,534. Activos: los de la red más la compuerta.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL",
+ "horas_gpu": 1.737,
+ "tokens_por_s": 133726.7,
+ "vram_max_gb": 70.94,
+ "hiperparametros": {
+  "capas": 18,
+  "ancho": 512,
+  "attn_dim": 384,
+  "cabezas_q": 6,
+  "cabezas_kv": 2,
+  "head_dim": 64,
+  "value_embeds": 2,
+  "canon_k": 8,
+  "readout_layers": [
+   5,
+   8
+  ],
+  "backout_layer": 12,
+  "capas_moe": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "moe_shared_dim": 576,
+  "moe_shared_gate": true,
+  "moe_experts": 128,
+  "moe_expert_dim": 160,
+  "moe_topk": 6,
+  "moe_balance": "wRouter dual ponderado por idioma desde paso 0 (40/20/20/20 x byte^0.70): bias gamma=0.005 (decay 85%->90%) + aux_loss=0.005",
+  "lex_v6_tables": 10,
+  "lex_v6_buckets": 262144,
+  "lex_v6_dim": 96,
+  "lex_ple_rank": 48,
+  "lex_mid_inject": true,
+  "engram_layers": [
+   5,
+   12,
+   "post"
+  ],
+  "engram_tables": 6,
+  "engram_buckets": 65536,
+  "engram_dim": 32,
+  "engram_signed": true,
+  "morph_dim": 48,
+  "mos_rank": 48,
+  "activacion_ffn": "splinekan7_c1_compartida_por_capa",
+  "unet_per_channel": true,
+  "rosa_capa0_max_order": 16,
+  "rosa_mid_canon": true,
+  "delta_readout_v2": "dim=128, 2 cabezas + W_write contextual",
+  "puntero_cabezas": 4,
+  "puntero_induccion_head3": true,
+  "ramas_salida": 11,
+  "router_copyabstain_mlp": "538 -> 64 -> 11",
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas": 267042,
+  "epocas": 1.53,
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "optimizador": "NorMuon-W7 (NS5 2D / NS5 3D en los expertos, antes NS3; CautiousWD=0.025) + Safe Dense-Only AdEMAMix (alpha=3.0, beta3=0.995) + AdamW (wd=0.03 en tablas hash)",
+  "lr_muon": 0.0125,
+  "wd_muon": 0.025,
+  "lr_tokens": 0.008,
+  "lr_pairs": 0.008,
+  "lr_head": 0.0016,
+  "wd_tokens": 0.0,
+  "wd_pairs": 0.03,
+  "wd_head": 0.015,
+  "dropout_schedule": "0->58%: lex/eng=0.08, res/rt=0.02 | 58->88%: lex/eng=0.12, res=0.03, rt=0.04 | 88->100%: anneal -> 0.03/0.0",
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.4,
+  "lr_floor": 0.005,
+  "ema_rate": 0.002,
+  "z_loss": "1e-4 -> 5e-5 en cooldown",
+  "domain_annealing": "3 fases: 0->60% (0.60,0.50,1.60) -> 60->85% (0.90,0.78,4.50) -> 85->100% (0.98,0.90,6.20)",
+  "global_rw_norm": true,
+  "precision": "BF16 (router, logits y eval FP32 determinista)",
+  "preset": "alberti_v4_b_moe128g",
+  "expert_ns_iters": 5,
+  "memoria": "moe128-memoria (PR #246), sin cambios",
+  "memoria_ordenes": [
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "memoria_min_par": 2,
+  "memoria_entradas_ck100": 600084378,
+  "memoria_compuerta": "MLP 18->64->6 (rasgos: entropía, log-p máx, log(1+t) y por orden: presencia, log(1+B), S/B) + lineal 523->6 sin sesgo, iniciada a 0, sobre rms_norm(x_final) y mix_probs; 4.744 parámetros",
+  "memoria_ajuste": "Adam lr 3e-3, lote completo, 250 iteraciones, semilla 0",
+  "memoria_filas_tablas": {
+   "ck_010": [
+    0,
+    62400
+   ],
+   "ck_025": [
+    0,
+    187200
+   ],
+   "ck_050": [
+    0,
+    374400
+   ],
+   "ck_075": [
+    0,
+    499200
+   ],
+   "ck_100": [
+    0,
+    499200
+   ]
+  },
+  "memoria_filas_ajuste": {
+   "ck_010": [
+    76230,
+    76480
+   ],
+   "ck_025": [
+    190932,
+    191232
+   ],
+   "ck_050": [
+    382164,
+    382464
+   ],
+   "ck_075": [
+    499600,
+    500000
+   ],
+   "ck_100": [
+    499200,
+    500000
+   ]
+  },
+  "memoria_nll_ajuste": {
+   "ck_010": [
+    3.2814,
+    3.2498
+   ],
+   "ck_025": [
+    2.9228,
+    2.8851
+   ],
+   "ck_050": [
+    2.873,
+    2.8451
+   ],
+   "ck_075": [
+    2.3892,
+    2.3635
+   ],
+   "ck_100": [
+    2.4223,
+    2.4031
+   ]
+  }
+ }
+}
