@@ -1,0 +1,58 @@
+{
+ "nombre": "olmo3-52m-normuon",
+ "autores": [
+  "AlejandroLavandeira"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Olmo3 denso de 51,7M con GQA 8/2, QK-Norm, SwiGLU y NorMuon+AdamW (1,0950 BPB, −0,0738 frente al baseline).",
+ "cambios": [
+  "Arquitectura nativa Olmo3ForCausalLM (12 capas, d=512, ff=1920, GQA 8/2, QK-Norm, SwiGLU; 51,7M parámetros frente a 97,6M).",
+  "Optimizador NorMuon (NS5 con normalización por fila) en matrices 2D ocultas + AdamW en embeddings y normas, con recorte de gradiente desacoplado.",
+  "Presupuesto ajustado a 844,8M tokens (13.200 pasos × 64 filas × 1.000 tokens) manteniendo F_tri <= 3,0e17 FLOPs."
+ ],
+ "codigo": "https://github.com/AlejandroLavandeira/parametro-golfo/commit/dc9dbf83475ff44251333f10ba05394c9f040126",
+ "pesos": {
+  "repo": "Champikch/minigolfo-olmo3-52m-normuon",
+  "revision": "27501a09a31cdc8907c1df18f888354deb4ebc14"
+ },
+ "parametros": {
+  "totales": 51662848,
+  "activos": 51662848
+ },
+ "tokens": 844800000,
+ "flops": 292938684825600000,
+ "como_se_cuentan_los_flops": "F_tri = (6*P_mat + 6*L*q_dim*(T+1))*D = 2,929e17 (6ND = 2,619e17; NS5 de NorMuon = 6,544e15; total conservador F_tri+NS5 = 2,995e17 <= 3,0e17). Consume 844.800 filas en orden estricto del dataset común (Issue #17).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 0.3294,
+ "tokens_por_s": 779189,
+ "vram_max_gb": 8.8,
+ "hiperparametros": {
+  "arquitectura": "Olmo3ForCausalLM",
+  "capas": 12,
+  "ancho": 512,
+  "cabezas_q": 8,
+  "cabezas_kv": 2,
+  "mlp": 1920,
+  "contexto": 1000,
+  "lote": 64,
+  "pasos": 13200,
+  "optimizador": "NorMuon+AdamW",
+  "muon_lr": 0.02,
+  "muon_wd": 0.01,
+  "embed_lr": 0.0015,
+  "embed_wd": 0.1,
+  "norm_lr": 0.0006,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "warmup": 0.02,
+  "lr_final": 0.1,
+  "recorte": 1.0,
+  "recorte_desacoplado": true,
+  "precision": "BF16"
+ }
+}
