@@ -25,9 +25,9 @@ def consultar():
     try:
         with urlopen(Request(API, headers={"User-Agent": "Minigolfo/1.0"}), timeout=10) as r:
             datos = json.loads(r.read(2_000_000))
-        return {x["pr"]: x for x in datos["results"]}
+        return datos["combined"], {x["pr"]: x for x in datos["results"]}
     except (OSError, ValueError, KeyError, TypeError):
-        print("Piloto no disponible. Se conserva la clasificación pública.")
+        print("No se pudo consultar la clasificación.")
         return None
 
 
@@ -63,8 +63,17 @@ def mostrar(numero):
     return f"{numero:.4f}".replace(".", ",")
 
 
-def vistas(filas, resultados):
-    titulo = "Piloto 40/60"
+def puestos(tabla):
+    anterior = None
+    for i, fila in enumerate(tabla, 1):
+        if fila[0] != anterior:
+            puesto = i
+        anterior = fila[0]
+        yield puesto, *fila
+
+
+def vistas(filas, resultados, combinada=False):
+    titulo = "Clasificación histórica" if combinada else "Piloto 40/60"
     if resultados is None:
         return f"## {titulo}\n\nResultados temporalmente no disponibles.", ""
     tabla, pendientes = clasificar(filas, resultados)
@@ -75,11 +84,7 @@ def vistas(filas, resultados):
         md.extend(["| # | Participante | PR | Público | Reservado | Total |", "|---:|---|---|---:|---:|---:|"])
     else:
         md.append("Todavía no hay propuestas con ambas notas.")
-    anterior = None
-    for i, (nota, pr, autor, publico, oculto) in enumerate(tabla, 1):
-        if nota != anterior:
-            puesto = i
-        anterior = nota
+    for i, (puesto, nota, pr, autor, publico, oculto) in enumerate(puestos(tabla), 1):
         md.append(f"| {puesto} | {autor} | [#{pr}]({URL}/pull/{pr}) | {mostrar(publico)} | "
                   f"{mostrar(oculto)} | **{mostrar(nota)}** |")
         if i <= 5:

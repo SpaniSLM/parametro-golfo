@@ -111,14 +111,19 @@ def diferencia(d, envios):
     return f"{delta} vs. {enlaces(base)} ({autores})"
 
 
-def tabla(filas, envios, verificados):
+def tabla(filas, envios, verificados, combinada=False):
     lineas = ["| # | Envío | Estado | BPB | ES | CA | GL | EU | Δ base | Qué aporta | Parámetros | FLOPs | Pesos |",
               "|---:|---|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---|"]
+    if combinada:
+        lineas = ["| Envío | Estado | BPB público | ES | CA | GL | EU | Δ base | Qué aporta | Parámetros | FLOPs | Pesos |",
+                  "|---|---|---:|---:|---:|---:|---:|---|---:|---:|---|"]
     puesto = 0
-    for d in sorted(filas, key=lambda d: (not clasificable(d), d["ponderado"], d["clave"])):
+    orden = (lambda d: -d.get("pr", 0)) if combinada else (lambda d: (not clasificable(d), d["ponderado"], d["clave"]))
+    for d in sorted(filas, key=orden):
         if clasificable(d):
             puesto += 1
         posicion = puesto if clasificable(d) else "—"
+        inicio = "| " if combinada else f"| {posicion} | "
         delta = diferencia(d, envios)
         ruta = f"referencia/{d['nombre']}" if d["referencia"] else f"envios/{d['clave']}"
         nombre = f"[{d['nombre']}]({ruta}/envio.json)" + (" (referencia)" if d["referencia"] else "")
@@ -127,7 +132,7 @@ def tabla(filas, envios, verificados):
         nombre += f" | {estado(d, verificados)}"
         if "resultado" in d:
             puntuaciones = " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
-            lineas.append(f"| {posicion} | {nombre} | **{num(d['ponderado'])}** | {puntuaciones} | "
+            lineas.append(f"{inicio}{nombre} | **{num(d['ponderado'])}** | {puntuaciones} | "
                           f"{delta} | [Evaluación final]({d['resultado']}) | — | — | — |")
             continue
         if "release" in d:
@@ -135,17 +140,19 @@ def tabla(filas, envios, verificados):
         else:
             pesos = f"[HF](https://huggingface.co/{d['pesos']['repo']}/tree/{d['pesos']['revision']})"
         lineas.append(
-            f"| {posicion} | {nombre} | **{num(d['ponderado'])}** | " + " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
+            f"{inicio}{nombre} | **{num(d['ponderado'])}** | " + " | ".join(num(d["bpb"][l]) for l in ("es", "ca", "gl", "eu"))
             + f" | {delta} | {celda(d['aporta'])} | {num(d['parametros']['totales'] / 1e6, 1)} M"
             + f" | {num(d['flops'] / 1e17, 3)}e17 | {pesos} |")
     return "\n".join(lineas)
 
 
-def generar(envios, verificados):
+def generar(envios, verificados, seccion=None):
     referencias = [d for d in envios.values() if d["referencia"]]
     ranking = clasificacion(envios)
     partes = [CABECERA, "## Clasificación histórica", ""]
-    if ranking:
+    if seccion:
+        partes = ["# Leaderboard de minigolfo", "<!-- ranking-40-60 -->", "", seccion]
+    elif ranking:
         partes += ["| # | Participante | Envío | BPB | Mejora frente al baseline | Estado |", "|---:|---|---|---:|---:|---|"]
         for puesto, autor, d in ranking:
             mejora = 100 * (1 - d["ponderado"] / envios["baseline"]["ponderado"])
@@ -156,13 +163,17 @@ def generar(envios, verificados):
         partes += ["Todavía no hay marcas válidas."]
     enviados = [d for d in envios.values() if not d["referencia"]]
     if enviados:
-        partes += ["", "## Todos los envíos", "", tabla(enviados, envios, verificados)]
+        partes += ["", "## Todos los envíos", "", tabla(enviados, envios, verificados, bool(seccion))]
     partes += [""]
-    partes += ["## Referencia", "", tabla(referencias, envios, verificados), ""]
+    partes += ["## Referencia", "", tabla(referencias, envios, verificados, bool(seccion)), ""]
     return "\n".join(partes)
 
 
-def comentarios(envios, prs, verificados):
+def comentarios(envios, prs, verificados, combinada=None):
+    if combinada is not None:
+        marcas, espera = combinada
+        pendientes = dict(espera)
+        posiciones = {a: puesto for puesto, _, _, a, _, _ in piloto.puestos(marcas)}
     ranking = clasificacion(envios)
     mejores = {autor.lower(): puesto for puesto, autor, d in ranking}
     por_pr = {n: d for d in envios.values() if not d["referencia"] for n in numeros(d)}
@@ -191,6 +202,14 @@ def comentarios(envios, prs, verificados):
             lineas.append("Fuera de clasificación por superar las 500.000 filas distintas.")
         elif not clasificable(d):
             lineas.append("Sin puesto. " + celda(d.get("incidencia", "Falta el envío formal con sus pesos."), 450))
+        elif combinada is not None:
+            lineas[1] = f"BPB público **{num(bpb)}**"
+            if d["pr"] in pendientes:
+                lineas.append("Sin puesto. " + pendientes[d["pr"]] + ".")
+            else:
+                personas = dict.fromkeys(a.strip().lstrip("@").lower() for a in d["autores"])
+                lineas.append("Mejor puesto personal 40/60 | " + ", ".join(
+                    f"{a} ({posiciones[a]}.º)" for a in personas))
         else:
             personas = list(dict.fromkeys(a.strip().lstrip("@").lower() for a in d["autores"]))
             puestos = ", ".join(f"{a} ({mejores[a]}.º)" for a in personas)
@@ -242,16 +261,24 @@ def main():
             print(id_marca(d))
     filas = piloto.candidaturas(envios)
     (RAIZ / "pool.json").write_text(json.dumps(filas, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    seccion, resumen = piloto.vistas(filas, piloto.consultar())
+    activa, resultados = piloto.consultar() or (False, None)
+    anterior = RAIZ / "LEADERBOARD.md"
+    if not activa and anterior.exists() and "<!-- ranking-40-60 -->" in anterior.read_text(encoding="utf-8"):
+        sys.exit("Se conserva la última tabla ponderada hasta recuperar la conexión con la pool.")
+    combinada = piloto.clasificar(filas, resultados) if activa else None
+    seccion, resumen = piloto.vistas(filas, resultados, activa)
     if args.discord:
-        mensaje = discord(envios, args.discord.with_suffix(".png"))
-        if resumen:
+        mensaje = discord(envios, args.discord.with_suffix(".png"), combinada)
+        if resumen and not activa:
             mensaje["content"] = resumen + "\n\n**Examen público** | " + mensaje["content"]
         args.discord.write_text(json.dumps(mensaje, ensure_ascii=False), encoding="utf-8")
     verificados = set(json.loads((RAIZ / "verificados.json").read_text(encoding="utf-8")))
     if args.comentarios:
-        args.comentarios.write_text(json.dumps(comentarios(envios, prs, verificados)), encoding="utf-8")
-    (RAIZ / "LEADERBOARD.md").write_text(generar(envios, verificados) + "\n" + seccion + "\n", encoding="utf-8")
+        args.comentarios.write_text(json.dumps(comentarios(envios, prs, verificados, combinada)), encoding="utf-8")
+    texto = generar(envios, verificados, seccion if activa else None)
+    if not activa:
+        texto += "\n" + seccion
+    (RAIZ / "LEADERBOARD.md").write_text(texto + "\n", encoding="utf-8")
     print(f"Escrito leaderboard/LEADERBOARD.md con {len(envios)} entradas.")
 
 

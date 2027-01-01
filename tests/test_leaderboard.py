@@ -160,6 +160,32 @@ class HistoricoTest(unittest.TestCase):
             "referencia": False, "autores": autores, "ponderado": bpb, "pr": pr,
         }
 
+    def test_cambio_a_una_sola_clasificacion_ponderada(self):
+        self.agregar("a", ["Ana"], .9, 41)
+        self.agregar("b", ["Ana", "Lin"], 1., 42)
+        self.agregar("c", ["Kai"], .8, 43)
+        filas = generar.piloto.candidaturas(self.envios)
+        resultados = {f["pr"]: dict(source=f["repo"] + "/" + f["rev"], status="done",
+                                     score=1.5 if f["pr"] == 41 else 1.) for f in filas if f["pr"] != 43}
+        combinada = generar.piloto.clasificar(filas, resultados)
+        seccion, _ = generar.piloto.vistas(filas, resultados, True)
+        texto = generar.generar(self.envios, set(), seccion)
+        self.assertNotIn("Mejora frente al baseline", texto)
+        self.assertNotIn("| # | Envío", texto)
+        self.assertEqual(texto.count("## Clasificación histórica"), 1)
+        self.assertIn("| 1 | ana | [#42]", texto)
+        self.assertIn("| 1 | lin | [#42]", texto)
+        self.assertIn("Próximo corte", texto)
+        with tempfile.TemporaryDirectory() as tmp:
+            mensaje = generar.discord(self.envios, Path(tmp) / "discord.png", combinada)
+        alt = mensaje["attachments"][0]["description"]
+        self.assertIn("1. ana  1,0000  1,0000  1,0000", alt)
+        self.assertNotIn("kai", alt)
+        prs = {n: dict(state="OPEN", isDraft=False) for n in (41, 42, 43)}
+        fichas = generar.comentarios(self.envios, prs, set(), combinada)
+        self.assertIn("Sin puesto", fichas[43])
+        self.assertIn("40/60", fichas[42])
+
     def test_mejor_historica_coautores_empate_y_referencia(self):
         self.agregar("2026-S53/primero", ["Ada", "Lin", "@ada"], 1.12, 41)
         self.agregar("2027-S01/segundo", ["ADA", "Kai"], 1.10, 42)
