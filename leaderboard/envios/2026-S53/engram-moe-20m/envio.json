@@ -1,0 +1,47 @@
+{
+ "nombre": "engram-moe-20m",
+ "autores": [
+  "hsilvosa"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "MoE-48 fino de baja activación (19,87M act / 334,36M tot) sobre 1,953B tokens con memoria léxica causal multi-profundidad (DeepSeek Engram en capas [1,5,9]+post y PLE=32), Spline-KAN7 y salida adaptativa de 9 ramas a max_length=1000 (0,9430 BPB)",
+ "cambios": [
+  "Tronco 12L x d=320 GQA 5/1 (dh=64), RoPE+QK-Norm, máscara causal intra-documento <eos>, XSA, head-gate H^2, ValueRes v0, Canon-A/C (k=4, <eos>-reset), U-Net skips y ReadoutSkip",
+  "12/12 capas MoE-48 top-2 + experto compartido (shared=448, exp=448) con Spline-KAN7 compartida por capa, balanceo dual (sesgo FP32 al 90% + aux 0,005) y F.grouped_mm BF16",
+  "Memoria léxica causal multi-profundidad: capa 0 (lag, lag2, lex_v3 4 tablas coprimas, ROSA), DeepSeek Engram en capas [1,5,9] y post_backbone (6 tablas canónicas/exactas, context gating, Conv1d causal) y PLE=32 por capa",
+  "Salida adaptativa de 9 ramas: gen (z_loss=1e-4, calibración afín), 2 cabezas de puntero neurales (64d, capa intermedia en cabeza 1, 32 buckets log, frecuencia causal, bono 1..3g, null-key), 5 sufijos exactos (1g..4g, 5-6g+1skip) y 1 sufijo canónico (1..3g)",
+  "NorMuon V4 (Split Q/K/V, NS5 tronco / NS3 48 expertos, lr=0,018, Cautious WD=0,02) + AdamW (wd=0 en tablas/1D), WSD 1-sqrt 40%, EMA 0,0025, 1.953,4M tokens (prefijo secuencial shards 0..3) con rampa progresiva lang/source (global_rw_norm)"
+ ],
+ "codigo": "https://github.com/hsilvosa/parametro-golfo/commit/760679bafc0845e3ec611d001283cc74b8079c4a",
+ "pesos": {
+  "repo": "hsilvosa/minigolfo-engram-moe-20m",
+  "revision": "5d55e9347a5ce6f0763124eed526e7d0fab59447"
+ },
+ "parametros": {
+  "totales": 334361745,
+  "activos": 19870254
+ },
+ "tokens": 1953400000,
+ "flops": 297496212437950300,
+ "como_se_cuentan_los_flops": "6ND activo (2,3289e17) + SDPA causal 6*L*d*T*D (4,5006e16) + puntero y mezcla completos sin descuento triangular (1,5940e15) + NorMuon V4 NS5 tronco y NS3 en los 48 expertos (1,7870e16) + reserva ROSA/EMA (1,3808e14) = 2,9750e17; verificado con PyTorch FlopCounterMode (SDPBackend.MATH, ctx=1000) + NorMuon V4 + reserva = 2,9588e17 (analítico +0,58% conservador)",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 1.0485,
+ "tokens_por_s": 517495,
+ "vram_max_gb": 50.34,
+ "hiperparametros": {
+  "capas": 12,
+  "ancho": 320,
+  "cabezas": "5/1 (dh=64)",
+  "contexto": 1000,
+  "moe": "48 expertos top-2 (exp=448, shared=448, Spline-KAN7)",
+  "memoria_dispersa": "lex_v3 (4x131k x 96) + ROSA + Engram [1,5,9]+post (edim=24) + PLE=32",
+  "optimizador": "NorMuon V4 (lr=0.018, wd=0.02, NS5/NS3) + AdamW (emb=0.009, pairs=0.008, head=0.0018, wd_tables=0)",
+  "schedule": "WSD 1-sqrt (warmup=30, decay=40%, floor=0.02) + EMA 0.0025",
+  "lote": 100,
+  "pasos": 19534,
+  "ponderacion": "lang_alpha=0.55, byte_lang_beta=0.45, wiki_boost=1.45, ramp=0.55, global_rw_norm=True"
+ }
+}
