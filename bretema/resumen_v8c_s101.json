@@ -1,0 +1,68 @@
+{
+  "doble_par": true,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "semilla": 101,
+  "lote": 20,
+  "pasos": 25000,
+  "parcial": false,
+  "alpha": 0.25,
+  "variante": "bretema-v8c",
+  "micro_lote": 5,
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "codigo": {
+    "transitions.py": "faacb9ccf5c8f2f568c066536199f62e286cda081989cc43e516259634a8ff16",
+    "train.py": "c87cac3abbf8cd4bb70d4d292f177179bcd17422c3bc560d5f2e3c43ebeed939",
+    "test_model.py": "303d8b3d760d2b0930aeee4d46ee0873d73691102b0f6be0f5a3e949cf1d6186",
+    "test_routes.py": "8756c7b09773f99bb522524217a04e8e3e0eae7e76a1143cff7d8fffd0bcd50a",
+    "modeling_bretema.py": "81d4b5ccd811e72357d79181b84ac0e75b8a5de0ce6fa6c46e92c96f0ef2558d",
+    "test_transitions.py": "07195d49af22221b12458291a345418851e45fd293a4447d3feab8a8fa69f282",
+    "test_stages.py": "90746808c531c03eeba70107a4d2ceb5d7f274bbf212f6d606cb2d7a8f417733"
+  },
+  "parametros": 303375524,
+  "parametros_neuronales": 169157796,
+  "celdas_int32": 134217728,
+  "parametros_activos": 90514600,
+  "tokens": 500000000,
+  "flops_6nd": 271543800000000000,
+  "desglose": {
+    "matrices": 221216748000000000,
+    "atencion_y_recuperacion": 30942720000000000,
+    "muon": 41453145292800000,
+    "transiciones": 256000000000,
+    "diferencias": 163840000000000,
+    "enrutamiento": 6144000000000
+  },
+  "flops_matriciales": 293782853292800000,
+  "etapa": "minigolfo",
+  "tramos": [
+    {
+      "desde": 0,
+      "hasta": 2500,
+      "gpus": 1,
+      "segundos": 2506.9793810349947,
+      "vram": 8.532486915588379
+    },
+    {
+      "desde": 2500,
+      "hasta": 6250,
+      "gpus": 2,
+      "segundos": 3094.5414269410103,
+      "vram": 9.159703731536865
+    },
+    {
+      "desde": 6250,
+      "hasta": 25000,
+      "gpus": 4,
+      "segundos": 14705.628613196997,
+      "vram": 8.52868127822876
+    }
+  ],
+  "gpus": 4,
+  "segundos": 20307.149421173002,
+  "horas_gpu": 18.75516019102917,
+  "tokens_por_s": 24621.870338861107,
+  "vram_max_gb": 9.159703731536865
+}

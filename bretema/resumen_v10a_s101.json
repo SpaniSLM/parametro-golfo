@@ -1,0 +1,82 @@
+{
+  "doble_par": true,
+  "indices_17_bits": false,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "semilla": 101,
+  "expertos": 32,
+  "active_experts": 2,
+  "ancho_experto": 192,
+  "dropout_lexico": 0.1,
+  "dropout_residual": 0.03,
+  "wd_memoria": 0.03,
+  "lote": 40,
+  "pasos": 18740,
+  "parcial": false,
+  "alpha": 0.25,
+  "variante": "bretema-v10a",
+  "micro_lote": 10,
+  "filas_distintas": 500000,
+  "filas_repetidas": 249600,
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "codigo": {
+    "transitions.py": "faacb9ccf5c8f2f568c066536199f62e286cda081989cc43e516259634a8ff16",
+    "train.py": "7b1a24b3c1f1ee873028535c51ac769c9b53132d3d4c3c411955741cd8e0e663",
+    "test_model.py": "303d8b3d760d2b0930aeee4d46ee0873d73691102b0f6be0f5a3e949cf1d6186",
+    "test_memory.py": "d5e7f66dcfa268c97444d9f0eb23fcaa54f63ee78d7928d5746afa0220c5bf69",
+    "muon.py": "57a5dfa2ad515504c7f7f10eeabcf00abddf7089ea0996be4a2dc8399526773c",
+    "test_routes.py": "8756c7b09773f99bb522524217a04e8e3e0eae7e76a1143cff7d8fffd0bcd50a",
+    "modeling_bretema.py": "3fe44486e3aafe5a1351243c8e969eb2a542417b5d3ff39957bcfb031e9602f1",
+    "test_transitions.py": "07195d49af22221b12458291a345418851e45fd293a4447d3feab8a8fa69f282",
+    "test_stages.py": "ff5ed7389e8405de12b6b3303153c02cf1c40072116cc306f0f947badc6d309e",
+    "test_muon.py": "a2e915c9e274cfb46d8712bd51362e7df8b06662a4f3d38ca6a53678cbe9c790"
+  },
+  "parametros": 289824036,
+  "parametros_neuronales": 155606308,
+  "celdas_int32": 134217728,
+  "parametros_activos": 61234472,
+  "tokens": 749600000,
+  "flops_6nd": 275408161267200000,
+  "desglose": {
+    "matrices": 218819843808000000,
+    "atencion_y_recuperacion": 37169029939200000,
+    "muon": 15876196285808640,
+    "transiciones": 383795200000,
+    "diferencias": 196503142400000,
+    "enrutamiento": 24562892800000,
+    "indices_parejas": 191897600000,
+    "regularizacion": 393102233600000
+  },
+  "flops_matriciales": 272479813994608640,
+  "etapa": "minigolfo",
+  "tramos": [
+    {
+      "desde": 0,
+      "hasta": 1874,
+      "gpus": 1,
+      "segundos": 3237.1726120909734,
+      "vram": 12.199261665344238
+    },
+    {
+      "desde": 1874,
+      "hasta": 4685,
+      "gpus": 1,
+      "segundos": 4647.718081487023,
+      "vram": 12.206944942474365
+    },
+    {
+      "desde": 4685,
+      "hasta": 18740,
+      "gpus": 4,
+      "segundos": 10094.291588592023,
+      "vram": 12.172891616821289
+    }
+  ],
+  "gpus": 4,
+  "segundos": 17979.18228217002,
+  "horas_gpu": 13.406126957762803,
+  "tokens_por_s": 41692.6636726621,
+  "vram_max_gb": 12.206944942474365
+}
