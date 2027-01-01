@@ -144,6 +144,25 @@ class LeaderboardTest(unittest.TestCase):
         self.assertNotIn("/home/alguien", todo)
         self.assertNotIn("datos del entorno", todo)
 
+    def test_preparar_copia_las_filas_repetidas(self):
+        evals = self.tmp / "eval"
+        for corte in comun.CORTES:
+            (evals / corte).mkdir(parents=True)
+            shutil.copy(BASE / "bpb" / f"{corte}.json", evals / corte / "results_1.json")
+        casos = [({"tokens": 764_992_000, "filas_repetidas": 264_992}, 264_992),
+                 ({"tokens": 500_000_000}, 0),
+                 ({"tokens": 764_992_000}, comun.PENDIENTE)]
+        for i, (resumen, esperado) in enumerate(casos):
+            run = self.tmp / f"run{i}"
+            run.mkdir()
+            (run / "resumen.json").write_text(json.dumps(resumen), encoding="utf-8")
+            salida = self.tmp / f"nuevo{i}"
+            subprocess.run([sys.executable, str(ROOT / "leaderboard" / "preparar_envio.py"), "--nombre", "nuevo",
+                            "--run", str(run), "--eval", str(evals), "--salida", str(salida)],
+                           check=True, capture_output=True)
+            envio = json.loads((salida / "envio.json").read_text(encoding="utf-8"))
+            self.assertEqual(envio["filas_repetidas"], esperado, resumen)
+
 
 if __name__ == "__main__":
     unittest.main()
