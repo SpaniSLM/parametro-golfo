@@ -1,0 +1,33 @@
+{
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "semilla": 101,
+  "lote": 40,
+  "pasos": 12500,
+  "parcial": false,
+  "alpha": 0.5,
+  "gpus": 4,
+  "torch": "2.14.1+cu130",
+  "gpu": "NVIDIA GeForce RTX 3090",
+  "codigo": {
+    "train.py": "c1601671193ef85c020707a7f45032861e577486900e204978946457f71c38e5",
+    "test_model.py": "d68ed6da7108778fd4dab8034d9cc2db7379ddfafc7ddada68f443aa4e772ec3",
+    "modeling_bretema.py": "7d9948678a4ba1389fa6a7875d3892135ecd5566682a33b6de8c6da8f2d27bb1"
+  },
+  "parametros": 95371953,
+  "tokens": 500000000,
+  "flops_6nd": 286115859000000000,
+  "desglose": {
+    "matrices": 236570643000000000,
+    "atencion_y_recuperacion": 27867648000000000,
+    "muon": 19568944742400000
+  },
+  "flops_matriciales": 284007235742400000,
+  "etapa": "minigolfo",
+  "variante": "bretema",
+  "segundos": 4583.283104258,
+  "horas_gpu": 5.092536782508889,
+  "tokens_por_s": 109092.10463902738,
+  "vram_max_gb": 9.38651704788208
+}

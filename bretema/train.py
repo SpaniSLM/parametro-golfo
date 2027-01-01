@@ -1,0 +1,198 @@
+"""Entrenamiento de Brétema en Minigolfo. Ejecutar desde la raíz con torchrun."""
+import argparse
+import copy
+import hashlib
+import json
+import math
+import os
+import time
+from pathlib import Path
+
+import numpy as np
+import pyarrow.parquet as pq
+import torch
+import torch.distributed as dist
+from huggingface_hub import hf_hub_download
+from transformers import PreTrainedTokenizerFast
+
+from .modeling_bretema import BretemaConfig, BretemaLM
+
+DATASET = "rubenfb23/parametro-golfo-train"
+REV = "afaac338583a34e7437504a26f2bfb12f7424285"
+SHA = "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766"
+BATCH, LENGTH, STEPS = 40, 1000, 12500
+NS = 4
+
+
+def corpus(rank):
+    path = Path(hf_hub_download(DATASET, "data/train-00000-of-00004.parquet",
+                                revision=REV, repo_type="dataset"))
+    if rank == 0:
+        with path.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != SHA:
+                raise ValueError("El parquet no coincide con la revisión oficial")
+    table = pq.read_table(path, columns=["tokens", "lang"])
+    rows = table["tokens"].combine_chunks().flatten().to_numpy().reshape(-1, LENGTH+1)
+    langs = table["lang"].to_pylist()
+    assert rows.shape == (STEPS*BATCH, LENGTH+1)
+    assert [langs.count(l) for l in ("es", "ca", "gl", "eu")] == [350000, 50000, 50000, 50000]
+    return rows, np.array([l == "es" for l in langs])
+
+
+def audit(net, steps):
+    params = sum(p.numel() for p in net.parameters())
+    dense = sum(p.numel() for k, p in net.named_parameters() if not k.startswith(("mem.", "emb.")))
+    tokens = steps*BATCH*LENGTH
+    c = net.config
+    # Dos productos por capa causal y un producto completo para la recuperación.
+    attn = 6*tokens*(c.num_hidden_layers*c.hidden_size*(LENGTH+1) + c.pointer*LENGTH)
+    muon = 0
+    for p in net.blocks.parameters():
+        if p.ndim == 2:
+            a, b = sorted(p.shape)
+            muon += NS*steps*(6*a*a*b + 4*a**3)
+    detail = dict(matrices=6*tokens*dense, atencion_y_recuperacion=attn, muon=muon)
+    if max(sum(detail.values()), 6*tokens*params) > 3*10**17:
+        raise ValueError("Exceso de presupuesto")
+    return dict(parametros=params, tokens=tokens, flops_6nd=6*tokens*params,
+                desglose=detail, flops_matriciales=sum(detail.values()))
+
+
+def optimizers(net):
+    groups = {}
+    matrices = []
+    for name, p in net.named_parameters():
+        if name.startswith("blocks.") and p.ndim == 2:
+            matrices.append(p)
+            continue
+        lr = {"emb": .009, "mem": .006, "readout": .002, "lex": .001,
+              "retrieve": .001, "blend": .001, "router": .001}.get(name.split(".")[0], .005)
+        groups.setdefault(lr, []).append(p)
+    adam = torch.optim.AdamW([dict(params=ps, lr=lr) for lr, ps in groups.items()],
+                             fused=True, betas=(.9, .98), weight_decay=.01)
+    muon = torch.optim.Muon(matrices, lr=.012, momentum=.95, weight_decay=.02, ns_steps=NS)
+    for group in adam.param_groups + muon.param_groups:
+        group["peak"] = group["lr"]
+    return adam, muon
+
+
+def export(net, path):
+    net.save_pretrained(path)
+    tok = Path("tokenizer/spanislm-16k-baseline/tokenizer.json")
+    PreTrainedTokenizerFast(tokenizer_file=str(tok), bos_token="<bos>", eos_token="<eos>",
+                            clean_up_tokenization_spaces=False).save_pretrained(path)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--semilla", type=int, default=101)
+    parser.add_argument("--pasos", type=int)
+    parser.add_argument("--alpha", type=float, default=.5)
+    parser.add_argument("--salida", type=Path, required=True)
+    args = parser.parse_args()
+    total = STEPS if args.pasos is None else args.pasos
+    if not 10 <= total <= STEPS or not 0 <= args.alpha <= 1:
+        parser.error("Se esperan 10 a 12500 pasos y alpha entre 0 y 1")
+    out = args.salida
+    rank = int(os.environ.get("LOCAL_RANK", 0))
+    world = int(os.environ.get("WORLD_SIZE", 1))
+    assert BATCH % world == 0 and int(os.environ.get("RANK", 0)) == rank
+    torch.cuda.set_device(rank)
+    if world > 1:
+        dist.init_process_group("nccl")
+    torch.manual_seed(args.semilla)
+    net = BretemaLM(BretemaConfig()).cuda()
+    net.start()
+    info = audit(net, total)
+    config = dict(dataset=DATASET, revision=REV, sha256=SHA, semilla=args.semilla,
+                  lote=BATCH, pasos=total, parcial=args.pasos is not None, alpha=args.alpha,
+                  gpus=world, torch=str(torch.__version__), gpu=torch.cuda.get_device_name(),
+                  codigo={f.name: hashlib.sha256(f.read_bytes()).hexdigest()
+                          for f in Path(__file__).parent.glob("*.py")})
+    if rank == 0:
+        print(info, config, flush=True)
+        out.mkdir(parents=True, exist_ok=True)
+        dest = out/"config_run.json"
+        if dest.exists() and json.loads(dest.read_text()) != config:
+            raise ValueError("Configuración incompatible")
+        dest.write_text(json.dumps(config, indent=2))
+    rows, es = corpus(rank)
+    adam, muon = optimizers(net)
+    ema = copy.deepcopy(net).requires_grad_(False) if rank == 0 else None
+    start, elapsed = 0, 0.
+    resume = out/"resume.pt"
+    if resume.exists():
+        state = torch.load(resume, map_location="cpu", weights_only=True)
+        if state["config"] != config:
+            raise ValueError("Reanudación incompatible")
+        for key, obj in (("model", net), ("adam", adam), ("muon", muon), ("ema", ema)):
+            if obj is not None:
+                obj.load_state_dict(state[key])
+        start, elapsed = state["step"], state["elapsed"]
+        del state
+    model = torch.nn.parallel.DistributedDataParallel(net, device_ids=[rank],
+            gradient_as_bucket_view=True) if world > 1 else net
+    cuts = {round(total*p/100): p for p in [10, 25, 50, 75, 100]}
+    t0 = mark = time.monotonic()
+    losses = torch.zeros((), device="cuda")
+    last = start
+    for step in range(start, total):
+        done = step + 1
+        frac = done/total
+        factor = min(1., done/min(120, total*.1), .06+.94*(1-frac)/.45)
+        for group in adam.param_groups + muon.param_groups:
+            group["lr"] = group["peak"]*factor
+        muon.param_groups[0]["momentum"] = .85+.1*min(1., done/300)
+        sl = slice(step*BATCH+rank, done*BATCH, world)
+        ids = torch.from_numpy(rows[sl].astype(np.int64)).cuda()
+        alpha = args.alpha*min(1., frac/.6)
+        a, b = (4/7)**alpha, 2**alpha
+        weights = torch.tensor(np.where(es[sl], a, b)/(.7*a+.3*b), device="cuda", dtype=torch.float32)
+        net.zero_grad(set_to_none=True)
+        with torch.autocast("cuda", dtype=torch.bfloat16):
+            loss = model(ids[:, :-1], labels=ids[:, 1:], row_weights=weights)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(net.parameters(), 1.)
+        muon.step()
+        adam.step()
+        if rank == 0:
+            with torch.no_grad():
+                torch._foreach_lerp_(list(ema.parameters()), list(net.parameters()), max(.008, 1/done))
+        losses += loss.detach()
+        if done % 25 == 0 or done in cuts or done == 1:
+            if world > 1:
+                dist.all_reduce(losses)
+            mean = losses.item()/(done-last)/world
+            if not math.isfinite(mean):
+                raise RuntimeError(f"Pérdida no finita en {done}")
+            if rank == 0:
+                line = dict(paso=done, perdida=round(mean, 5), alpha=alpha,
+                            tokens_por_s=round((done-last)*BATCH*LENGTH/(time.monotonic()-mark)),
+                            vram_gb=round(torch.cuda.max_memory_allocated()/2**30, 2))
+                print(line, flush=True)
+                with (out/"log.jsonl").open("a") as log:
+                    print(json.dumps(line), file=log)
+            last, mark = done, time.monotonic()
+            losses.zero_()
+        if done in cuts or done % 500 == 0:
+            if rank == 0:
+                if done in cuts:
+                    export(ema, out/f"ck_{cuts[done]:03d}")
+                torch.save(dict(model=net.state_dict(), ema=ema.state_dict(), adam=adam.state_dict(),
+                                muon=muon.state_dict(), step=done, config=config,
+                                elapsed=elapsed+time.monotonic()-t0), out/"resume.tmp")
+                (out/"resume.tmp").replace(resume)
+            if world > 1:
+                dist.barrier()
+    if rank == 0:
+        seconds = elapsed + time.monotonic()-t0
+        summary = dict(**config, **info, etapa="minigolfo", variante="bretema",
+                       segundos=seconds, horas_gpu=world*seconds/3600,
+                       tokens_por_s=info["tokens"]/seconds, vram_max_gb=torch.cuda.max_memory_allocated()/2**30)
+        (out/"resumen.json").write_text(json.dumps(summary, indent=2))
+    if world > 1:
+        dist.destroy_process_group()
+
+
+if __name__ == "__main__":
+    main()
