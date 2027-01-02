@@ -1,0 +1,37 @@
+{
+ "nombre": "stack2-ademamix-500m",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Ablación controlada de 1 sola variable sobre stack2-base-500m: sustituye AdamW por AdEMAMix (momento a doble escala β1=0,9 / β3=0,999, α=5,0) solo en el 18,5 % de los parámetros no-NorMuon, bajando el BPB de 1,0409 a 1,0370 (−0,0039 BPB, mejora en los 4 idiomas, máximo en euskera −0,0052) a cero FLOPs extra.",
+ "cambios": [
+  "Arquitectura, datos, semilla (101), NorMuon (81,5 % de los parámetros) y ponderación de idiomas 100 % idénticos a stack2-base-500m",
+  "Único cambio controlado: sustitución de AdamW por AdEMAMix (Pagliardini et al., ICLR 2025: β1=0,9, β2=0,95, β3=0,999, α=5,0 con rampa en el primer 25 % de pasos) únicamente en los 18,0 M de parámetros no-NorMuon (18,5 % del modelo: embeddings, Value Embeddings, tablas Dual Coprime Bigram, cabeza de copia/sufijos y escalares)"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/a43f0a7fb53434c66f50ef02f9321f8ce2d051fb",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack2-ademamix-500m",
+  "revision": "217b614d423694c296fb1117e73a2475b25069f3"
+ },
+ "parametros": {
+  "totales": 97418431,
+  "activos": 97418431
+ },
+ "tokens": 500000000,
+ "flops": 292255293000000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 1.246,
+ "tokens_por_s": 111488,
+ "vram_max_gb": 18.58,
+ "hiperparametros": {
+  "arquitectura": "Idéntica a stack2-base-500m (Stack2ForCausalLM 16L d=640 GQA 10/5, xIELU, CanonConv, XSA, Gated Attn, Dual Coprime Bigrams, 3-branch Copy+Suffix head)",
+  "optimizador": "NorMuon (lr=0.015, 79,4M params = 81,5%) + AdEMAMix (β1=0.9, β2=0.95, β3=0.999, α=5.0 con warmup 25%, 18,0M params = 18,5%)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 2%), lote=32 (microbatch=16), EMA=0.995",
+  "ponderacion_idioma": "rampa lineal 0->1 en 55% inicial hacia [ES 0.84, CA 1.35, GL 1.35, EU 1.45] normalizada por lote"
+ }
+}
