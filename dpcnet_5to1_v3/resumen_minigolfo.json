@@ -1,0 +1,149 @@
+{
+  "arquitectura": "DPCNet 5:1 v3 (10 DPCNetV3Mixer + 2 Softmax RoPE GQA-4, L0 ROSA Trigram W=1000 cap=0.5)",
+  "etapa": "minigolfo",
+  "parcial": false,
+  "semilla": 101,
+  "config": {
+    "vocab_size": 16384,
+    "hidden_size": 768,
+    "num_hidden_layers": 12,
+    "num_attention_heads": 12,
+    "num_key_value_heads": 4,
+    "intermediate_size": 1536,
+    "attn_layers": [5, 10],
+    "pkm_capacity": 816,
+    "pkm_sketch_dim": 32,
+    "diag_rank": 24,
+    "diag_slow_frac": 8,
+    "decay_half_max": 98.0,
+    "decay_half_min": 2.0,
+    "trigram_layers": [0],
+    "trigram_window": 1000,
+    "trigram_cap": 0.5,
+    "max_position_embeddings": 1000,
+    "rope_theta": 10000.0,
+    "tie_word_embeddings": true
+  },
+  "entrenamiento": {
+    "pasos": 7812,
+    "batch_global": 64,
+    "microbatch": 64,
+    "contexto": 1000,
+    "optimizador": "AdamW",
+    "lr_pico": 0.0008,
+    "betas": [0.9, 0.95],
+    "weight_decay": 0.1,
+    "warmup_frac": 0.02,
+    "floor_frac": 0.1,
+    "precision": "bfloat16"
+  },
+  "parametros_totales": 92778787,
+  "parametros_activos": 92778787,
+  "tokens": 499968000,
+  "flops_6nd": 278318547472896000,
+  "flops_ref_reserve": 292897166381568000,
+  "flops_exact_conservative": 294371632009728000,
+  "estado_inferencia": {
+    "dpc_fixed_state_bytes": 16298072,
+    "trigram_ring_bytes_bf16": 1539072,
+    "kv_bytes_per_tok_bf16": 2048,
+    "kv_reduction_vs_mha_12l": 18.0
+  },
+  "salud_mecanica_ck_100": {
+    "rama_a_saturacion_95": 0.0,
+    "rama_a_semivida_lenta_media_tok": 227.35,
+    "rama_a_semivida_rapida_media_tok": 1.09,
+    "rama_b_ceros_finales": 0.0,
+    "rama_b_abs_final_medio": 0.1480,
+    "rama_b_retencion_64_lentos": 0.3689,
+    "trigram_l0_cobertura": 0.1253,
+    "trigram_l0_colisiones": 0,
+    "trigram_l0_g_abs_medio": 0.4893
+  },
+  "hardware": {
+    "gpu": "NVIDIA H200 141GB HBM3e",
+    "gpus": 1,
+    "segundos_totales": 2201,
+    "horas_gpu": 0.61,
+    "tokens_por_s_medio": 227127,
+    "tokens_por_s_sostenido": 253000,
+    "vram_max_gb": 62.55
+  },
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "tokenizer_sha256": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+  "lm_eval_ck_100": {
+    "herramienta": "lm_eval==0.4.13",
+    "transformers": "4.57.6",
+    "prefix_token_id": 1,
+    "documentos": 600,
+    "fp32": {
+      "es": 1.0054,
+      "ca": 1.1212,
+      "gl": 1.1800,
+      "eu": 1.2970,
+      "ponderado": 1.1218,
+      "delta_vs_baseline": -0.0470,
+      "delta_vs_v1": -0.0149,
+      "delta_vs_v2": -0.0062
+    }
+  },
+  "bpb_por_posicion_ponderado": {
+    "pos0_99": 1.2266,
+    "pos300_399": 1.1060,
+    "pos600_699": 1.1010,
+    "pos900_999": 1.1124,
+    "delta_pos0_99_vs_baseline": -0.0554,
+    "delta_pos900_999_vs_baseline": -0.0447,
+    "retencion_final_pct": 80.7,
+    "gl_delta_pos900_999_vs_baseline": -0.0493
+  },
+  "evaluacion_cortes_ventanas_lmeval": [
+    {
+      "pct": 10,
+      "paso": 781,
+      "tokens": 49984000,
+      "idiomas": {"es": 1.298164, "ca": 1.466243, "gl": 1.530028, "eu": 1.699168},
+      "ponderado": 1.458353,
+      "baseline_gpt98m": 1.8543,
+      "delta_vs_baseline": -0.3959
+    },
+    {
+      "pct": 25,
+      "paso": 1953,
+      "tokens": 124992000,
+      "idiomas": {"es": 1.16664, "ca": 1.314752, "gl": 1.378414, "eu": 1.525475},
+      "ponderado": 1.310384,
+      "baseline_gpt98m": 1.4128,
+      "delta_vs_baseline": -0.1024
+    },
+    {
+      "pct": 50,
+      "paso": 3906,
+      "tokens": 249984000,
+      "idiomas": {"es": 1.081366, "ca": 1.20965, "gl": 1.270054, "eu": 1.402607},
+      "ponderado": 1.209009,
+      "baseline_gpt98m": 1.2650,
+      "delta_vs_baseline": -0.0560
+    },
+    {
+      "pct": 75,
+      "paso": 5859,
+      "tokens": 374976000,
+      "idiomas": {"es": 1.027728, "ca": 1.148251, "gl": 1.209435, "eu": 1.331007},
+      "ponderado": 1.14883,
+      "baseline_gpt98m": 1.1976,
+      "delta_vs_baseline": -0.0488
+    },
+    {
+      "pct": 100,
+      "paso": 7812,
+      "tokens": 499968000,
+      "idiomas": {"es": 1.005443, "ca": 1.121268, "gl": 1.18007, "eu": 1.29708},
+      "ponderado": 1.121861,
+      "baseline_gpt98m": 1.1688,
+      "delta_vs_baseline": -0.0470
+    }
+  ],
+  "artefactos_release": "https://github.com/EduardGilM/parametro-golfo/releases/tag/dpcnet-5to1-v3-minigolfo-s101"
+}
