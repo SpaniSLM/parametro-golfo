@@ -1,0 +1,40 @@
+{
+ "nombre": "stack1-bigram-500m",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Núcleo modded-nanogpt (NorMuon, máscara intra-doc, QK-Norm, U-Net+x0, Value Embeddings, Smear Gate, ReLU², WSD+EMA) más tabla Bigram Hash (65536x64) iso-FLOPs (MLP 2656), logrando 1,0603 BPB (−0,1085 frente al baseline y −0,0011 frente a stack1-core-500m).",
+ "cambios": [
+  "Todo el núcleo de stack1-core-500m: NorMuon (Polar Express 5 pasos + CWD) con Q/K/V separados, máscara intra-documento + reset RoPE en <eos>, QK-Norm, softcap ±30, skips U-Net + x0, 3 tablas Value Embeddings (16384x64), Smear Gate, ReLU², WSD 1-sqrt, rampa 32->64 y EMA",
+  "Tabla léxica Bigram Hash de 65.536x64 (4,19 M parámetros) con reinicio en <eos> e inyección con compuerta tras embeddings",
+  "Ancho de MLP ajustado de 2880 a 2656 para mantener el cómputo total iso-FLOPs (97,54 M totales, 2,926e17 FLOPs)"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/be89cb31296e239889f1dc5aa571d3faeb865684",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack1-bigram-500m",
+  "revision": "6273e538908b548afdabeef73d45a89a8c26af6b"
+ },
+ "parametros": {
+  "totales": 97536479,
+  "activos": 97536479
+ },
+ "tokens": 500000000,
+ "flops": 292609437000000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 0.89,
+ "tokens_por_s": 156013,
+ "vram_max_gb": 23.05,
+ "hiperparametros": {
+  "arquitectura": "Stack1ForCausalLM (12 capas, d=768, 12 cabezas, MLP ReLU²=2656, BigramHash 65536x64, context=1000, embeddings compartidos)",
+  "optimizador": "NorMuon (lr=0.015, Polar Express 5 pasos, CWD) + AdamW (lr=0.006 en embeddings/bigram/VE/escalares)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 2%)",
+  "lote": "rampa 32->64 bloques de 1000 tokens (microbatch=32)",
+  "ema_decay": 0.995,
+  "precision": "BF16 autocast + torch.compile"
+ }
+}
