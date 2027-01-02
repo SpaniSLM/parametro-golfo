@@ -1,0 +1,44 @@
+{
+  "nombre": "stack4-base",
+  "autores": [
+    "DAG00DAG33"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "18L d=512 MoE-48 top-3 + DeepSeek 4-stream Birkhoff mHC + Engram en 3 profundidades + wRouter + AdEMAMix solo en embeddings (0,9708 BPB, −0,0157 vs nuestro stack3-moe-mhc #190)",
+  "cambios": [
+    "Escala nuestra arquitectura stack3-moe-mhc (#190, 0,9865) a 18 capas × d=512 con GQA 8Q/2KV (hd=64) y MoE-48 top-3 (expert_ffn=384) + experto compartido (768) con xIELU y F.grouped_mm en BF16",
+    "Mantiene 4-stream Birkhoff mHC (4 pasos de Sinkhorn-Knopp con logits acotados en [-15, 15]) alrededor de cada una de las 36 subcapas (18 Attn + 18 MoE)",
+    "Añade DeepSeek Engram coprimo (bigrama+trigrama 65521/65519 × 32) en 3 profundidades (L0, L6, L12) y 3 pares U-Net de Value Embeddings con lex_dropout=0,10 y resid_dropout=0,03 para 1,68 epochs sin overfitear",
+    "wRouter (balanceo aux-loss-free ponderado por idioma 40/20/20/20 desde el paso 0) + ponderación progresiva de pérdida por idioma",
+    "Optimizador híbrido: NorMuon (NS=5 2D / NS=3 3D, CWD=0,02) + AdEMAMix (α=3,5, β3=0,996) estrictamente en embed_tokens/lm_head + AdamW en mHC, gates, escalares y tablas dispersas (evitando la explosión β3 > √β2 observada en puertas Sinkhorn saturadas)"
+  ],
+  "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/2ce21fd37f1e49ff8fa4cf12a36857f4d64b59e1",
+  "pesos": {
+    "repo": "digarcia33/parametro-golfo-stack4-base",
+    "revision": "2832d2849a08dc5b4a2d6f20f020da7de4c86115"
+  },
+  "parametros": {
+    "totales": 392293170,
+    "activos": 58062642
+  },
+  "tokens": 842000000,
+  "filas_repetidas": 342000,
+  "flops": 293332467384000000,
+  "como_se_cuentan_los_flops": "6 * N_activos * D (58.062.642 activos / 392.293.170 totales; excluyendo lookups O(1) dispersos Engram/VE; 842M tokens = 1,68 epochs sobre las primeras 500.000 filas, filas_repetidas=342.000)",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5090",
+  "horas_gpu": 3.809,
+  "tokens_por_s": 61411,
+  "vram_max_gb": 18.42,
+  "hiperparametros": {
+    "arquitectura": "18L d=512 GQA 8Q/2KV, MoE-48 top-3 (384) + shared (768), 4-stream Birkhoff mHC (4 Sinkhorn), Engram L0/L6/L12, cabeza 3 ramas Copy+Suffix",
+    "optimizador": "NorMuon (lr=0.015, cwd=0.02, NS=5/3) + AdEMAMix (lr=0.008, α=3.5, β3=0.996) solo en embeddings + AdamW en mHC/gates/tablas dispersas (wd=0.02)",
+    "regularizacion": "lex_dropout=0.10, resid_dropout=0.03, EMA=0.997",
+    "schedule": "WSD 1-sqrt (warmup 2%, estable hasta 68%, decay 32% hasta floor 0.005)",
+    "lote": 64,
+    "microbatch": 8,
+    "contexto": 1000
+  }
+}
