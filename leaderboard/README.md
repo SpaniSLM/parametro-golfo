@@ -72,7 +72,7 @@ python leaderboard/verificar.py leaderboard/envios/SEMANA/nombre
 4. GitHub Actions regenera la tabla y actualiza el mensaje fijado en Discord. Comprueba el resultado en la pestaña Actions.
 5. Cuando el equipo reproduzca y confirme la marca, copia el identificador `pr-NÚMERO@BPB` que imprime el generador en `verificados.json` mediante una PR. Usa la precisión completa. Si cambia el BPB, habrá que verificarlo de nuevo. Fusionar una PR no verifica su marca. Solo GitHub muestra este estado.
 
-`verificar.py` no comprueba con qué datos ni con cuánto cómputo se entrenó el modelo, que solo se ve leyendo el código y reentrenando.
+`verificar.py` también comprueba que lm-eval use una ventana de 1.000 tokens y que las predicciones no cambien al cambiar tokens posteriores ni otro documento del mismo lote. No comprueba con qué datos ni con cuánto cómputo se entrenó el modelo, que solo se ve leyendo el código y reentrenando.
 
 El código de un envío es de terceros, así que léelo antes de ejecutarlo.
 

@@ -128,6 +128,42 @@ class LeaderboardTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "otro repositorio"):
             verificar.preparar_modelo(modelo, codigo_revisado=True)
 
+    def test_verificar_ventana_y_fugas(self):
+        try:
+            import lm_eval  # noqa: F401
+            import torch
+            from transformers import GPTNeoXConfig, GPTNeoXForCausalLM
+        except ImportError:
+            self.skipTest("torch, transformers o lm-eval no disponibles")
+
+        class Retoca(torch.nn.Module):
+            def __init__(self, modelo, extra):
+                super().__init__()
+                self.modelo, self.extra = modelo, extra
+
+            def forward(self, x):
+                salida = self.modelo(x)
+                salida.logits = salida.logits + self.extra(x.float())
+                return salida
+
+        torch.manual_seed(0)
+        for ventana in (1000, 2048):
+            config = GPTNeoXConfig(vocab_size=64, hidden_size=32, num_hidden_layers=2, num_attention_heads=4,
+                                   intermediate_size=64, max_position_embeddings=ventana)
+            modelo = GPTNeoXForCausalLM(config).eval()
+            carpeta = self.tmp / f"ck_{ventana}"
+            modelo.save_pretrained(carpeta)
+            verificar.preparar_modelo(carpeta)
+            with self.subTest(ventana=ventana):
+                fallos = verificar.revisar_modelo(carpeta)
+                self.assertEqual(fallos, [] if ventana == 1000 else [
+                    "lm-eval evaluaría con una ventana de 2048 tokens y no de 1000"])
+        futuro = Retoca(modelo, lambda x: x.mean(1)[:, None, None])
+        self.assertEqual(verificar.fugas(futuro, 64), ["las predicciones cambian al cambiar tokens posteriores"])
+        lote = Retoca(modelo, lambda x: x.mean(0)[None, :, None])
+        self.assertEqual(verificar.fugas(lote, 64),
+                         ["las predicciones de un documento cambian al cambiar otro del mismo lote"])
+
     def test_preparar_quita_las_rutas(self):
         evals = self.tmp / "eval"
         for corte in comun.CORTES:
