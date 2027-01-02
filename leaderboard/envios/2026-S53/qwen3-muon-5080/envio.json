@@ -1,0 +1,59 @@
+{
+  "nombre": "qwen3-muon-5080",
+  "autores": [
+    "jsancs"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Reduce el BPB ponderado con un Qwen3 denso de 76,9 M, Muon y AdamW.",
+  "cambios": [
+    "Qwen3 de 15 capas, ancho 640, GQA 10/2, QK-Norm y SwiGLU.",
+    "Muon para matrices de bloques y AdamW para embeddings y escalas.",
+    "Lote de 100 filas, calentamiento del 2 % y caída lineal del LR en el último 45 %."
+  ],
+  "codigo": "https://github.com/jsancs/parametro-golfo/commit/d0aa2c5e964d0238827bfb77ab98bb7491d5e447",
+  "pesos": {
+    "repo": "Javixy/parametro-golfo-minigolfo-qwen3-muon-5080",
+    "revision": "b63c3d19264c9b5647381d239cec4339f7421b6a"
+  },
+  "parametros": {
+    "totales": 76862720,
+    "activos": 76862720
+  },
+  "tokens": 500000000,
+  "flops": 293295249408000000,
+  "como_se_cuentan_los_flops": "6ND + 12 × D × capas × ancho × contexto para QK y AV con matrices completas + 10 × a² × (2b + a) por matriz de Muon de lados a ≤ b y actualización",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "horas_gpu": 2.2691602232763883,
+  "tokens_por_s": 61207.17588128282,
+  "vram_max_gb": 8.962385177612305,
+  "hiperparametros": {
+    "modelo": {
+      "hidden_size": 640,
+      "intermediate_size": 1792,
+      "num_hidden_layers": 15,
+      "num_attention_heads": 10,
+      "num_key_value_heads": 2,
+      "head_dim": 64
+    },
+    "optimizador": "muon",
+    "lr_max": [
+      [
+        0.0025,
+        0.008
+      ],
+      [
+        0.014,
+        0.014,
+        0.014,
+        0.014
+      ]
+    ],
+    "lote": 100,
+    "microbatch": 10,
+    "contexto": 1000,
+    "precision": "bf16"
+  }
+}
