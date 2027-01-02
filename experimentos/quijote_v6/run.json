@@ -1,0 +1,135 @@
+{
+  "seed": 101,
+  "model": {
+    "architectures": [
+      "Quijote6"
+    ],
+    "auto_map": {
+      "AutoConfig": "quijote6.Quijote6Config",
+      "AutoModelForCausalLM": "quijote6.Quijote6"
+    },
+    "bos_token_id": 0,
+    "boundary_weight": 0.03,
+    "buckets": [
+      262139,
+      262133,
+      262127,
+      262121,
+      262111,
+      262109,
+      262103,
+      262079
+    ],
+    "dtype": "float32",
+    "eos_token_id": 1,
+    "expert_dim": 512,
+    "experts": 32,
+    "head_dim": 64,
+    "hidden_size": 512,
+    "hierarchy": "echo",
+    "lex_dim": 96,
+    "lex_dropout": 0.1,
+    "max_position_embeddings": 1000,
+    "model_type": "quijote6",
+    "num_attention_heads": 6,
+    "num_hidden_layers": 18,
+    "num_key_value_heads": 3,
+    "pointer": 64,
+    "rank": 32,
+    "residual_dropout": 0.03,
+    "tie_word_embeddings": false,
+    "topk": 2,
+    "transformers_version": "4.57.6",
+    "use_cache": false,
+    "vocab_size": 16384
+  },
+  "batch": 128,
+  "microbatch": 64,
+  "training_precision": "bf16 autocast",
+  "evaluation_precision": "float32",
+  "lm_eval": "0.4.13",
+  "prefix_token_id": 1,
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpu_hours": 1.0856368161198529,
+  "tokens_per_second": 203088,
+  "peak_vram_gb": 51.026056704,
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "triton": "3.6.0",
+  "dataset_revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "first_shard_sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "tokenizer_sha256": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+  "keys_sha256": "1c165bfc446505e7a278bc1f0896c4e4d6be29a28071d75b00be0a152d29fa28",
+  "evaluator_sha256": "5b46edc445e3fc0debc608b8d950632797f60a64d2934f47f212c9a05753eda4",
+  "evaluator_commit": "04fe666a7e6da3d09d16ed24a5031b6695d56711",
+  "original_model_source_sha256": {
+    "quijote5.py": "a9b88341dc28ace48ad6293529b1b7098c7070d6c2237813755be4944ce464ea",
+    "quijote6.py": "ce309526ec82bbb57939554087eec50b62ca59bb56f6bb4bbf4771d4c566cd0e"
+  },
+  "parameters": 541516537,
+  "active": 57097273,
+  "distinct_rows": 500000,
+  "repeated_rows": 293728,
+  "flops_6nd_active": 271918225822464000,
+  "flops_per_step": 47231931177027,
+  "flops_breakdown_per_step": {
+    "linear": 37332043008000,
+    "attention": 5313724416000,
+    "flash_recompute": 885620736000,
+    "attention_softmax": 83026944000,
+    "pointer": 49152000000,
+    "canon": 56623104000,
+    "normuon": 2997935013888,
+    "adamw": 5260265304,
+    "ema": 1624549611,
+    "normuon_misc": 20629684224,
+    "block_misc": 150994944000,
+    "indices": 32768000,
+    "routing": 23592960000,
+    "dropout_and_balance": 18927616000,
+    "chunk_attention": 196608000000,
+    "chunk_recompute": 32768000000,
+    "chunk_softmax": 3072000000,
+    "chunk_routing": 4210688000,
+    "observed_transitions": 2050048000
+  },
+  "reserve_per_step": 54034432000,
+  "total_flops": 292885205228744427,
+  "checkpoints": {
+    "ck_010": {
+      "step": 621,
+      "tokens": 79488000,
+      "flops": 29331029260933767,
+      "prefix_sha256": "9f07b655ee5b9120b121e609345c67162cf3567a3b8b9e07a6f90e7f2a340bcd",
+      "safetensors_sha256": "c1476f14743bb49f9668a70c509cd720ca6dac47b915e90a744524aed04f77b7"
+    },
+    "ck_025": {
+      "step": 1551,
+      "tokens": 198528000,
+      "flops": 73256725255568877,
+      "prefix_sha256": "e07ad5237a6e2066f8fbc24c8010fb0c3bfd316f767cd4df836fb0bcb8b743c6",
+      "safetensors_sha256": "1c42321fe21c01ce00b42de9f164071ef151ab128a7ad8b4a411fce87ee4a63e"
+    },
+    "ck_050": {
+      "step": 3101,
+      "tokens": 396928000,
+      "flops": 146466218579960727,
+      "prefix_sha256": "ea76563ab72770a258273ab2b40e4a61dd5a71b3fa907f1b2c59a3f77d592687",
+      "safetensors_sha256": "66c60c6f1832b5a8342a386dd08422bab63edbd0c83b6e605aeb82d3dfeb9c8d"
+    },
+    "ck_075": {
+      "step": 4651,
+      "tokens": 595328000,
+      "flops": 219675711904352577,
+      "prefix_sha256": "405bca97c3c668570446a352611976c258b8869ab50ce96854c37df125a9f871",
+      "safetensors_sha256": "9d3b540fbbed6d64e5596f684449d6682d1e9c4f2ca13fa42ca18ea64aa70e45"
+    },
+    "ck_100": {
+      "step": 6201,
+      "tokens": 793728000,
+      "flops": 292885205228744427,
+      "prefix_sha256": "64602530c3507e67ed41e2ee2f1b169f7c92ba08b5e50d53a31ad2402ee462de",
+      "safetensors_sha256": "b4b1566ca544c7984a3ffd3262e39826fe16f8b36e9d7ba21764021bde69d788"
+    }
+  }
+}
