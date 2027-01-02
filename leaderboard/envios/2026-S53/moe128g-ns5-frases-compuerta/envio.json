@@ -1,0 +1,93 @@
+{
+ "nombre": "moe128g-ns5-frases-compuerta",
+ "autores": [
+  "Neorichi"
+ ],
+ "semana": "2026-S53",
+ "base": "#287",
+ "aporta": "Aplica a los pesos de moe128g-ns5-memoria-conjunta-interp (Neorichi, PR #287) el código y la configuración de frases-compuerta-s101 (CalvoSeko, PR #283/#284): recuperación de frases de filas de entreno ya recorridas, penalización de pares BPE y compuerta de 483 valores, esta vez reajustada sobre esta red con el fit_gate.py de la PR #284 sin cambios. Es una reproducción independiente de la PR #295 (VictorUceda), que usa la compuerta heredada sin reajustar: las dos coinciden a 0,01 mBPB, así que la compuerta se transfiere entre redes de la misma arquitectura.",
+ "cambios": [
+  "ÚNICO CAMBIO respecto a moe128g-ns5-memoria-conjunta-interp (PR #287): modeling_w7ngj.py y config.json de cada corte son los de frases-compuerta-s101 (CalvoSeko, PR #283/#284; repo calvoseko/minigolfo-frases-compuerta-s101, revisión 0e4ca9cb). En cada uno de los 5 cortes, modeling_w7ngj.py, tokenizer.json y tokenizer_config.json son idénticos byte a byte a los de ese repo en el mismo corte, y config.json también en ck_010 y ck_025; en ck_050, ck_075 y ck_100 solo cambia readout_weights, la compuerta reajustada sobre esta red. Añaden a la salida: recuperación de frases (clave de 4 tokens, hasta 96 posiciones de entreno, coincidencias de hasta 32 tokens), penalización de 7 en logaritmos a los pares incompatibles con las fusiones BPE nunca observados en el prefijo de entreno, y una compuerta de 483 valores (16 rasgos, capa de 24 con SiLU, 3 salidas) activa desde ck_050; ck_010 y ck_025 usan su regla fija. model.safetensors de cada corte es el de la PR #287, byte a byte. La idea de recuperar frases procede de Baciyelmo v2 (fj-blanco, PR #265), como indican la PR #283 y el NOTICE de CalvoSeko.",
+  "La compuerta SÍ se reajusta sobre esta red, con el fit_gate.py de la PR #284 sin cambios: semilla 101, AdamW 0,004, EMA 0,02 y lote 2, con nuestros ck_025 y ck_050 congelados y dos lecturas en orden de 1.024 filas de entreno, las mismas de la PR #284: 191.232–192.255 y 382.464–383.487. La media móvil tras el primer tramo va en ck_050, y la final en ck_075 y ck_100. Se aparta de la de la PR #284 hasta 0,206 en el primer tramo y 0,211 en el segundo. El autor de la PR #283/#284 pide que la organización revise si esas dos lecturas cumplen la regla de orden; este envío hereda esa duda. Su cómputo y sus 2.048 filas se declaran aquí.",
+  "El índice de frases de cada corte usa las filas de entreno ya recorridas en ese punto: 76.480 (ck_010), 191.232 (ck_025), 382.464 (ck_050) y 500.000 (ck_075 y ck_100). La red de la PR #286 sigue el mismo orden y calendario que la de la PR #267. El cargador reconstruye el índice desde la partición oficial y comprueba su SHA-256, que sale idéntico al de la PR #284.",
+  "Prerregistro: el experimento y su criterio de envío (ck_100 < 0,940296, el de la PR #287) se fijaron a las 20:35 UTC del 31-dic, antes de ver el examen. Se evaluó una sola configuración y el examen no se usó para elegir nada. El autor de la PR #283 indica que comparó varias propuestas en el examen al diseñar su capa. Mientras corría, a las 21:33 UTC, la PR #295 (VictorUceda) publicó la misma combinación con la compuerta heredada: 0,938196 frente a 0,938205 aquí.",
+  "Comprobaciones con el modelo ya fijado, hechas después del examen, sin gradiente y nunca en el examen: en ck_100, causalidad con las filas de entreno 0 y 1 perturbadas desde la posición 300 (diferencia en el pasado 1,9e-6), lote (2,9e-5) y normalización (logsumexp 5,5e-7); prueba de la PR #149 con tokens aleatorios (futuro 0); el cargador portátil del Hub da los mismos logits que la exportación evaluada (≤ 3,8e-6 en ck_010 y ck_100). montar_kit.py (adaptado de assemble.py de CalvoSeko, PR #283) y verify_release.py (de CalvoSeko, PR #283/#284, con nuestros PINS) verifican receta, tokenizador, resultados, compuerta y FLOPs.",
+  "ÚNICO CAMBIO respecto a moe128g-ns5-memoria-conjunta (PR #286): en ck_100, interpolación de cortes 0,8·W(ck_100) + 0,2·W(ck_075) de los 437 parámetros entrenables (named_parameters del modelo, como en la PR #273), incluida la compuerta de la memoria, que se entrena con la red. Los búferes se copian de ck_100: las tablas de n-gramas (idénticas en ck_075 y ck_100, las «R» de las 500.000 filas), los sesgos del router y las tablas fijas. Idea de Baciyelmo (fj-blanco, PR #253/#254); receta 0,8/0,2 de apilado-ns5 (VictorUceda, PR #273/#274), fijada antes de ver el examen y sin ajustar. ck_010 a ck_075 son idénticos byte a byte a los de la PR #286. Script: interpola_cortes.py.",
+  "ÚNICO CAMBIO respecto a moe128-memoria-conjunta (PR #267, pablosanchezcontento-afk, Apache-2.0): --expert-ns-iters 5. Los expertos 3D (w_up y w_down de las 18 capas) se ortogonalizan con 5 iteraciones de Newton-Schulz (4 + 1 de pulido) en lugar de 3, como las matrices densas. Es el cambio de moe128g-ns5 (PR #251), medido sobre moe128 con dos semillas: −2,3 y −1,3 mBPB en ck_100. Todo lo demás es idéntico a la PR #267: su código byte a byte (salvo las líneas «[ns5]» de train_w7ng.py, que solo pasan el argumento al optimizador), sus argumentos de entreno, su semilla 101 y sus tablas (idénticas byte a byte a las de sus pesos publicados).",
+  "Red, datos, orden, optimizador y calendarios de moe128-sobre-alberti-v4 (Neorichi, PR #212), que parte de alberti-v4 (Iznardo, PR #193); la red se entrena desde cero con su receta y su semilla",
+  "Memoria de conteos exactos de n-gramas (órdenes 3 a 7) de filas que la red ya ha visto: en la primera vuelta, las filas anteriores al tramo de 62.400 filas que se entrena; en la segunda, todas menos ese tramo",
+  "Mezcla p = p_red·(w0 + Σ w_c(1 − S_c/B_c)) + Σ w_c·A_c(v)/B_c, que suma 1 por construcción y solo mira ids[..t]",
+  "Compuerta de 4.616 parámetros (MLP 16 → 64 → 6 sobre rasgos de las tablas + lineal 523 → 6 sobre el estado final normalizado de la red y los pesos de sus 11 ramas) que se entrena a la vez que la red",
+  "Pérdida = 0,5 × nll de la mezcla + 0,5 × nll de la red sola, ambas con los pesos de fila de moe128",
+  "Al evaluar, cada corte lleva las tablas de filas ya vistas en ese punto: 0–62.399 (ck_010), 0–187.199 (ck_025), 0–374.399 (ck_050) y las 500.000 (ck_075 y ck_100)"
+ ],
+ "codigo": "https://github.com/Neorichi/parametro-golfo/tree/db1652ed26ddb34a728733124cdb98d24e505e23/experimentos/moe128g-ns5-frases-compuerta",
+ "pesos": {
+  "repo": "neorichi/minigolfo-moe128g-ns5-frases-compuerta-s101",
+  "revision": "e730d98d034d2b80fa916c9af15153c9bb2427c3"
+ },
+ "parametros": {
+  "totales": 1316006954,
+  "activos": 65169409
+ },
+ "tokens": 767040000,
+ "filas_repetidas": 267040,
+ "flops": 299739396202752000,
+ "como_se_cuentan_los_flops": "Como en la PR #284, de la que sale la receta, y tal como lo comprueba su verify_release.py. Dos sumandos. (1) El entreno de moe128g-ns5-memoria-conjunta (PR #286): 2.99122242231552e+17 (6·N_act·D; ver el envío de la PR #287). (2) El ajuste de la compuerta, con la estimación del autor de la PR #283/#284: 300 millones por cada uno de los 2.048.000 objetivos de las pasadas de la red congelada y el ajuste, más una reserva de 6 × 600 × 764.992.000: 6.171539712e+14. Total 2.99739396202752e+17 <= 3e17. La interpolación de cortes no entrena (unos 2,1e9 FLOPs). La reconstrucción del índice de frases solo usa hash, ordenación y comparaciones con enteros. Como en la PR #284, no se incluyen las comprobaciones sin gradiente ni el examen. Las comprobaciones son 13 pasadas de 600 tokens sobre las filas de entreno 0 y 1 y 9 de 128 tokens aleatorios: 1.23e+12 FLOPs (2·N_act·L + 4·18·384·L(L+1)/2 por pasada), y con ellas el total sería 2.997406e+17, también <= 3e17. `tokens` y `filas_repetidas` incluyen las 2.048 filas de la calibración. Parámetros: los totales son los valores del safetensors de ck_100 (1.316.006.471, como en la PR #287) más los 483 de la compuerta, que van en config.json; los activos suman esos 483.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL (red, PR #286) y NVIDIA GeForce RTX 4090 (índice, ajuste de la compuerta, comprobaciones y examen)",
+ "horas_gpu": 2.4924,
+ "tokens_por_s": 138673.2,
+ "vram_max_gb": 77.46,
+ "hiperparametros": {
+  "red": "la de moe128-sobre-alberti-v4 sin cambios: preset alberti_v4_b_moe128g, 18 capas × 512, MoE 128 × 160 top-6, NorMuon-W7 + Safe AdEMAMix + AdamW, WSD 1-sqrt, EMA 0,002; expertos 3D con Newton-Schulz de 5 iteraciones (4 + 1 de pulido), como en moe128g-ns5 (PR #251)",
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "epocas": 1.53,
+  "memoria": "órdenes 3 a 7; pares (contexto, siguiente) vistos al menos 2 veces; tramos de 62.400 filas",
+  "compuerta": "MLP 16 → 64 → 6 + lineal 523 → 6 sin sesgo; ng_g2 empieza con sesgo (2, −2, …) y pesos a cero",
+  "perdida": "0,5 × mezcla + 0,5 × red sola",
+  "expert_ns_iters": 5,
+  "memoria_entradas_ck100": 601177934,
+  "interpolacion_cortes": {
+   "ck_100": 0.8,
+   "ck_075": 0.2,
+   "tensores": "parámetros entrenables; búferes de ck_100"
+  },
+  "frases_compuerta": "frases-compuerta-s101 (PR #283/#284): código y configuración publicados, con la compuerta reajustada sobre esta red",
+  "frases_compuerta_origen": {
+   "repo": "calvoseko/minigolfo-frases-compuerta-s101",
+   "revision": "0e4ca9cbc8262019cdfe802761550058a1fb56ed",
+   "codigo": "https://github.com/CalvoSeko/parametro-golfo/commit/853c779a5ab7359ca833faa40084409f7aded075"
+  },
+  "red_origen": {
+   "repo": "neorichi/minigolfo-moe128g-ns5-memoria-conjunta-interp-s101",
+   "revision": "762ded1ce1502b49b72dba50b32995317ac9e29b"
+  },
+  "filas_indice": {
+   "ck_010": 76480,
+   "ck_025": 191232,
+   "ck_050": 382464,
+   "ck_075": 500000,
+   "ck_100": 500000
+  },
+  "penalizacion_bpe": 7.0,
+  "compuerta_frases": "483 valores (16 → 24 SiLU → 3); regla fija en ck_010 y ck_025; reajustada sobre esta red",
+  "ajuste_compuerta": {
+   "script": "fit_gate.py de la PR #284, byte a byte",
+   "semilla": 101,
+   "optimizador": "AdamW 0,004",
+   "ema": 0.02,
+   "lote": 2,
+   "filas": "191.232–192.255 y 382.464–383.487",
+   "redes_congeladas": "ck_025 y ck_050 de la PR #286"
+  },
+  "filas_repetidas_calibracion": 2048,
+  "horas_gpu_desglose": "1,5324 (entreno de la PR #286 en H200 NVL) + 0,96 (alquiler de la RTX 4090: índice, ajuste, comprobaciones y examen)",
+  "evaluacion": "examen v1.2, FP32, lote 2, ventana 1000, prefix_token_id=1"
+ }
+}
