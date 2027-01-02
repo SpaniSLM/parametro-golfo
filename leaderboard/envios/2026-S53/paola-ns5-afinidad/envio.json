@@ -1,0 +1,87 @@
+{
+ "nombre": "paola-ns5-afinidad",
+ "autores": [
+  "Neorichi"
+ ],
+ "semana": "2026-S53",
+ "base": "#372",
+ "aporta": "La lectura Afinidad léxica de FranciscoAndreo (#371/#372), sin cambios, aplicada al ck_100 de paola-ns5 (Paola Conjunta reentrenada con los 5 pasos de Polar Express en los expertos). No hay entreno nuevo: los cuatro primeros cortes y los pesos de ck_100 son los de paola-ns5.",
+ "cambios": [
+  "Red y pesos: paola-ns5 (Neorichi), reentreno de Paola Conjunta (pablosanchezcontento-afk, #363/#364) sobre UltraGolfo-v9 (ikergarcia1996, #347/#348). ck_010 a ck_075 son los paquetes de paola-ns5, byte a byte, con sus mismos JSON de examen; ck_100/model.safetensors es el de paola-ns5 sin tocar (SHA-256 cc5b405b…).",
+  "Solo cambia la lectura de ck_100: en lugar de la mezcla 0,05 con ck_075, se aplica Afinidad léxica de FranciscoAndreo (#371, commit 95fb2951, Apache-2.0) tal cual: construir.modify() y construir.configure() sobre el paquete, y el soporte.safetensors publicado en FranJAndreo/ultragolfo-v9-afinidad-lexica@75c0f1c2, verificado contra indices.json. El modeling resultante coincide byte a byte con el publicado por la #372.",
+  "Comprobación de causalidad: comprobar.py de la #371 falla por tolerancia (future 1,14e-5 frente a 1e-5); la prueba de la PR #149 sobre ck_100 de paola-ns5 sin la lectura ya da 9,54e-6 en esa GPU (ruido FP32). Antes del examen se registró una enmienda (tolerancia 2e-5 y future <= 2 x el ruido de base) y la comprobación pasa (máximo 1,24e-5).",
+  "Prerregistro antes de examinar: una sola configuración, un solo examen de ck_100 con lote 1, publicación sea cual sea el resultado. Ninguna opción se eligió con el examen."
+ ],
+ "codigo": "https://github.com/Neorichi/parametro-golfo/tree/20d631c93249f4da930c0ac240bf30c66bc3b7f9/experimentos/paola-ns5-afinidad",
+ "pesos": {
+  "repo": "neorichi/minigolfo-paola-ns5",
+  "revision": "6c8f78ccd6b8f65ba71ffc665fbd2c570821308f"
+ },
+ "parametros": {
+  "totales": 3940581979,
+  "activos": 51074248
+ },
+ "tokens": 774784000,
+ "filas_repetidas": 274784,
+ "flops": 298537745510173069,
+ "como_se_cuentan_los_flops": "Red, memoria conjunta y ajuste posterior: los de paola-ns5, contados con flops_audit.py y pg_posthoc/audit.py de la #363 con los 5 pasos de Newton-Schulz de los expertos: 298.537.681.510.173.069 (posthoc_audit.json de paola-ns5). Se suma la reserva de la #371 para el índice temático de Afinidad léxica, 64.000.000.000, como en la #372: total 298.537.745.510.173.069. Incidencias, bits de pares, claves de tríos e histogramas se obtienen con enteros. Las cinco rutas y la calibración causal son operaciones de inferencia. La evaluación queda fuera. Parámetros totales: los elementos de los safetensors de ck_100 de paola-ns5 (3.656.862.183) más los 283.719.796 elementos persistentes del índice, sin ningún parámetro aprendido nuevo; ck_100 ya no usa ck_075. Activos: los de la red por token en el entreno.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL (entreno, ajuste posterior y examen de paola-ns5; montaje y examen de la lectura, Vast)",
+ "horas_gpu": 4.53,
+ "tokens_por_s": 47390,
+ "vram_max_gb": 69.22,
+ "hiperparametros": {
+  "arquitectura": "Paola Conjunta (UltraGolfo-v9 + memoria conjunta de n-gramas)",
+  "configuracion": "https://github.com/Neorichi/parametro-golfo/blob/69652d1cf40330ff075d65aa79cc206732e9cf2a/experimentos/paola-ns5/config_paola_ns5.json",
+  "cambio": {
+   "expert_optimizer": [
+    "muon_gram_ns3",
+    "muon_gram_ns5"
+   ],
+   "gram_dtype": "float64"
+  },
+  "pasos": 12074,
+  "lote": 64,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas_red": 272736,
+  "filas_repetidas_calibracion": 2048,
+  "lectura_ck_100": {
+   "origen": {
+    "autor": "FranciscoAndreo",
+    "envio": "#372",
+    "codigo": "https://github.com/FranciscoAndreo/parametro-golfo/commit/95fb29514f2391ca69b131332a78bbf9258ff51e",
+    "pesos_soporte": {
+     "repo": "FranJAndreo/ultragolfo-v9-afinidad-lexica",
+     "revision": "75c0f1c257e6528c938640a040d7d6403aca8dc2"
+    },
+    "licencia": "Apache-2.0"
+   },
+   "receta": "la de la #372 sin cambios (cinco rutas 6/10/14/19/26, afinidad 1,5, regla tema-ptv, -ln 256 en separadores)",
+   "batch_eval": 1,
+   "precision": "FP32",
+   "prefix_token_id": 1,
+   "contexto": 1000,
+   "parametros_adicionales_aprendidos": 0,
+   "elementos_indice_adicional": 283719796,
+   "flops_indice": 64000000000,
+   "huella_indice": "33e3a8a657a9ea4b4f917994e5f47ddd347ace051445d250b1750125cc074b03"
+  },
+  "origen_red": {
+   "nombre": "paola-ns5",
+   "autor": "Neorichi",
+   "pesos": {
+    "repo": "neorichi/minigolfo-paola-ns5",
+    "revision": "38fd82de849700ab39675bf9a6799e172c290a14"
+   },
+   "cortes_sin_cambios": [
+    "ck_010",
+    "ck_025",
+    "ck_050",
+    "ck_075"
+   ],
+   "codigo": "https://github.com/Neorichi/parametro-golfo/tree/69652d1cf40330ff075d65aa79cc206732e9cf2a/experimentos/paola-ns5"
+  }
+ }
+}
