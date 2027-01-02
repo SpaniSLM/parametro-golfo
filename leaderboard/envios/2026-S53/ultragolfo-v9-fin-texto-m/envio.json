@@ -1,0 +1,189 @@
+{
+ "nombre": "ultragolfo-v9-fin-texto-m",
+ "autores": [
+  "Neorichi"
+ ],
+ "semana": "2026-S53",
+ "base": "#348",
+ "aporta": "ck_100 de UltraGolfo-v9 (#348): mezcla 0,95/0,05 con su ck_075 (#329) y después ln 256 restado a <bos>/<eos> (#325); sin reentrenar.",
+ "cambios": [
+  "Segundo eslabón sobre ultragolfo-v9-fin-texto (E7V), con base en UltraGolfo-v9 (ikergarcia1996, #347/#348), GolfoUltra v8 con logits bigrama: en ck_100, 0,95·p100 + 0,05·p075 en probabilidad con el ck_075 publicado de UltraGolfo-v9 (#348), del mismo entrenamiento tal cual (la mezcla de llull-v6, Greg3001, #329), y después se restan ln 256 nats a <bos> y <eos> y se renormaliza, la penalización de la #325 (FranciscoAndreo). Por construcción, la penalización no baja ningún token con id >= 2: pasa de p a p/(1 − q·255/256), con q la masa de <bos> y <eos>. Como el examen modela la continuación dentro de un texto y nunca puntúa <bos> ni <eos> (0 de 1.291.570 objetivos), la penalización no baja ningún objetivo del examen. No se reentrena nada. BPB ponderado de 0,927032 (base) a 0,926648.",
+  "ck_100: la salida publicada de la base (p100) se mezcla en probabilidad con la del ck_075 publicado de UltraGolfo-v9 (#348), del mismo entrenamiento (p075, prev__model.safetensors byte a byte y su config en e7_prev_config): log(0,95·p100 + 0,05·p075), en un módulo nuevo (modeling_fin_texto_mezcla.py, subclase de la de E7); después, la penalización. Con e7_mezcla_prev = 0 reproduce el eslabón sin mezcla con el mismo ruido de FP32 que la base contra sí misma.",
+  "ck_100: después de la mezcla, en el mismo forward de modeling_fin_texto_mezcla.py, lp(v) -= ln 256 para v en {0, 1} y lp -= logsumexp(lp), la receta de modeling_fin_texto.py. La penalización no añade parámetros; la mezcla suma los de ck_075 y lee prev__model.safetensors.",
+  "Prerregistro (SHA-256 sellado en la rama sello/e7 del fork a las 16:42:46 UTC del 1-ene) y seis enmiendas selladas igual (16:48:56, 17:05:24, 17:42:10, 17:49:12, 18:39:51 y 19:27:55 UTC). Las cuatro primeras se sellaron antes de conocer ningún resultado de examen de esta línea (la tercera y la cuarta, con el examen x0 ya en marcha desde las 17:39:37 UTC); la quinta (la contingencia sobre UltraGolfo-v9 y su mezcla) y la sexta (una hora de decisión más y la publicación en dos PR), antes de cualquier pasada de red sobre v9, con E7 y E7+M ya examinados. Receta fija, control de la base examinada en la misma máquina (tolerancia 1e-5) y un único examen por configuración, con su regla de envío. El prerregistro y las enmiendas están en la carpeta de la #351 (experimentos/golfo-ultra-fin-texto, commit 5215de6f96fdff0cfc7df74f1197b722cd23b29f).",
+  "Comprobaciones con tokens sintéticos: identidad (α = 0 frente al eslabón sin mezcla), rama frente a la misma cuenta en float64, prueba de la #149 y huella de cada módulo cargado. Control: la base examinada aquí da 0,9270331862, frente a 0,9270320588 en su envío.",
+  "Heredado de la #348, sin cambios: Red propia entrenada desde cero con 16 capas de ancho 576, GQA 6/2 de dimensión 64, SWA-256 por bloques de 128 y una capa global de cada cuatro.",
+  "Heredado de la #348, sin cambios: Por capa hay 768 expertos de ancho 96, diez activos por token y un experto compartido con ancho por capa. Añade memoria léxica, morfología, punteros de inducción, lectura delta, mezcla de salida y cabeza directa de bigramas (DirectBigramLogits).",
+  "Heredado de la #348, sin cambios: Muon (5 pasos, 3 en espacio de Gram para expertos), AdamW por grupos y AdEMAMix en embeddings y cabeza, con lote 64, EMA (0,998), regularización reforzada (lex_wd=0,05, bigram_logit_wd=0,08, dropout 0,10->0,15->0,03) y ponderación progresiva por lengua y fuente. Las filas mantienen el orden oficial al repetir.",
+  "Heredado de la #348, sin cambios: Cada corte indexa únicamente su prefijo de entrenamiento. Los n-gramas de órdenes 3 a 7 y las frases de 4 a 32 tokens respetan los límites de documento (<eos>). Se penalizan pares BPE incompatibles salvo excepciones observadas.",
+  "Heredado de la #348, sin cambios: Solo en ck_100 se interpolan las medias móviles de ck_100 y ck_075 (0,8/0,2), se calibran 23.977 parámetros de compuertas contextuales sobre 2.048 filas repetidas (con exclusión de tramo) y se mezclan seis rutas (rutas6) por probabilidad.",
+  "Heredado de la #348, sin cambios: Envío emparejado con UltraGolfo-v9-Clean (0,932895 BPB, exactamente la misma red neuronal base en una sola pasada sin capa post-hoc ni rutas múltiples). Las filas originales no se redistribuyen: la primera consulta recupera el prefijo del primer fichero oficial y comprueba su SHA-256."
+ ],
+ "codigo": "https://github.com/Neorichi/parametro-golfo/tree/f3f2947072f0f7ca9266e012c3f27de24d62e509/experimentos/ultragolfo-v9-fin-texto",
+ "pesos": {
+  "repo": "neorichi/minigolfo-ultragolfo-v9-fin-texto",
+  "revision": "12250b0588ee5759a672b3803dc64f0aa116c6e3"
+ },
+ "parametros": {
+  "totales": 6312724366,
+  "activos": 51074248
+ },
+ "tokens": 785856000,
+ "filas_repetidas": 285856,
+ "flops": 298505796479252882,
+ "como_se_cuentan_los_flops": "Los que declara la base #348, 298.410.596.479.252.882, más las comprobaciones de este envío, cada pasada cobrada como una fila completa de 1.000 tokens a max(lo medido con torch.utils.flop_counter.FlopCounterMode en GPU FP32; 1,24e12), es decir, 1.240.000.000.000 FLOPs por fila (6 rutas de 1,666e11 en la auditoría del autor más la ruta única de ck_075): comprobaciones del eslabón sin mezcla (E7V): 51 filas a 1,04e12, ya cobradas en E7V: 53.040.000.000.000; identidad (el ck_075 publicado, la mezcla con α = 0 y la mezcla; 2×1.000 y 4×128 tokens sintéticos cada uno): 22.320.000.000.000; prueba de la PR #149 sobre la mezcla (9 filas): 11.160.000.000.000; medida de FLOPs de la mezcla (calentamiento y 1 fila): 2.480.000.000.000; sonda de memoria de la mezcla (calentamiento y 4×1.000): 6.200.000.000.000. Añadido: 95.200.000.000.000. Total 298.505.796.479.252.882 <= 3e17 (cuenta exacta con enteros), y ck_075 sigue por encima del 74,5 %. El examen es inferencia y no se cuenta. Las comprobaciones usan tokens sintéticos, así que `tokens` y `filas_repetidas` son los de la base. Parámetros: los totales de la base más los del ck_075 que se mezcla, como en la #329; los activos son los de la base (activos por token durante el entrenamiento, que no cambia).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 (base #348) y NVIDIA RTX A6000 (comprobaciones y examen de este envío)",
+ "horas_gpu": 4.334,
+ "tokens_por_s": 67878,
+ "vram_max_gb": 67.11,
+ "hiperparametros": {
+  "arquitectura": "UltraGolfo-v9 (GolfoUltra v8 + DirectBigramLogits + capa post-hoc v9)",
+  "capas": 16,
+  "ancho": 576,
+  "contexto": 1000,
+  "atencion": "GQA 6/2 × 64, SWA-256 alineada a bloques de 128, global cada 4 capas, máscara por documento",
+  "expertos": 768,
+  "ancho_experto": 96,
+  "top_k": 10,
+  "experto_compartido_por_capa": [
+   448,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   128,
+   384,
+   640
+  ],
+  "activacion": "splinekan7_w7",
+  "bigram_logits": true,
+  "bigram_gate_bias_init": -2.0,
+  "bigram_logit_lr": 0.004,
+  "bigram_logit_wd": 0.08,
+  "lex_wd": 0.05,
+  "dropout_schedule": [
+   [
+    0.0,
+    0.1,
+    0.0,
+    0.02,
+    0.02
+   ],
+   [
+    0.58,
+    0.1,
+    0.0,
+    0.02,
+    0.02
+   ],
+   [
+    0.58,
+    0.15,
+    0.0,
+    0.03,
+    0.04
+   ],
+   [
+    0.88,
+    0.15,
+    0.0,
+    0.03,
+    0.04
+   ],
+   [
+    1.0,
+    0.03,
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "lote": 64,
+  "microlote": 16,
+  "pasos": 12247,
+  "optimizador": "Muon (5 iteraciones, 3 en espacio de Gram para expertos), AdamW por grupos y AdEMAMix en embeddings y cabeza",
+  "lr_muon": 0.0125,
+  "wd_muon": 0.025,
+  "lr_embeddings": 0.008,
+  "lr_cabeza": 0.0016,
+  "calendario": "wsd_1sqrt",
+  "fraccion_calentamiento": 0.0026,
+  "fraccion_descenso": 0.4,
+  "fraccion_lr_minima": 0.005,
+  "recorte": 1.0,
+  "ema": 0.998,
+  "precision": "BF16 en el entrenamiento de la red, FP32 en calibración y evaluación",
+  "filas_distintas": 500000,
+  "filas_repetidas_red": 283808,
+  "filas_repetidas_calibracion": 2048,
+  "pasos_cortes": [
+   1225,
+   3062,
+   6124,
+   9185,
+   12247
+  ],
+  "prefijo_indice_por_corte": {
+   "ck_010": 78400,
+   "ck_025": 195968,
+   "ck_050": 391936,
+   "ck_075": 500000,
+   "ck_100": 500000
+  },
+  "calibracion": {
+   "receta": {
+    "batch": 2,
+    "lr": 0.004,
+    "weight_decay": 0.01,
+    "clip": 0.1,
+    "ema_update": 0.02,
+    "seed": 101
+   },
+   "intervalo_semiabierto": [
+    283808,
+    285856
+   ],
+   "intervalo_excluido_del_indice": [
+    249600,
+    312000
+   ],
+   "parametros": 23977,
+   "peso_ck_075": 0.2,
+   "rutas": "rutas6",
+   "pesos_rutas": [
+    0.5,
+    0.1,
+    0.1,
+    0.1,
+    0.1,
+    0.1
+   ]
+  },
+  "parametros_aprendidos": 1994857022,
+  "criterio_parametros": "Totales según verificar.py, con índices y búferes persistentes. Activos de matrices por token de la red durante el entrenamiento con top-10. Las compuertas posteriores se cobran aparte.",
+  "alcance_medidas": "Horas GPU (3,21), tokens/s (67.878) y VRAM máxima (67,11 GiB) proceden del resumen de los 783.808.000 tokens de la red en una H200. No se midieron por separado durante el ajuste posterior. El total de tokens y FLOPs sí incluye el ajuste. En este envío, horas_gpu suma además las horas de la RTX A6000 (ver horas_gpu_desglose), y los FLOPs incluyen las comprobaciones.",
+  "envio_emparejado": "UltraGolfo-v9-Clean (0,932895 BPB; misma red neuronal base sin tablas post-hoc, máscara BPE, interpolación ni rutas múltiples)",
+  "configuracion": "experimentos/ultragolfo-v9/config_gu840.json, en el código de la base (https://github.com/ikergarcia1996/parametro-golfo/commit/a06bb93d63ec33ae65574a2a6de17adb14f2cbd1)",
+  "horas_gpu_desglose": {
+   "base #348": 3.21,
+   "ultragolfo-v9-fin-texto-m, 1× NVIDIA RTX A6000 (comprobaciones y exámenes, con el control)": 1.124
+  },
+  "e7_pen_especiales": 5.545177444479562,
+  "e7_ids_penalizados": [
+   0,
+   1
+  ],
+  "e7_mezcla_prev": 0.05,
+  "e7_prev": "ck_075 de Iker/UltraGolfo-v9@f003b871, byte a byte"
+ }
+}
