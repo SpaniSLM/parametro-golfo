@@ -1,0 +1,54 @@
+{
+  "nombre": "golfo-titan-v5-s102",
+  "autores": [
+    "Javipercor"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Golfo-Titán v5 (100 % neural puro, 1,5217 épocas sobre 500.000 filas distintas, semilla 102): MoE-128×160 top-6 sobre alberti-v4 con ortogonalización Polar Express 5+1 polish en 2D y expertos 3D, Cautious WD en AdEMAMix, hashing lowbias32 + tabla morfológica UTF-8 (prev_suf3, pre3, suf2), rama Markov u[t,j] y regularización AntiMem v2 en vuelta 2, logrando 0,9454 BPB (−0,8 mBPB frente a moe128g-ns5).",
+  "cambios": [
+    "Arquitectura base 18L×512 MoE-128×160 top-6 + compartido 576 (alberti-v4 PR #193 de @Iznardo y moe128g-sobre-alberti-v4 / moe128g-ns5 PR #212/#251 de @Neorichi, Apache-2.0): GQA 6/2 (attn_dim=384), VE2, Canon k=8, readout [5,8], backout 12, lex_v6 10×262k×96 + PLE-48, 3 Engrams (L5, L12, post) 6×65k×32, DeltaReadoutV2 y cabeza de inducción.",
+    "Optimizador NorMuonV5 con Polar Express de 5 iteraciones + 1 paso de pulido (6 iteraciones, safety=1,01) tanto en matrices 2D como en expertos MoE 3D (menor error espectral en BF16 que NS-5 a 0 FLOPs extra de 6ND), más Cautious Weight Decay en SafeAdEMAMixOptim.",
+    "Hashing lowbias32 sin colisiones en tablas léxicas/Engram, sustitución de la tabla 8 por la unión morfológica UTF-8 (prev_suf3, pre3, suf2) sin mojibake ByteLevel, añadido de lag-3 y rama 12 de continuación markoviana u[t,j] en la salida.",
+    "Regularización AntiMem v2 acoplada a la vuelta 2 (frac 0,58→0,88 con recocido a 0 en 0,88→1,00): Confidence-Damping (η=0,25), HashKey-Blank (0,10), Topk-Drop (0,12) y rampa wd_pairs (0,025→0,045→0,03), validada previamente en ablación controlada (−3,01 mBPB a 0 FLOPs extra).",
+    "Presupuesto conservador a 11.888 pasos (760.832 filas totales = 500.000 distintas + 260.832 repetidas en orden secuencial, semilla 102) con 2,52 PF de margen bajo el límite de 3e17 FLOPs; evaluación FP32 en los 5 cortes y verificación PR #149 en GPU (future_diff=0,0, batch_diff=2,1e-5, logsumexp_err=2,4e-7)."
+  ],
+  "codigo": "https://github.com/Javipercor/parametro-golfo/commit/70b1011debfdaeda23133ac9b9af7399841e15cf",
+  "pesos": {
+    "repo": "javipercor/minigolfo-golfo-titan-v5-s102",
+    "revision": "caeecc467a0c45b9fb2cae613696c0a4e810fcae"
+  },
+  "parametros": {
+    "totales": 714225558,
+    "activos": 65165078
+  },
+  "tokens": 760832000,
+  "filas_repetidas": 260832,
+  "flops": 297478059749376000,
+  "como_se_cuentan_los_flops": "Auditoría dual verificada en GPU antes del paso 1: 6·N_act·D = 6 × 65.165.078 × 760.832.000 = 2,97478e17 (declarado, máximo conservador <= 3,00e17, +2,52 PF de margen). La auditoría extendida con FlopCounterMode bajo SDPBackend.MATH (sin grouped_mm, restando solo triángulo superior causal en SDPA) + Polar Express 6 en 2D/3D + Canon 6N + ROSA + EMA + hash = 2,91325e17. Buffers persistentes = 631.899 (0,088 % de totales < 0,1 %).",
+  "semilla": 102,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA B200",
+  "horas_gpu": 1.0114,
+  "tokens_por_s": 208955,
+  "vram_max_gb": 66.525,
+  "hiperparametros": {
+    "arquitectura": "GolfoTitanV5ForCausalLM (preset v5_b0_ctrl, 18L×512, GQA 6/2 attn_dim=384, VE2, Canon k=8)",
+    "moe": "128×160 top-6 + shared=576 gated, wRouter balanceo dual por idioma",
+    "memoria_lexica": "lex_v6 10×262144×96 lowbias32 + unión morfológica UTF-8 + PLE-48 + 3 Engrams (L5, L12, post)",
+    "salida": "12 ramas (cabeza LM + DeltaReadoutV2 + inducción + suffix_discount KN 1..16g + continuación Markov u[t,j])",
+    "optimizador": "NorMuonV5 Polar Express 5+1 polish (6 iters, safety=1,01) en 2D y expertos 3D + SafeAdEMAMixOptim Cautious WD",
+    "regularizacion": "Dropout acoplado a época + Domain Annealing 3 fases + AntiMem v2 en vuelta 2 (eta=0,25, hash_blank=0,10, topk_drop=0,12, wd_pairs=0,025->0,045->0,03)",
+    "calendario": "WSD 1-sqrt 40%, lr_matrix=0,0125, lr_floor=0,005, EMA=0,0020",
+    "lote": 64,
+    "microlote": 32,
+    "pasos": 11888,
+    "contexto": 1000,
+    "epocas": 1.5217,
+    "pr149_gpu_fp32": {
+      "future_diff": 0.0,
+      "batch_diff": 2.098e-05,
+      "logsumexp_err": 2.384e-07
+    }
+  }
+}
