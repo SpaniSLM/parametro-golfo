@@ -1,0 +1,72 @@
+{
+  "nombre": "tramontana-ternarizado-jarc",
+  "autores": [
+    "JonAnderRuizColmenares"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Tramontana con proyecciones ternarias STE durante todo el entrenamiento.",
+  "cambios": [
+    "Decoder Tramontana con CanonConv, bigramas y mezcla de generación, copia y sufijos.",
+    "Proyecciones QKV, salida de atención, FFN y cabeza ternarias por fila con STE.",
+    "NorMuon V4 y AdamW, con EMA para la evaluación."
+  ],
+  "codigo": "https://github.com/JonAnderRuizColmenares/parametro-golfo/commit/7db0c0e249bd28af456a20051123a59d1aaa4261",
+  "pesos": {
+    "repo": "JARC97-CL/tramontana-jarc1-minigolfo-s101",
+    "revision": "dcda24a37d68ee68ec76a6ceb69b2a4f3e1b2555"
+  },
+  "parametros": {
+    "totales": 97516759,
+    "activos": 97516759
+  },
+  "tokens": 500000000,
+  "filas_repetidas": 0,
+  "flops": 300000000000000000,
+  "como_se_cuentan_los_flops": "600.000.000 FLOPs por token, según el cómputo configurado del entrenamiento.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA A10G",
+  "horas_gpu": 9.583,
+  "tokens_por_s": 14493,
+  "vram_max_gb": 22.074,
+  "hiperparametros": {
+    "arquitectura": {
+      "class_path": "architecture.tramontana_jarc1:ArquitecturaTramontanaJARC1",
+      "config": {
+        "vocab_size": 16384,
+        "context_length": 1000,
+        "ternarizacion": "tronco_y_salida",
+        "backend_ste": "triton",
+        "kernels_triton": true
+      }
+    },
+    "entrenamiento": {
+      "flops_limit": 300000000000000000,
+      "stop_at_percent": 100,
+      "options": {
+        "parameter_limit": 100000000,
+        "batch_size": 32,
+        "micro_batch_size": 12,
+        "learning_rate": 0.0003,
+        "optimizer": "normuon_v4",
+        "fused_adamw": false,
+        "muon": {
+          "learning_rate": 0.0003,
+          "momentum": 0.95,
+          "weight_decay": 0.01,
+          "ns_steps": 5
+        },
+        "compile_model": false,
+        "compile_blocks": false,
+        "compile_mode": "default",
+        "world_size": 1,
+        "device": "cuda",
+        "precision": "bfloat16",
+        "tf32": false,
+        "flops_per_token": 600000000
+      }
+    }
+  },
+  "metodo_medicion": "Telemetría histórica de Modal de la función train fu-q9QCjWglhBz7HJsFKu4PeZ. Horas GPU integradas en intervalos de 120 segundos; incluye la actividad de la función. VRAM como mayor promedio muestreado, en GB decimales."
+}
