@@ -1,0 +1,135 @@
+{
+  "etapa": "minigolfo",
+  "variante": "doryneon",
+  "modelo": "DoryNeon",
+  "semilla": 101,
+  "parcial": false,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "sha256_parquet": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "parametros": 118845152,
+  "presupuesto": 300000000000000000,
+  "lote": 128,
+  "contexto": 1000,
+  "pasos": 3906,
+  "tokens": 499968000,
+  "flops": 298993044969652224,
+  "flops_6nd": 260634753368064000,
+  "parametros_activos_media": 86883811.68663594,
+  "filas_por_k": {
+    "1": 397376,
+    "3": 32592,
+    "4": 36736,
+    "2": 33264
+  },
+  "cortes": {
+    "ck_010": {
+      "paso": 450,
+      "tokens": 57600000,
+      "flops": 30017146060800000,
+      "flops_6nd": 26142533222400000,
+      "k": 1
+    },
+    "ck_025": {
+      "paso": 1125,
+      "tokens": 144000000,
+      "flops": 75042865152000000,
+      "flops_6nd": 65356333056000000,
+      "k": 1
+    },
+    "ck_050": {
+      "paso": 2249,
+      "tokens": 287872000,
+      "flops": 150019025534976000,
+      "flops_6nd": 130654571593728000,
+      "k": 1
+    },
+    "ck_075": {
+      "paso": 3156,
+      "tokens": 403968000,
+      "flops": 225007716961714176,
+      "flops_6nd": 196052708229120000,
+      "k": 4
+    },
+    "ck_100": {
+      "paso": 3906,
+      "tokens": 499968000,
+      "flops": 298993044969652224,
+      "flops_6nd": 260634753368064000,
+      "k": 4
+    }
+  },
+  "muon_flops_paso": 838336512000,
+  "lr": {
+    "muon": 0.016,
+    "embed": 0.006,
+    "head": 0.002,
+    "experts": 0.0015,
+    "rest": 0.001
+  },
+  "switch": 0.6,
+  "microbatch": 32,
+  "microbatch_loop": 28,
+  "compile": true,
+  "torch": "2.16.0+cu132",
+  "costes": {
+    "k1_cond0": {
+      "active": 75643904,
+      "flops_6nd": 453863424,
+      "gdp": 6881280,
+      "attention": 53775360,
+      "mixing": 61440,
+      "per_token": 514581504,
+      "per_microbatch": 0
+    },
+    "k1_cond1": {
+      "active": 76381184,
+      "flops_6nd": 458287104,
+      "gdp": 6881280,
+      "attention": 53775360,
+      "mixing": 61440,
+      "per_token": 519005184,
+      "per_microbatch": 13811712
+    },
+    "k2_cond1": {
+      "active": 102767616,
+      "flops_6nd": 616605696,
+      "gdp": 10321920,
+      "attention": 72979200,
+      "mixing": 69120,
+      "per_token": 699975936,
+      "per_microbatch": 22364160
+    },
+    "k3_cond1": {
+      "active": 129154048,
+      "flops_6nd": 774924288,
+      "gdp": 13762560,
+      "attention": 92183040,
+      "mixing": 76800,
+      "per_token": 880946688,
+      "per_microbatch": 30916608
+    },
+    "k4_cond1": {
+      "active": 155540480,
+      "flops_6nd": 933242880,
+      "gdp": 17203200,
+      "attention": 111386880,
+      "mixing": 84480,
+      "per_token": 1061917440,
+      "per_microbatch": 39469056
+    }
+  },
+  "sha256_codigo": {
+    "dory2/configuration_dory2.py": "13e10797c61c40f58ccb2bf492b236eb97941ea04dfad8d10966c6e5c3bc288d",
+    "dory2/modeling_dory2.py": "8f0f0407aea3b4130d15b70eeb6803e2113db97ffed9c1ddf093e803b50ebc26",
+    "parametrominigolfo/modeling_doryneon.py": "79fe477ce1f248dc6f93d456da5e1f643e85123e6d7cbf6e9f3a9682edb5684e",
+    "parametrominigolfo/train.py": "c53cdcb123cd541f0835a8462e9304182010d062af0e3c34de5bd5fcc248a615",
+    "parametrominigolfo/budget.py": "b1c97aec24e1c4a581f179871c3cb2f2e12748d9d96928269acf688e723132c8"
+  },
+  "gpu": "NVIDIA H200",
+  "gpus": 1,
+  "segundos": 2187.546,
+  "horas_gpu": 0.607652,
+  "tokens_por_s": 228552,
+  "vram_max_gb": 39.827
+}

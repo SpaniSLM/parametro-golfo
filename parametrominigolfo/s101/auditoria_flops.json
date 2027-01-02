@@ -1,0 +1,116 @@
+{
+  "presupuesto": 300000000000000000,
+  "flops": 298993044969652224,
+  "flops_6nd": 260634753368064000,
+  "margen": 1006955030347776,
+  "fraccion": 0.9966434832321741,
+  "desglose": {
+    "lineales": 228513245921280000,
+    "convoluciones": 170788552704000,
+    "gdp": 4158329978880000,
+    "atencion_local": 22403727360000000,
+    "expertos": 31950718894080000,
+    "mezclas": 32320512000000,
+    "atencion_global": 8489228267520000,
+    "muon": 3274542415872000,
+    "por_microlote": 143067316224
+  },
+  "cortes": {
+    "ck_010": {
+      "paso": 450,
+      "tokens": 57600000,
+      "flops": 30017146060800000,
+      "flops_6nd": 26142533222400000,
+      "k": 1
+    },
+    "ck_025": {
+      "paso": 1125,
+      "tokens": 144000000,
+      "flops": 75042865152000000,
+      "flops_6nd": 65356333056000000,
+      "k": 1
+    },
+    "ck_050": {
+      "paso": 2249,
+      "tokens": 287872000,
+      "flops": 150019025534976000,
+      "flops_6nd": 130654571593728000,
+      "k": 1
+    },
+    "ck_075": {
+      "paso": 3156,
+      "tokens": 403968000,
+      "flops": 225007716961714176,
+      "flops_6nd": 196052708229120000,
+      "k": 4
+    },
+    "ck_100": {
+      "paso": 3906,
+      "tokens": 499968000,
+      "flops": 298993044969652224,
+      "flops_6nd": 260634753368064000,
+      "k": 4
+    }
+  },
+  "primer_paso_mixto": 2700,
+  "filas_por_k": {
+    "1": 397376,
+    "3": 32592,
+    "4": 36736,
+    "2": 33264
+  },
+  "registros_verificados": 162,
+  "ultimo_paso_registrado": 3906,
+  "estado": "completo",
+  "costes_observados": {
+    "k1_cond0": {
+      "lineales": 394598400,
+      "convoluciones": 282624,
+      "gdp": 6881280,
+      "atencion_local": 38400000,
+      "expertos": 58982400,
+      "mezclas": 61440,
+      "atencion_global": 15375360
+    },
+    "k1_cond1": {
+      "lineales": 399022080,
+      "convoluciones": 282624,
+      "gdp": 6881280,
+      "atencion_local": 38400000,
+      "expertos": 58982400,
+      "mezclas": 61440,
+      "atencion_global": 15375360,
+      "por_microlote": 13811712
+    },
+    "k2_cond1": {
+      "lineales": 545402880,
+      "convoluciones": 423936,
+      "gdp": 10321920,
+      "atencion_local": 53760000,
+      "expertos": 70778880,
+      "mezclas": 69120,
+      "atencion_global": 19219200,
+      "por_microlote": 22364160
+    },
+    "k3_cond1": {
+      "lineales": 691783680,
+      "convoluciones": 565248,
+      "gdp": 13762560,
+      "atencion_local": 69120000,
+      "expertos": 82575360,
+      "mezclas": 76800,
+      "atencion_global": 23063040,
+      "por_microlote": 30916608
+    },
+    "k4_cond1": {
+      "lineales": 838164480,
+      "convoluciones": 706560,
+      "gdp": 17203200,
+      "atencion_local": 84480000,
+      "expertos": 94371840,
+      "mezclas": 84480,
+      "atencion_global": 26906880,
+      "por_microlote": 39469056
+    }
+  }
+}
