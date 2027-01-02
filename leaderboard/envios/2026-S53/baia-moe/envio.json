@@ -1,0 +1,43 @@
+{
+ "nombre": "baia-moe",
+ "autores": [
+  "aballano"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Qwen3MoeForCausalLM 100 % nativo sin trust_remote_code (8 expertos SwiGLU top-2, 88,2 M activos / 258,0 M totales) con Muon + AdamW y calendario WSD (1-sqrt) en 1 época estricta (0 filas repetidas).",
+ "cambios": [
+  "Arquitectura Qwen3MoeForCausalLM nativa de Hugging Face (12 capas, d=768, GQA 12/4 con QK-Norm, RMSNorm, RoPE, 8 expertos SwiGLU top-2 con I=1024, embeddings atados, sin trust_remote_code)",
+  "Optimizador Muon (Newton-Schulz de 5 pasos en pesos lineales y expertos) + AdamW en embeddings, normas y router (aux_loss_coef=0,01)",
+  "Calendario WSD con warmup 2 %, fase estable 78 % y decaimiento 1-sqrt en el último 20 % hasta suelo 0,05x"
+ ],
+ "codigo": "https://github.com/aballano/parametro-golfo/commit/029b1f6f8e76aa91f1df63a17b4762463a67bdaa",
+ "pesos": {
+  "repo": "Aballano/baia-moe-minigolfo-s101",
+  "revision": "0a29973e37cb22832d29e6da300559af5ce3d5a9"
+ },
+ "parametros": {
+  "totales": 258044160,
+  "activos": 88174848
+ },
+ "tokens": 499968000,
+ "filas_repetidas": 0,
+ "flops": 264507614429184000,
+ "como_se_cuentan_los_flops": "6 * parametros_activos * tokens (6 * 88.174.848 * 499.968.000 = 2,645e17; 12 capas, d=768, GQA 12/4, 8 expertos SwiGLU top-2, I=1024)",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "AMD Radeon RX 6800 XT",
+ "horas_gpu": 8.71,
+ "tokens_por_s": 15949,
+ "vram_max_gb": 13.44,
+ "hiperparametros": {
+  "arquitectura": "Qwen3MoeForCausalLM (12L, d=768, GQA 12/4, hd=64, QK-Norm, 8 expertos top-2, I=1024, norm_topk_prob=true)",
+  "optimizador": "Muon (lr=0.015, momentum=0.95, wd=0.01, NS=5) + AdamW (emb lr=2e-3, rest lr=1e-3, betas=0.9/0.95)",
+  "calendario": "WSD (warmup 2%, estable 78%, decaimiento 1-sqrt 20%, suelo 0.05x)",
+  "lote": 128,
+  "microbatch": 8,
+  "contexto": 1000,
+  "precision": "float16 + GradScaler (torch.compile, ROCm 7.2)",
+  "router_aux_loss_coef": 0.01
+ }
+}
