@@ -1,0 +1,79 @@
+{
+ "nombre": "lexical-splinekan-v3",
+ "autores": [
+  "EduardGilM"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Lexical SplineKAN v3 combina splines cuadráticas C¹ de 7 nudos por canal FFN en FP32, convolución causal corta, memoria léxica de bigramas/trigramas, copia causal de dos cabezas y Split Q/K/V NorMuon.",
+ "cambios": [
+  "12 capas independientes (ancho 704, 11 cabezas de 64, FFN 2.528) con 30.336 splines cuadráticas C¹ de 7 nudos (0, ±0,6, ±1,5, ±3,0; 273.024 coeficientes en FP32) en lugar de GELU.",
+  "Convolución causal depthwise de 3 posiciones antes de las proyecciones de atención, mezcla de valores con la primera capa (value residuals) y skip residual aprendido desde la entrada.",
+  "Memoria léxica hasheada de 2 tablas de bigramas y 1 de trigramas (131.072 × 96 cada una) sumada a la entrada, con embeddings de entrada y proyección de salida desacoplados.",
+  "Cabeza de copia causal intradocumento de 2 cabezas con temperaturas aprendidas, enrutamiento contextual y máscara por delimitador EOS.",
+  "Optimizador Split Q/K/V NorMuon (5 iteraciones Newton-Schulz, normalización de varianza por filas y cautious decay) + AdamW, lote 64 y 7.729 pasos (494,66 M tokens) dentro de 3 × 10¹⁷ FLOPs."
+ ],
+ "codigo": "https://github.com/cervanteslabs/parametro-golfo/commit/2888fc54d7279209faea0b4ca14270d978c06378",
+ "pesos": {
+  "repo": "EduardGM/lexical-splinekan-v3-minigolfo-s101",
+  "revision": "5f43b39c03adc3f21383fbb375b8fad9bb807425"
+ },
+ "parametros": {
+  "totales": 128094594,
+  "activos": 78812514
+ },
+ "tokens": 494656000,
+ "flops": 299969393369299408,
+ "como_se_cuentan_los_flops": "Contabilidad entera conservadora (kan_v3/audit.py): 2 FLOPs por MAC y factor 3× sobre el pase directo para incluir retropropagación, sin descuentos por precisión. Se cobran las proyecciones de atención, QK y AV como matriz cuadrada completa T², softmax/máscara, RMSNorm/RoPE/residuales, proyecciones FFN, todas las operaciones de las splines de 7 nudos, convolución causal, mezcla residual/valores, memoria de n-gramas, proyecciones/QK/mezcla de copia causal, proyección a vocabulario, entropía cruzada, productos matriciales de Split Q/K/V NorMuon (5 iteraciones Newton-Schulz), escalares de Muon y AdamW, recorte de gradiente y margen auxiliar.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 0.301805,
+ "tokens_por_s": 455275,
+ "vram_max_gb": 38.623,
+ "hiperparametros": {
+  "optimizador": "Split Q/K/V NorMuon + AdamW",
+  "lr": {
+   "normuon": 0.014,
+   "emb": 0.008,
+   "readout": 0.003,
+   "pairs": 0.003,
+   "lex_pointer_gate_router": 0.002,
+   "kan_coeff": 0.003,
+   "norm_local_skip_mix_gain": 0.008
+  },
+  "lote": 64,
+  "pasos": 7729,
+  "contexto": 1000,
+  "capas": 12,
+  "ancho": 704,
+  "cabezas": 11,
+  "ffn": 2528,
+  "kan_nudos": [
+   -3.0,
+   -1.5,
+   -0.6,
+   0.0,
+   0.6,
+   1.5,
+   3.0
+  ],
+  "kan_precision": "FP32",
+  "conv_causal": 3,
+  "tablas_ngram": "2 bigramas + 1 trigrama (131072 x 96)",
+  "cabezas_copia": 2,
+  "precision": "BF16 (splines y pérdida en FP32)",
+  "schedule": "Warmup lineal 75 pasos y caída lineal en el 60 % final hasta el 1,5 % del máximo",
+  "clip_norm": 1.0,
+  "muon_ns_steps": 5,
+  "betas_adamw": [
+   0.9,
+   0.95
+  ]
+ },
+ "pesos_github": {
+  "publicacion": "https://github.com/EduardGilM/parametro-golfo/releases/tag/lexical-splinekan-v3-minigolfo-s101",
+  "revision": "2888fc54d7279209faea0b4ca14270d978c06378",
+  "sha256_archivo_de_sumas": "dd7d436ae1d642a7ce58de8adcb94974a126ade00cf4655b69a7f229971ea2b4"
+ }
+}
