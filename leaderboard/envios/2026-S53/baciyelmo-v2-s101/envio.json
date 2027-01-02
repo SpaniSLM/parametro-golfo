@@ -1,0 +1,247 @@
+{
+ "nombre": "baciyelmo-v2-s101",
+ "autores": [
+  "fj-blanco"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Baciyelmo v2 reconoce frases con una sola aparición y ajusta la confianza en su continuación según los aciertos del prefijo. Mantiene congelados los cinco modelos de la PR #255.",
+ "cambios": [
+  "La referencia formal es el baseline. El punto de partida efectivo es moe128g-ns5-memoria de Neorichi (#255), con Alberti v4 de Iznardo (#193), los expertos de #212 y #251 y la memoria de pablosanchezcontento-afk (#246). Se conservan red, tablas y compuerta de cada corte.",
+  "Se indexan sufijos de 4, 5, 7, 11 y 19 tokens en CPU. El filtro estima si continúa una frase conocida y una mezcla bayesiana lo compara con la predicción léxica. El estado se reinicia por documento o ventana.",
+  "Una corrección suave penaliza pares incompatibles con BPE y un diccionario favorece continuaciones léxicas observadas. No se interpolan cortes ni se optimizan pesos adicionales.",
+  "El desarrollo de v2 usó ventanas del primer fichero posteriores al prefijo de los cortes de 10 % y 50 %. Cada índice se construyó en orden con el prefijo del corte correspondiente. Los cinco modelos se fijaron antes del examen."
+ ],
+ "codigo": "https://github.com/fj-blanco/parametro-golfo/commit/9d825896b40279311fa1a4b6d9f4e6e58d022691",
+ "pesos": {
+  "repo": "fj-blanco/baciyelmo-v2",
+  "revision": "65001e7060dc4255c281f3dfadb1f6f6592c1c2c"
+ },
+ "parametros": {
+  "totales": 1850314803,
+  "activos": 65169054
+ },
+ "tokens": 767042000,
+ "filas_repetidas": 267042,
+ "flops": 299411184023320000,
+ "como_se_cuentan_los_flops": "Se conserva la cifra exacta de entrenamiento de #255, que el ejecutable resumía a seis cifras significativas. Incluye la red de #251 (6ND activo), la inferencia causal sobre las 2.050 filas de ajuste y el ajuste de la compuerta de 4.744 parámetros durante 250 iteraciones de #246. V2 añade cero pasos de optimización. Se declaran aparte la construcción del índice en CPU (firmas, ordenación y conteos enteros de hasta 500 millones de transiciones), la exploración de variantes y la inferencia adicional del filtro, fuera del cómputo de entrenamiento. El total cuenta todos los elementos en los dos safetensors finales, incluidos los búferes enteros. Hay 714.229.534 parámetros entrenables y 535.401.760 elementos enteros nuevos.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL",
+ "horas_gpu": 1.737,
+ "tokens_por_s": 133726.7,
+ "vram_max_gb": 70.94,
+ "hiperparametros": {
+  "origen": {
+   "repo": "neorichi/minigolfo-moe128g-ns5-memoria-s101",
+   "revision": "d4a569d746a5d0ca694b0e073b584227821d7e72"
+  },
+  "codigo_origen": "https://github.com/Neorichi/parametro-golfo/commit/6504bb7bf5acb03fb6b56a3034adf439470ed3aa",
+  "configuracion_heredada": {
+   "capas": 18,
+   "ancho": 512,
+   "attn_dim": 384,
+   "cabezas_q": 6,
+   "cabezas_kv": 2,
+   "head_dim": 64,
+   "value_embeds": 2,
+   "canon_k": 8,
+   "readout_layers": [
+    5,
+    8
+   ],
+   "backout_layer": 12,
+   "capas_moe": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "moe_shared_dim": 576,
+   "moe_shared_gate": true,
+   "moe_experts": 128,
+   "moe_expert_dim": 160,
+   "moe_topk": 6,
+   "moe_balance": "wRouter dual ponderado por idioma desde paso 0 (40/20/20/20 x byte^0.70): bias gamma=0.005 (decay 85%->90%) + aux_loss=0.005",
+   "lex_v6_tables": 10,
+   "lex_v6_buckets": 262144,
+   "lex_v6_dim": 96,
+   "lex_ple_rank": 48,
+   "lex_mid_inject": true,
+   "engram_layers": [
+    5,
+    12,
+    "post"
+   ],
+   "engram_tables": 6,
+   "engram_buckets": 65536,
+   "engram_dim": 32,
+   "engram_signed": true,
+   "morph_dim": 48,
+   "mos_rank": 48,
+   "activacion_ffn": "splinekan7_c1_compartida_por_capa",
+   "unet_per_channel": true,
+   "rosa_capa0_max_order": 16,
+   "rosa_mid_canon": true,
+   "delta_readout_v2": "dim=128, 2 cabezas + W_write contextual",
+   "puntero_cabezas": 4,
+   "puntero_induccion_head3": true,
+   "ramas_salida": 11,
+   "router_copyabstain_mlp": "538 -> 64 -> 11",
+   "contexto": 1000,
+   "filas_distintas": 500000,
+   "filas_repetidas": 267042,
+   "epocas": 1.53,
+   "lote": 64,
+   "micro": 32,
+   "pasos": 11953,
+   "optimizador": "NorMuon-W7 (NS5 2D / NS5 3D en los expertos, antes NS3; CautiousWD=0.025) + Safe Dense-Only AdEMAMix (alpha=3.0, beta3=0.995) + AdamW (wd=0.03 en tablas hash)",
+   "lr_muon": 0.0125,
+   "wd_muon": 0.025,
+   "lr_tokens": 0.008,
+   "lr_pairs": 0.008,
+   "lr_head": 0.0016,
+   "wd_tokens": 0.0,
+   "wd_pairs": 0.03,
+   "wd_head": 0.015,
+   "dropout_schedule": "0->58%: lex/eng=0.08, res/rt=0.02 | 58->88%: lex/eng=0.12, res=0.03, rt=0.04 | 88->100%: anneal -> 0.03/0.0",
+   "schedule": "WSD 1-sqrt",
+   "decay_frac": 0.4,
+   "lr_floor": 0.005,
+   "ema_rate": 0.002,
+   "z_loss": "1e-4 -> 5e-5 en cooldown",
+   "domain_annealing": "3 fases: 0->60% (0.60,0.50,1.60) -> 60->85% (0.90,0.78,4.50) -> 85->100% (0.98,0.90,6.20)",
+   "global_rw_norm": true,
+   "precision": "BF16 (router, logits y eval FP32 determinista)",
+   "preset": "alberti_v4_b_moe128g",
+   "expert_ns_iters": 5,
+   "memoria": "moe128-memoria (PR #246), sin cambios",
+   "memoria_ordenes": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "memoria_min_par": 2,
+   "memoria_entradas_ck100": 600084378,
+   "memoria_compuerta": "MLP 18->64->6 (rasgos: entropía, log-p máx, log(1+t) y por orden: presencia, log(1+B), S/B) + lineal 523->6 sin sesgo, iniciada a 0, sobre rms_norm(x_final) y mix_probs; 4.744 parámetros",
+   "memoria_ajuste": "Adam lr 3e-3, lote completo, 250 iteraciones, semilla 0",
+   "memoria_filas_tablas": {
+    "ck_010": [
+     0,
+     62400
+    ],
+    "ck_025": [
+     0,
+     187200
+    ],
+    "ck_050": [
+     0,
+     374400
+    ],
+    "ck_075": [
+     0,
+     499200
+    ],
+    "ck_100": [
+     0,
+     499200
+    ]
+   },
+   "memoria_filas_ajuste": {
+    "ck_010": [
+     76230,
+     76480
+    ],
+    "ck_025": [
+     190932,
+     191232
+    ],
+    "ck_050": [
+     382164,
+     382464
+    ],
+    "ck_075": [
+     499600,
+     500000
+    ],
+    "ck_100": [
+     499200,
+     500000
+    ]
+   },
+   "memoria_nll_ajuste": {
+    "ck_010": [
+     3.2814,
+     3.2498
+    ],
+    "ck_025": [
+     2.9228,
+     2.8851
+    ],
+    "ck_050": [
+     2.873,
+     2.8451
+    ],
+    "ck_075": [
+     2.3892,
+     2.3635
+    ],
+    "ck_100": [
+     2.4223,
+     2.4031
+    ]
+   }
+  },
+  "mediciones": "GPU, horas, rendimiento y VRAM son los declarados por #255. No incluyen la preparación en CPU ni el examen de v2.",
+  "examen_gpu": "NVIDIA GeForce RTX 3090",
+  "examen_precision": "float32",
+  "contexto": 1000,
+  "lote_examen": 1,
+  "prefix_token_id": 1,
+  "pasos_nuevos": 0,
+  "receta_v2": {
+   "odds": 1.65,
+   "bpe_penalty": 0.00390625,
+   "persistence": 0.94,
+   "prior": [
+    0.5,
+    0.5
+   ],
+   "suffixes": [
+    4,
+    5,
+    7,
+    11,
+    19
+   ],
+   "max_hits": 128
+  },
+  "prefijos_filas": {
+   "10": 76480,
+   "25": 191232,
+   "50": 382464,
+   "75": 500000,
+   "100": 500000
+  },
+  "elementos_enteros_nuevos": 535401760,
+  "bytes_memoria_adicional": 4047989360,
+  "entrenables": 714229534,
+  "evaluador": "432399651af685cd0a3fef36b2c112b7a786bd9f"
+ }
+}
