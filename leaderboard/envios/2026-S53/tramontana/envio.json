@@ -1,0 +1,54 @@
+{
+ "nombre": "tramontana",
+ "autores": [
+  "ArthurOstapenko"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer denso 16L (d=640, GQA-5, sin reponderado) con xIELU, CanonConv, memoria léxica de doble índice sin colisiones, mezcla de salida en 3 ramas (copia + continuación causal 1..4-gram) y NorMuon V4 (1,0289 BPB).",
+ "cambios": [
+  "Profundidad y ancho: 16 capas, d=640, GQA-5 (10Q/5KV), ffn=2560 con activación xIELU.",
+  "Bloque: CanonConv causal (k=4, reset en <eos>), Value Residual, U-Net skips, XSA, Gated Attention y máscara intra-documento.",
+  "Memoria léxica: lag + lag2 y doble tabla coprima de bigramas sin colisiones (65521x32 + 65519x32).",
+  "Cabeza de salida de 3 ramas: generación (z_loss=1e-4, calibración afín) + puntero neuronal con null-key y features de sufijo + continuación causal exacta 1..4-gram sin FLOPs matriciales.",
+  "Optimizador: NorMuon V4 (QKV dividido, v^-0.25, polish de punto fijo, Cautious WD) + AdamW desacoplado (wd=0 en embeddings/bigramas), lote 32, 1-sqrt WSD (25%) y EMA 0.005."
+ ],
+ "codigo": "https://github.com/ArthurOstapenko/parametro-golfo/commit/b42cb26496d2ceb914bff5284b5f1b9d731e8392",
+ "pesos": {
+  "repo": "Mindcraft/tramontana-minigolfo-s101",
+  "revision": "f36ae23d2ff5c7b12a2d8feddaa5028ed2843ba6"
+ },
+ "parametros": {
+  "totales": 97516759,
+  "activos": 97516759
+ },
+ "tokens": 500000000,
+ "flops": 294357547098078125,
+ "como_se_cuentan_los_flops": "Exact causal FlopCounterMode (matrix + causal attention + pointer + NorMuon NS + EMA + lexical indices = 294.36e15) and 6*N_act*D (292.55e15); reporting max(294.36e15) <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA B200",
+ "horas_gpu": 0.6722,
+ "tokens_por_s": 204595.0,
+ "vram_max_gb": 29.11,
+ "hiperparametros": {
+  "layers": 16,
+  "d_model": 640,
+  "kv_heads": 5,
+  "ffn": 2560,
+  "batch": 32,
+  "context_length": 1000,
+  "optimizer": "NorMuon-V4 + AdamW",
+  "lr_muon": 0.01,
+  "decay_shape": "sqrt",
+  "decay_frac": 0.25,
+  "ema_mode": "ema",
+  "ema_rate": 0.005,
+  "lang_alpha": 0.0,
+  "wiki_boost": 1.0,
+  "wiki_tail_boost": 1.0,
+  "dual_bigrams": true,
+  "suffix_branch": true,
+  "canon_conv": true
+ }
+}
