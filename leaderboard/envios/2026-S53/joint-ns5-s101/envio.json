@@ -1,0 +1,59 @@
+{
+ "nombre": "joint-ns5-s101",
+ "autores": [
+  "ploliver"
+ ],
+ "semana": "2026-S53",
+ "base": "#268",
+ "aporta": "Mantiene un mínimo de dropout de memoria de 0,18 en la segunda pasada sobre moe128-memoria-conjunta (#268) con NS-5 en expertos 3D, interpolación 80/20 en ck_100 y frases de Baciyelmo v2 (0,9390 BPB; +0,170 mBPB frente al control emparejado A).",
+ "cambios": [
+  "Newton-Schulz de 5 iteraciones (4+1 de pulido) en los expertos MoE 3D (--expert-ns-iters 5, como en #251).",
+  "Mínimo de 0,18 en el dropout de lex_v6 y Engram desde la primera fila repetida (paso 7.814, bifurcado del mismo estado en el paso 7.813 que el control A; +0,366 mBPB sin I ni P y +0,170 mBPB tras I+P, IC 95 % de documentos [0,089, 0,252] mBPB, semilla 101).",
+  "Interpolación 0,80*EMA_100 + 0,20*EMA_075 en FP32 solo sobre los 714.224.790 pesos entrenables W7 en ck_100 (compuerta ng_* y tablas intactas; #253/#254 y #273/#274).",
+  "Memoria de frases y reglas BPE de Baciyelmo v2 (fj-blanco/baciyelmo-v2@65001e7, #264/#265, #275) en los cinco cortes con evaluación FP32 aislada por fila (ventana de 1.000 tokens); la calibración de prefijo C quedó apagada tras dar +0,1515 mBPB (< 0,20 mBPB) en el cribado previo."
+ ],
+ "codigo": "https://github.com/ploliver/parametro-golfo/commit/1826591264776d5bffc508a92d5be650353fcd7b",
+ "pesos": {
+  "repo": "ploliver/minigolfo-joint-ns5-s101",
+  "revision": "189535de33fcb25a4845097ff82a39918b9be629"
+ },
+ "parametros": {
+  "totales": 1851408231,
+  "activos": 65168926
+ },
+ "tokens": 764992000,
+ "filas_repetidas": 264992,
+ "flops": 299122244374226370,
+ "como_se_cuentan_los_flops": "Máximo entre 6*N_act*D (299.122.242.231.552.000) y la cuenta causal extendida con NS-5 en expertos 3D (289.077.340.945.774.378), más 2.142.674.370 ops FP32 de la interpolación 80/20 en ck_100 (total 299.122.244.374.226.370 <= 3e17, margen 0,293 %). Si se imputara el cribado previo de 2.048 filas sobre #268 ck_050 (+5,12e14), el total sería 299.634.244.374.226.370 <= 3e17. En parametros.totales va el recuento de elementos de ck_100/*.safetensors que mide leaderboard/verificar.py (1.851.408.231 = 714.229.406 pesos entrenables [714.224.790 W7 + 4.616 ng_*] + 599.131 búferes W7 + 601.177.934 elementos de las tablas de conteo R + 535.401.760 elementos de frases y BPE de Baciyelmo v2); los búferes no cuentan como pesos entrenables.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 2.2114,
+ "tokens_por_s": 96092.6,
+ "vram_max_gb": 77.49,
+ "hiperparametros": {
+  "arquitectura": "alberti_v4_b_moe128g (18L, d=512, GQA 6/2 Q=384/KV=128, MoE 128x160 top-6 + shared 576, lex_v6, 3x Engram, CopyAbstain 11 ramas) + compuerta ng_* (4.616 params)",
+  "parametros_aprendidos": 714229406,
+  "buferes_persistentes_w7": 599131,
+  "elementos_tabla_conteos_R": 601177934,
+  "elementos_bufer_frases_ck100": 535401760,
+  "optimizador": "NorMuonW7 (NS-5 2D y NS-5 3D expertos) + Safe Dense-Only AdEMAMix (alpha=3,0, beta3=0,995) + AdamW",
+  "lote": 64,
+  "micro_lote": 32,
+  "pasos": 11953,
+  "filas_distintas": 500000,
+  "contexto": 1000,
+  "ema_rate": 0.002,
+  "ngram_net_w": 0.5,
+  "repeat_memory_dropout_floor": 0.18,
+  "paso_bifurcacion": 7813,
+  "interpolacion_ck100": [
+   0.8,
+   0.2
+  ],
+  "frases_baciyelmo_v2": "fj-blanco/baciyelmo-v2@65001e7060dc4255c281f3dfadb1f6f6592c1c2c",
+  "calibracion_prefijo_C": "apagada (+0,1515 mBPB < 0,20 mBPB en el cribado previo)",
+  "eval_row_isolated": true,
+  "dependencias": "PyTorch 2.10.0 (cu128), transformers 4.57.6, lm_eval 0.4.13, datasets 4.4.2"
+ }
+}
