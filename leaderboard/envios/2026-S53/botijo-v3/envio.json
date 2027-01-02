@@ -1,0 +1,63 @@
+{
+ "nombre": "botijo-v3",
+ "autores": [
+  "albertomartin11"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Botijo v3 parte de Cauce-MoE16 v5 (#108) y lo amplía a coste de cómputo casi igual: 24 expertos en vez de 16, memoria léxica de pareja y trío con doble índice, capas Canon, ponderación por fuente (Wiki 20→45 %) y caída 1−√t; entrenado en 2 × T4 con FP16 sobre las 500.000 primeras filas.",
+ "cambios": [
+  "Arquitectura y optimizador de cauce-moe16-v5 (maarcoscuesta18, #108, Apache-2.0): 12 capas de 768 con GQA 12/4, XSA, puertas, residuo de valor, U-Net, MLP compartido de 768, expertos ReLU² de 576 con top-2, puntero de copia de 4 cabezas, NorMuon V5 + AdamW y media móvil de pesos.",
+  "24 expertos por capa en lugar de 16, con los mismos 2 activos por token: más capacidad sin más cómputo por token (339 M de parámetros totales, 67,6 M activos sin contar las tablas que se indexan).",
+  "Memoria léxica de cuatro tablas × 48 que se indexan: la pareja (t-1, t) con doble índice (131.071 y 131.063, como Brétema v2.1) y el trío (t-2, t-1, t) con doble índice (131.059 y 131.041), en lugar de una tabla hash de pares de 65.536 × 64.",
+  "Capas Canon (convolución causal por canal de 4 posiciones antes de la atención, como alberti o loop-moe16) con pesos que empiezan en cero.",
+  "Pérdida ponderada por fuente: la masa nominal de Wiki sube del 20 al 45 % entre el 60 y el 85 % del recorrido (como Brétema v7). Mismos datos y mismo orden.",
+  "Caída del learning rate en forma 1 − √t en el último cuarto (como cauce-lexico-raiz, #156).",
+  "FP16 con escalado dinámico en T4: si un paso desborda se repite el mismo lote con media escala y esas filas se cuentan en el presupuesto; flujo residual en FP32 y ReLU² acotada en 256."
+ ],
+ "codigo": "https://github.com/albertomartin11/parametro-golfo/tree/01540ff3ed255c8f290024ceb6e76dd714952cf9/botijo3",
+ "pesos": {
+  "repo": "albertomarmar11/botijo-v3-s101",
+  "revision": "db3d9acbfc375d16aefc4493453c084ae4bcb246"
+ },
+ "parametros": {
+  "totales": 338883936,
+  "activos": 67568448
+ },
+ "tokens": 500360000,
+ "filas_repetidas": 360,
+ "flops": 202851291847680000,
+ "como_se_cuentan_los_flops": "6·N_act·D con N_act = 67,568,448 (sin las tablas que se indexan, salvo una fila de cada una; 338,883,936 en total) y D = 500,000,000: 2.0271e+17. Se suman 360 filas ejecutadas de más (prueba de memoria y lotes repetidos por desbordamiento de FP16, declaradas en filas_repetidas): 2.0285e+17. Recuento por operaciones como Cauce (tablas de entrada indexadas, salida completa, atención causal y matriz de copia, Newton–Schulz, media móvil, sufijos y conexiones en U): 2.7768e+17, con las filas de más 2.7785e+17. Desglose: modelo 2.011e+17, router 6.636e+14, puntero 1.280e+15, atencion 2.768e+16, flash_recomputacion 4.613e+15, escalares_modelo 4.031e+15, normuon_ns 3.759e+16, normuon_escalares 5.590e+14, adamw_clip 1.086e+14, ema 1.271e+13, indices 1.552e+12.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "2 × Tesla T4",
+ "horas_gpu": 16.713486631,
+ "tokens_por_s": 16620,
+ "vram_max_gb": 11.430749184,
+ "hiperparametros": {
+  "capas": 12,
+  "ancho": 768,
+  "cabezas_q": 12,
+  "cabezas_kv": 4,
+  "expertos": 24,
+  "top_k": 2,
+  "ancho_experto": 576,
+  "mlp_compartido": 768,
+  "canon": 4,
+  "memoria_lexica": "pareja 131071 + 131063 y trío 131059 + 131041, × 48",
+  "puntero": "4 × 32",
+  "contexto": 1000,
+  "lote": 40,
+  "micro": 4,
+  "pasos": 12500,
+  "filas_distintas": 500000,
+  "filas_repetidas": 360,
+  "optimizador": "NorMuon V5 (lr 0,010, NS 5 tronco / 3 expertos) + AdamW",
+  "calendario": "30 pasos de calentamiento, caída lineal desde el 55 % y 1−√t desde el 75 % hasta 0,03",
+  "ponderacion_fuente": "Wiki 20→45 % entre el 60 y el 85 %",
+  "router": "sesgo γ=0,01 (congelado el último 10 %) + aux 0,01",
+  "ema": "max(1/paso, 0.005)",
+  "precision": "FP16 con escalado dinámico (T4)",
+  "semilla": 101
+ }
+}
