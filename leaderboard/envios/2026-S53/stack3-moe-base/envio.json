@@ -1,0 +1,41 @@
+{
+ "nombre": "stack3-moe-base",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Baseline MoE-16 fino multi-epoch bajo la regla estricta de 500.000 filas (2,00 vueltas exactas secuenciales, 1.000M tokens, 48,8M activos / 188,3M totales): rompe la barrera sub-1,0 con 0,9916 BPB (−0,1772 frente al baseline y −0,0454 frente a nuestro Stack 2 denso #138) y sirve de base limpia para nuestras ablaciones de 1 variable en MoE.",
+ "cambios": [
+  "Arquitectura MoE-16 fina de baja activación (12L d=512 GQA 8/4, 16 expertos top-2 con e_ffn=768 + 1 experto compartido s_ffn=960, F.grouped_mm BF16 y balanceo aux-loss-free por sesgo, 48,82M activos / 188,28M totales), inspirada en los envíos previos del leaderboard (#131 machado, #124 engram-moe, #123 diego, #136 lexical-copy-moe, #111 picaro-v2, #108 cauce-moe16)",
+  "Entrenamiento multi-epoch estricto sobre las primeras 500.000 filas en orden sin barajar: 2,00 vueltas exactas (1.000M tokens, filas_repetidas=500.000, 2,929e17 FLOPs = 97,6% del presupuesto)",
+  "Bloques y cabeza propios reimplementados desde cero integrando ideas probadas en el leaderboard (#81/#82 Tramontana/Pícaro, #48 Cauce Léxico, #67 NorMuon V4, #75–#77 Brétema): CanonConv causal, XSA, atención con puerta, xIELU, Value Embeddings emparejados en U-Net, memoria Dual Coprime BigramHash, salida en 3 ramas (generación + copia por puntero + sufijos 1..4-gramas), ponderación suave progresiva por idioma y NorMuon compilado + AdamW con WSD 1-sqrt y EMA 0,996"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/1e946506dc1d1258193a4ae4902b3f9c6a2c7ae5",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack3-moe-base",
+  "revision": "860bdf3c3af2d9a8ebd2a64fe1d065d4b956d422"
+ },
+ "parametros": {
+  "totales": 188281382,
+  "activos": 48821798
+ },
+ "tokens": 1000000000,
+ "filas_repetidas": 500000,
+ "flops": 292930788000000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 2.033,
+ "tokens_por_s": 136635,
+ "vram_max_gb": 26.66,
+ "hiperparametros": {
+  "arquitectura": "Stack3ForCausalLM 12L d=512 GQA 8Q/4KV (hd=64), 16 expertos top-2 (e_ffn=768) + 1 compartido (s_ffn=960), xIELU, CanonConv, XSA, Gated Attn, VE U-Net (3 pares dim=64), Dual Coprime BigramHash (65521/65519 x 32), 3-branch Copy+Suffix head",
+  "balanceo_moe": "aux-loss-free bias update (gamma=0.002 con decaimiento lineal) + Switch aux_loss_coef=0.005",
+  "optimizador": "NorMuon compilado (lr=0.015, wd=0.01, Polar Express 5 pasos) en matrices 2D del tronco y expertos 3D + AdamW (emb_lr=0.008, head_lr=0.004, scalar_lr=0.01)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 1%), lote=64 (microbatch=32), 15.625 pasos, EMA=0.996",
+  "datos": "Primeras 500.000 filas (shard 0) en orden exacto sin barajar, 2,00 epochs exactas (filas_repetidas=500.000)",
+  "ponderacion_idioma": "rampa lineal 0->1 en 55% inicial hacia [ES 0.84, CA 1.35, GL 1.35, EU 1.45] normalizada por lote"
+ }
+}
