@@ -1,0 +1,79 @@
+{
+ "nombre": "llull-v2",
+ "autores": [
+  "Greg3001"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "machado-eco a 18 capas × 512 con Engram y regularización de las tablas léxicas (dropout 0,1, residual 0,03, wd 0,03) durante 1,5 vueltas: −13,0 mBPB sobre llull",
+ "cambios": [
+  "Código de machado-eco (#165) a 18 capas × 512, atención 512, MoE de 48 expertos × 320 en las 18 capas",
+  "Tablas léxicas lex_v6 de 262.144 × 96 (machado-eco usa 131.072)",
+  "Engram en las capas 5 y 12 (idea de #124)",
+  "Regularización desde el paso 0: dropout léxico 0,1 por tabla, dropout residual 0,03 y weight decay 0,03 en las tablas",
+  "750.000 filas (500.000 distintas, 249.952 repetidas en orden), lote 64, 11.718 pasos"
+ ],
+ "codigo": "https://github.com/Greg3001/parametro-golfo/commit/7ca9955967414847bf27a5d9625dde56765df7be",
+ "pesos": {
+  "repo": "Greg3001/minigolfo-llull-v2-s101",
+  "revision": "40c18682c6ddd73047c2556b998ba0134128663d"
+ },
+ "parametros": {
+  "totales": 621516322,
+  "activos": 57296386
+ },
+ "tokens": 749952000,
+ "filas_repetidas": 249952,
+ "flops": 280869331292665668,
+ "como_se_cuentan_los_flops": "Auditor de machado-eco sin cambios (flops_audit.py): se reporta max(6*N_act*D, recuento causal extendido). 6*N_act*D = 2.5782e+17; causal extendido (modelo y atención 2.6084e+17, Canon 6.635e+14, reserva ROSA 9.60e+13, optimizador 1.9251e+16, EMA 2.185e+13, índices léxicos 3.60e+11) = 2.8087e+17. Total reportado 2.8087e+17 <= 3e17 (margen 6.377 %). Las filas de las tablas léxicas y Engram cuentan como inactivas: cada token lee una por tabla.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 NVL",
+ "horas_gpu": 2.2581,
+ "tokens_por_s": 92022.2,
+ "vram_max_gb": 61.69,
+ "hiperparametros": {
+  "preset": "machado_eco",
+  "override": {
+   "hidden_size": 512,
+   "num_hidden_layers": 18,
+   "attn_dim": 512,
+   "moe_layers": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "moe_expert_dim": 320,
+   "engram_layers": [
+    5,
+    12
+   ],
+   "lex_drop": 0.1,
+   "resid_drop": 0.03,
+   "lex_v4_buckets": 262144
+  },
+  "lote": 64,
+  "pasos": 11718,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "vuelta_a_fila_0": 500000,
+  "optimizador": "normuon_v4+ademamix",
+  "ema_rate": 0.002,
+  "smooth_ramp": true
+ }
+}
