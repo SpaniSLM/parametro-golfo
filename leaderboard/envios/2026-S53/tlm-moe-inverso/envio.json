@@ -1,0 +1,85 @@
+{
+ "nombre": "tlm-moe-inverso",
+ "autores": [
+  "EduardGilM"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Tapered Language Model MoE inverso (arXiv:2606.23670 §2.2 y §4): 16L d=640 con Gated Attention, Canon Conv causal limpia en EOS, NorMuon μP 3D y tapering coseno inverso de expertos (8→24, suma 256, 371,2 M tot / 95,9 M act) que alcanza 1,0443 BPB (−0,1245 frente al baseline y −0,0028 frente a su control uniforme 16×16).",
+ "cambios": [
+  "Arquitectura 16L × 640d con GQA 10/5 (head_dim=64), Gated Attention (puerta sigmoide de salida), proyecciones Q/K/V separadas, RMSNorm + QK-Norm, máscara intra-documento con reset de RoPE en <eos>, Canon Conv1d causal (k=4) limpia en fronteras <eos>, residual aditivo x0 y residual de valores v0 acotado por sigmoide.",
+  "SwiGLU MoE en las 16 capas (1 experto compartido de ancho 640 + top-2 expertos enrutados de ancho 640) con tapering coseno inverso del número de expertos E(l) = [8, 8, 9, 10, 11, 12, 14, 15, 17, 18, 20, 21, 22, 23, 24, 24] (suma exacta 256), motivado por la correlación negativa de novedad por capa medida en Minigolfo (pearson_mlp = −0,924).",
+  "Balanceo dual del router en FP32 (sigmoide top-2 normalizado, bias aux-loss-free con gamma=0,005 y pérdida auxiliar 0,005 por capa).",
+  "Optimizador NorMuon μP 2D/3D (5 iteraciones Newton-Schulz, normalización de varianza por filas con preservación de Frobenius, escalado espectral sqrt(d_out/d_in) y cautious weight decay 0,01) + AdamW para embeddings y auxiliares, calendario WSD 1−√t y EMA 0,99."
+ ],
+ "codigo": "https://github.com/cervanteslabs/parametro-golfo/commit/89583ab30fc59efb8258012c0c9a48df7c1e340a",
+ "pesos": {
+  "repo": "EduardGM/tlm-moe-inverso-minigolfo-s101",
+  "revision": "b6ca2ce3127da76d09075a8d68d8e96e2c07808a"
+ },
+ "parametros": {
+  "totales": 371161758,
+  "activos": 95910558
+ },
+ "tokens": 499968000,
+ "filas_repetidas": 0,
+ "flops": 287713259172864000,
+ "como_se_cuentan_los_flops": "6ND sobre parámetros activos (6 × 95.910.558 × 499.968.000 = 2,877 × 10¹⁷ FLOPs), incluyendo embeddings atados, normas, atención GQA 10/5 con puerta sigmoide, Canon Conv1d k=4, router, experto compartido y top-2 expertos activos SwiGLU; verificado en tlm/flops_audit.py con igualdad exacta de matmuls frente al control uniforme 16×16.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 1.1387,
+ "tokens_por_s": 121964,
+ "vram_max_gb": 39.43,
+ "hiperparametros": {
+  "capas": 16,
+  "ancho": 640,
+  "cabezas": 10,
+  "cabezas_kv": 5,
+  "head_dim": 64,
+  "gated_attention": true,
+  "canon_conv_k": 4,
+  "expertos_por_capa": [
+   8,
+   8,
+   9,
+   10,
+   11,
+   12,
+   14,
+   15,
+   17,
+   18,
+   20,
+   21,
+   22,
+   23,
+   24,
+   24
+  ],
+  "expertos_totales": 256,
+  "moe_top_k": 2,
+  "moe_expert_dim": 640,
+  "moe_shared_dim": 640,
+  "moe_router_act": "sigmoid",
+  "moe_aux_loss_coef": 0.005,
+  "moe_bias_lr": 0.005,
+  "contexto": 1000,
+  "lote": 128,
+  "microbatch": 32,
+  "pasos": 3906,
+  "optimizador": "NorMuon μP 2D/3D + AdamW",
+  "lr_normuon": 0.02,
+  "lr_emb": 0.006,
+  "lr_aux": 0.003,
+  "weight_decay_normuon": 0.01,
+  "betas_adamw": [
+   0.9,
+   0.95
+  ],
+  "schedule": "WSD 1-sqrt(t) (warmup 2%, cooldown 20% hasta 5%)",
+  "ema_decay": 0.99,
+  "recorte": 1.0,
+  "precision": "BF16 (router y pérdida en FP32)"
+ }
+}
