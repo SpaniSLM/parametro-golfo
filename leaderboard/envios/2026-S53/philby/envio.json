@@ -1,0 +1,44 @@
+{
+ "nombre": "philby",
+ "autores": [
+  "xoelrdgz"
+ ],
+ "semana": "2026-S53",
+ "base": "#364",
+ "aporta": "Combina en ck_100 los pesos co-entrenados de paola-conjunta (#364) con la lectura de afinidad léxica de 5 rutas anchas, calibración causal Ridge y soporte.safetensors (#371/#372, FranciscoAndreo) más la mezcla 0,95/0,05 con ck_075 (#329/#355) y −ln 256 único, empaquetado 100 % offline sin descargas de red con los 29 tensores compartidos (tables__ incluido corpus int16) deduplicados en shards <=4 GB.",
+ "cambios": [
+  "Sin reentrenar ningún peso neuronal ni añadir filas repetidas: se parte de los cinco cortes publicados de paola-conjunta (#364, pablosanchezcontento-afk, sobre UltraGolfo-v9 #347/#348 de ikergarcia1996); ck_010..ck_075 se heredan intactos.",
+  "En ck_100 se aplica la lectura causal de afinidad léxica (#371/#372, FranciscoAndreo): 5 rutas anchas k=(6,10,14,19,26) con gain=(1,125, 1,125, 1,125, 1,25, 1,25) mezcladas antes de las compuertas (early=True), calibración causal Ridge sobre errores pasados (coeff=1,5,1,5,1,5) y soporte.safetensors (1,095 GB, conteo determinista sobre las 500.000 filas de train-00000-of-00004.parquet, SHA-256 verificado).",
+  "La mezcla en probabilidad 0,95·p100 + 0,05·p075 con ck_075 (1 ruta) se aplica antes de with_lexical, de modo que la penalización −ln 256 sobre <bos>/<eos> (#325) se aplica exactamente una vez y sin doble penalización.",
+  "Empaquetado 100 % offline y blindado estilo #329: se eliminan restore_prefix(), hf_hub_download, cached_file, mkdtemp y os.symlink; se incrusta corpus (int16[500500000], 1,001 GB) y se deduplican los 29 tensores compartidos idénticos entre ck_100 y ck_075 en tables__ (shards <=3,95 GB, 23,60 GB totales en disco, 1 único lookup por fila, carga streaming tensor a tensor y modo 24 GB verificado a 17,79 GB pico con cpu_table_diff=0.0)."
+ ],
+ "codigo": "https://github.com/xoelrdgz/parametro-golfo/commit/db000db8c77c514adcc3393f5550b77678edce07",
+ "pesos": {
+  "repo": "xoelrdgz/minigolfo-philby",
+  "revision": "32b3de11cbd2921b022e0b4c93910121396dee4c"
+ },
+ "parametros": {
+  "totales": 5935926425,
+  "activos": 51074248
+ },
+ "tokens": 785856000,
+ "filas_repetidas": 285856,
+ "flops": 298534397301560188,
+ "como_se_cuentan_los_flops": "FLOPs heredados exactos de paola-conjunta (#364, 298.534.333.301.560.188: entreno de red con memoria conjunta + ajuste posterior v9 auditado) más la reserva conservadora de construcción de tema_orden.py para soporte.safetensors (#371, V^2*192 + V*24*64 = 51.564.773.376, redondeada al alza a 64.000.000.000 FLOPs). Total: 298.534.397.301.560.188 FLOPs (1,4656 PF libres bajo 3e17). La construcción entera de índices y el empaquetado offline no añaden FLOPs de entrenamiento; la evaluación queda fuera. Parámetros totales: conteo exacto con safe_open sobre todos los *.safetensors de ck_100 (final__ 1.995.344.446 + prev__ 1.995.344.446 + tables__ compartido con corpus int16 1.661.517.737 + soporte.safetensors 283.719.796 = 5.935.926.425). Activos: los de la red por token en entrenamiento (51.074.248).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA A100-SXM4-40GB (empaquetado, verificación offline/24GB y evaluación v1.2; entrenamiento heredado de #364)",
+ "horas_gpu": 2.86,
+ "tokens_por_s": 76181,
+ "vram_max_gb": 24.32,
+ "hiperparametros": {
+  "arquitectura": "Paola-Conjunta (#364 sobre UltraGolfo-v9 #348) + lectura Afinidad Léxica (#371) + empaquetado offline deduplicado tables__",
+  "rutas_ck100": "w_gain k=(6,10,14,19,26), gain=(1.125,1.125,1.125,1.25,1.25), early=True",
+  "calibracion_causal_ridge": {"coeff": [1.5, 1.5, 1.5], "escalas": [0.05, 0.25, 0.5], "ridges": [5.0, 3.0, 2.0]},
+  "evidencia_lexica": "tema-ptv (p=0.4, t=0.15, v=0.075, tema=0.075) desde soporte.safetensors (500.000 filas)",
+  "mezcla_ck075": 0.05,
+  "penalizacion_bos_eos_nats": 5.545177444479562,
+  "empaquetado_offline": {"tablas_compartidas": 29, "corpus_embebido": true, "shards_max_gb": 3.95, "vram_modo_24gb_gb": 17.79},
+  "verificacion_offline": {"future_diff": 0.0, "eos_diff": 0.0, "batch_diff": 0.0, "cpu_table_diff": 0.0, "lse_err": 2.98e-7}
+ }
+}
