@@ -1,0 +1,81 @@
+{
+ "nombre": "golfo-titan-v5-memoria-v31-s102",
+ "autores": [
+  "Javipercor"
+ ],
+ "semana": "2026-S53",
+ "base": "#277",
+ "aporta": "Memoria Exacta v3.1 sobre golfo-titan-v5-memoria-v21-s102 (PR #277): corrección BPE, continuaciones léxicas, frases singleton, filtro bayesiano causal, DFA UTF-8 RFC 3629 e interpolación 80/20 en ck_100, alcanzando 0,9408 BPB (−2,121061 mBPB exactos frente a #277) con 5/5 cortes oficiales FP32.",
+ "cambios": [
+  "Base golfo-titan-v5-memoria-v21-s102 (PR #277, 0,942871580840 BPB exacto). ck_010, ck_025, ck_050 y ck_075 conservan los pesos neuronales de v2.1; solo ck_100 aplica 0,8·W(ck_100)+0,2·W(ck_075) sobre 453 tensores flotantes (714.260.630 elementos).",
+  "Memoria Exacta v3: 8.840.096 pares BPE imposibles certificados, continuaciones léxicas y índice jerárquico de frases singleton de 4, 5, 7, 11 y 19 tokens. En ck_075/ck_100 contiene 495.375.439 registros y 6.422.737 aristas, construidos solo con los prefijos oficiales ya vistos y con un máximo de 500.000 filas distintas.",
+  "Filtro de persistencia con mezcla bayesiana protegida y causal, más autómata powerset DFA UTF-8 RFC 3629 de 12 estados. Atribuciones Apache-2.0 en investigacion/v5/NOTICE a @fj-blanco (PR #253/#254/#264/#265), @ArthurOstapenko (PR #280/#281) y @VictorUceda (PR #273/#274), además de las atribuciones heredadas de v5/v2.1.",
+  "Empaquetado autocontenido de los cinco cortes en dos shards safetensors con model.safetensors.index.json, código modeling_v5_memv3.py y tokenizador oficial. Evaluación oficial lm_eval==0.4.13 y transformers==4.57.6 en FP32, lote 8, prefix_token_id=1, trust_remote_code=True y max_length=1000; el test CPU verifica future_diff=0,0, independencia de lote y normalización."
+ ],
+ "codigo": "https://github.com/Javipercor/parametro-golfo/commit/72244f29fca7d450f7f17da436e680306775778e",
+ "pesos": {
+  "repo": "javipercor/minigolfo-golfo-titan-v5-memoria-v31-s102",
+  "revision": "efabe000a085769e7def802575b10167d9f2b44d"
+ },
+ "parametros": {
+  "totales": 1986797205,
+  "activos": 65182139
+ },
+ "tokens": 763936000,
+ "filas_repetidas": 263936,
+ "flops": 298179831350000000,
+ "como_se_cuentan_los_flops": "Se conservan los 2,9817983135e17 FLOPs auditados de v2.1 (PR #277): 2,97478059749376e17 de la red base + 4,47514e14 de forwards FitSet + 2,54258e14 de ajuste compuerta contando los cuatro pliegues CV-4 y el refit. v3.1 no entrena parámetros nuevos ni realiza pasos adicionales: los índices y el DFA son estructuras enteras/causales de inferencia. La interpolación de ck_100 es post-procesado único de pesos ya entrenados (2.142.781.890 operaciones flotantes), no reentrenamiento. Total declarado 2,9817983135e17 <= 3,00e17 (+1,82016865 PF). Parámetros totales de ck_100: 1.451.002.229 elementos de v2.1 + 535.794.976 buffers v3 = 1.986.797.205; activos sin cambios: 65.182.139.",
+ "semilla": 102,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA B200 (entrenamiento y ajuste v2.1) + NVIDIA GB10 (construcción, verificación y evaluación v3.1)",
+ "horas_gpu": 3.5309333252974993,
+ "tokens_por_s": 208955,
+ "vram_max_gb": 66.525,
+ "hiperparametros": {
+  "red_base": "golfo-titan-v5-memoria-v21-s102 (PR #277), 18L×512 MoE-128×160 top-6, semilla 102, contexto 1000",
+  "memoria_v3": {
+   "bpe_pares_imposibles": 8840096,
+   "frases_tokens": [4, 5, 7, 11, 19],
+   "registros_ck075_ck100": 495375439,
+   "aristas_ck075_ck100": 6422737,
+   "bpe_pen": 0.00390625,
+   "lex_boost": 1.65,
+   "stay": 0.94,
+   "utf8_states": 12,
+   "utf8_unknown": 11
+  },
+  "interpolacion_ck100": {
+   "alpha_ck100": 0.8,
+   "alpha_ck075": 0.2,
+   "tensores": 453,
+   "elementos": 714260630,
+   "operaciones_flotantes": 2142781890
+  },
+  "evaluacion_oficial": {
+   "lm_eval": "0.4.13",
+   "transformers": "4.57.6",
+   "dtype": "float32",
+   "batch_size": 8,
+   "prefix_token_id": 1,
+   "trust_remote_code": true,
+   "max_length": 1000,
+   "segundos_por_corte": {
+    "ck_010": 1399.7416795739991,
+    "ck_025": 1423.089496104003,
+    "ck_050": 1467.0597487069972,
+    "ck_075": 1463.143876324997,
+    "ck_100": 1454.5954383610006
+   }
+  },
+  "horas_gpu_desglose": "1,498 h declaradas en PR #277 + 7.207,630239070997 s de las cinco evaluaciones v3.1 + 110,929732 s medidos entre empaquetado e inicio de evaluación de ck_100 (verificación y carga inicial) = 3,5309333252974993 h. Construcción de índices e interpolación en CPU no computadas como horas GPU.",
+  "tokens_por_s_y_vram": "208955 tokens/s y 66,525 GB máximos heredados del entrenamiento/ajuste B200 de v5/v2.1; v3.1 no realiza entrenamiento nuevo.",
+  "verificacion_codigo": "test_memoria_v3.py en CPU: future_diff=0,0, batch_diff<1e-4 y logsumexp_err<1e-5. El commit 72244f29fca7d450f7f17da436e680306775778e reproduce byte a byte modeling_v5_memv3.py, SHA-256 2e3559bb5001cead8bd03a60662f2d412348fdfa9d38940a34d2ca5a6f2ccdcc.",
+  "numel_safetensors_por_corte": {
+   "ck_010": 930042606,
+   "ck_025": 1206591549,
+   "ck_050": 1680909694,
+   "ck_075": 1986797205,
+   "ck_100": 1986797205
+  }
+ }
+}
