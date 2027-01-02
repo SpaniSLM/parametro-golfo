@@ -1,0 +1,71 @@
+{
+ "nombre": "baciyelmo-s101",
+ "autores": [
+  "fj-blanco"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Un posterior causal adapta la confianza en la memoria de moe128-memoria (#246) durante cada ventana. El último corte interpola dos estados de la misma trayectoria.",
+ "cambios": [
+  "Alberti v4 de Iznardo (#193), MoE-128 de Neorichi (#212) y memoria de órdenes 3 a 7 de pablosanchezcontento-afk (#246). Se reutilizan los cinco cortes publicados por #246.",
+  "Seis escalas de confianza en la memoria comparten una pasada. La evidencia de cada pieza solo modifica las predicciones posteriores.",
+  "Solo al cierre se interpolan en FP32 los parámetros neuronales del 100 % y del 75 %. Se conservan compuerta, tablas y buffers finales. No hay entrenamiento adicional.",
+  "Para comparar variantes se consultaron ventanas de desarrollo del segundo fichero sin actualizar parámetros ni tablas. Se solicita revisión de admisibilidad. El examen se reservó para la receta fijada."
+ ],
+ "codigo": "https://github.com/fj-blanco/parametro-golfo/commit/216065a9d0a68a3116362917ff557da2500f0bbb",
+ "pesos": {
+  "repo": "fj-blanco/baciyelmo",
+  "revision": "7035a36d62bc5338c9d37ddfd3c0749ba08f3286"
+ },
+ "parametros": {
+  "totales": 714229534,
+  "activos": 65169054
+ },
+ "tokens": 767042000,
+ "filas_repetidas": 267042,
+ "flops": 299411186165994370,
+ "como_se_cuentan_los_flops": "Estimación heredada de #212 (299101055013120000 FLOPs, máximo entre 6ND activo y auditoría) y #246 (295541210200000 de inferencia causal sobre 2050 filas y 14587800000000 de ajuste de compuertas con Adam). Baciyelmo añade 2142674370 FLOPs (dos productos y una suma por parámetro de la red). Se excluyen recuentos enteros, exploración de variantes y evaluación. El posterior solo se calcula en inferencia.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL (entrenamiento de #212 únicamente)",
+ "horas_gpu": 1.574,
+ "tokens_por_s": 135005.4,
+ "vram_max_gb": 70.94,
+ "hiperparametros": {
+  "mediciones": "Horas, velocidad y VRAM heredadas de #212. No incluyen ajuste de #246, interpolación ni examen.",
+  "examen_gpu": "NVIDIA GeForce RTX 3090",
+  "ventana": 1000,
+  "capas": 18,
+  "ancho": 512,
+  "expertos": 128,
+  "top_k": 6,
+  "lote_origen": 64,
+  "pasos_origen": 11953,
+  "optimizador_origen": "NorMuon-W7, AdEMAMix y AdamW según #212",
+  "lr_muon_origen": 0.0125,
+  "compuerta": "Adam, 250 pasos por corte, lote completo. Se reutilizan los pesos de #246.",
+  "fuente": "Pablosc528/minigolfo-moe128-memoria-s101",
+  "revision_fuente": "e735b776d6123bafcce1345a527b55a61cc06d40",
+  "multiplicadores": [
+   0,
+   1,
+   2,
+   4,
+   8,
+   16
+  ],
+  "prior": [
+   0.1,
+   0.5,
+   0.1,
+   0.1,
+   0.1,
+   0.1
+  ],
+  "interpolacion_final": {
+   "ck_100": 0.8,
+   "ck_075": 0.2
+  },
+  "pasos_nuevos": 0
+ }
+}
