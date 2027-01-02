@@ -1,0 +1,58 @@
+=== ejecución: ck_010
+[     39s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[     54s]   empaquetado ck_010 {"sha_red": "2b266501499118085ac3c38d2425f8453705c41e04d95e8ffe9d6ba915f5c1b7", "elementos": 890245988, "parametros": 714229406, "sha_empaquetado": "72eacf500902a663f30febfc381371dd85ba19bb9d2adb0853cd2128e5fe021f"}
+[     59s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 3.473352323535295e-07, "causal": 0.0, "despues": 0.956766116007932, "suma1_fila": 4.003632587679107e-07, "nll_sin_frases": [3.2983970642089844, 3.586205244064331], "nll_con_frases": [0.09127654135227203, 0.13730917870998383]}
+[     59s]   VRAM máx GB 7.79
+[     68s] SUBIDO ck_010 en 9s; revisión 3db4409d0c515aa6f90ea1852b18fcf53635996f
+[    935s] RESULTADO ck_010 {"es": 1.055287682251033, "ca": 1.1779827898260296, "gl": 1.23047472451918, "eu": 1.3412563368507235, "ponderado": 1.1720578431396, "segundos": 867}
+[    935s] SUBIDO ck_010 en 0s; revisión 3c331405d202f3e4134512bc2705397885690651
+=== ejecución: ck_025
+[     36s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[     60s]   empaquetado ck_025 {"sha_red": "0dba956abf570803d204ded077424be0d546ab4c49a897dc9e924d102742db09", "elementos": 1149492190, "parametros": 714229406, "sha_empaquetado": "aa05d3a62bc1f6b852bb76d43efa3b4974e916f2886ffebe4545986b79472849"}
+[     66s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 2.484592558360532e-07, "causal": 3.3963101330868745e-10, "despues": 0.9594996219199962, "suma1_fila": 5.328362477907689e-07, "nll_sin_frases": [2.9999592304229736, 3.293487787246704], "nll_con_frases": [0.10078754276037216, 0.14883768558502197]}
+[     66s]   VRAM máx GB 9.41
+[     77s] SUBIDO ck_025 en 11s; revisión 77828ce9f797b1e0db1b8bc64d090b19b4da1551
+[    894s] RESULTADO ck_025 {"es": 0.9453080868115465, "ca": 1.0443466484824355, "gl": 1.1001514912012376, "eu": 1.1945158323637046, "ponderado": 1.0459260291340942, "segundos": 816}
+[    894s] SUBIDO ck_025 en 0s; revisión 63a24ff95ef2fc0ed55195b750ae0498784b4933
+=== ejecución: ck_050
+[     36s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[     77s]   empaquetado ck_050 {"sha_red": "407eceb65a1bc4a715fbbfc8673bd7bb091c31872f0abbb6d9d77e8ab049f581", "elementos": 1572627455, "parametros": 714229406, "sha_empaquetado": "809ce4229be3be7e4f7f3f7f89c6a3a366a1d0a43cd0b4fce5aa703667f5b635"}
+[     85s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 3.3325267079220566e-07, "causal": 4.6540189161271145e-10, "despues": 0.8683090280086123, "suma1_fila": 4.6770259110040513e-07, "nll_sin_frases": [2.857093095779419, 3.1800732612609863], "nll_con_frases": [0.11129602044820786, 0.17055682837963104]}
+[     85s]   VRAM máx GB 12.06
+[    102s] SUBIDO ck_050 en 16s; revisión b165dd70cdf4da6a0cf35ccf02223263db05a9b2
+[    923s] RESULTADO ck_050 {"es": 0.8966356148385594, "ca": 0.9830919511707349, "gl": 1.0393073769773977, "eu": 1.123110954468919, "ponderado": 0.9877563024588343, "segundos": 821}
+[    923s] SUBIDO ck_050 en 0s; revisión 0f111aa742e98d94c46870b5d8d423490cd059db
+=== ejecución: ck_075
+[     36s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[     90s]   empaquetado ck_075 {"sha_red": "429f249eb6cb33f9651a45a758637cce11085d4a65aab6efbf51cb9d1130ad27", "elementos": 1851408231, "parametros": 714229406, "sha_empaquetado": "146cb594e06cb62081949876fbf61dd8ed57f27e7332cf6df851c8ca8bb8b631"}
+[     98s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 3.6274230985622324e-07, "causal": 7.154705576909934e-11, "despues": 0.7977975376223139, "suma1_fila": 4.1691170993285454e-07, "nll_sin_frases": [2.6639347076416016, 2.981520175933838], "nll_con_frases": [0.11850838363170624, 0.18540051579475403]}
+[     98s]   VRAM máx GB 13.79
+[    106s] ERROR al subir, intento 1 HfHubHTTPError('\n\n403 Forbidden: Private storage limit reached for user victorucd, please upgrade your plan to increase your private storage limit.\nCannot access content at: https://huggingface.co/victorucd/minigolfo-ns5-conjunta-frases-s101.git/info/lfs/objects/batch.\nMake sure your token has the correct permissions.')
+[    133s] ERROR al subir, intento 2 HfHubHTTPError('\n\n403 Forbidden: Private storage limit reached for user victorucd, please upgrade your plan to increase your private storage limit.\nCannot access content at: https://huggingface.co/victorucd/minigolfo-ns5-conjunta-frases-s101.git/info/lfs/objects/batch.\nMake sure your token has the correct permissions.')
+[    160s] ERROR al subir, intento 3 HfHubHTTPError('\n\n403 Forbidden: Private storage limit reached for user victorucd, please upgrade your plan to increase your private storage limit.\nCannot access content at: https://huggingface.co/victorucd/minigolfo-ns5-conjunta-frases-s101.git/info/lfs/objects/batch.\nMake sure your token has the correct permissions.')
+[   1002s] RESULTADO ck_075 {"es": 0.8722817373810429, "ca": 0.9506157115465118, "gl": 1.0057001933745282, "eu": 1.0842838651834164, "ponderado": 0.9570326489733084, "segundos": 822}
+[   1003s] SUBIDO ck_075 en 0s; revisión 9e3e2e5c06b13c24d76db837089af1a1f44873d4
+AssertionError: ['ck_075']
+=== ejecución: ck_100
+[     36s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[    101s]   empaquetado ck_100 {"sha_red": "fbd4533b246701af304c4036802c524bb8e598e3444d513191b0f40a219ae2bc", "sha_red_075": "429f249eb6cb33f9651a45a758637cce11085d4a65aab6efbf51cb9d1130ad27", "parametros_interpolados": 714229406, "elementos": 1851408231, "parametros": 714229406, "sha_empaquetado": "2f621384d6af5080c8ae06436bf57e3be195248512574ea196a39ce5c47b5e0c"}
+[    109s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 2.889657630955611e-07, "causal": 1.1298817443727155e-09, "despues": 0.7959417416675943, "suma1_fila": 4.199300853713339e-07, "nll_sin_frases": [2.6600914001464844, 2.976339101791382], "nll_con_frases": [0.11868323385715485, 0.18464092910289764]}
+[    109s]   VRAM máx GB 13.79
+[    117s] ERROR al subir, intento 1 HfHubHTTPError('\n\n403 Forbidden: Private storage limit reached for user victorucd, please upgrade your plan to increase your private storage limit.\nCannot access content at: https://huggingface.co/victorucd/minigolfo-ns5-conjunta-frases-s101.git/info/lfs/objects/batch.\nMake sure your token has the correct permissions.')
+[    144s] ERROR al subir, intento 2 HfHubHTTPError('\n\n403 Forbidden: Private storage limit reached for user victorucd, please upgrade your plan to increase your private storage limit.\nCannot access content at: https://huggingface.co/victorucd/minigolfo-ns5-conjunta-frases-s101.git/info/lfs/objects/batch.\nMake sure your token has the correct permissions.')
+[    171s] ERROR al subir, intento 3 HfHubHTTPError('\n\n403 Forbidden: Private storage limit reached for user victorucd, please upgrade your plan to increase your private storage limit.\nCannot access content at: https://huggingface.co/victorucd/minigolfo-ns5-conjunta-frases-s101.git/info/lfs/objects/batch.\nMake sure your token has the correct permissions.')
+[   1015s] RESULTADO ck_100 {"es": 0.8583972214578945, "ca": 0.9309471397422898, "gl": 0.9872456681566405, "eu": 1.0622191321207166, "ponderado": 0.9394412765870872, "segundos": 823}
+[   1015s] SUBIDO ck_100 en 0s; revisión 205a918ec3a42f6faf3a82c97e7d079ef62c4f43
+AssertionError: ['ck_100']
+=== ejecución: ck_075
+[     41s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[     74s]   empaquetado ck_075 {"sha_red": "429f249eb6cb33f9651a45a758637cce11085d4a65aab6efbf51cb9d1130ad27", "elementos": 1851408231, "parametros": 714229406, "sha_empaquetado": "146cb594e06cb62081949876fbf61dd8ed57f27e7332cf6df851c8ca8bb8b631"}
+[     82s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 3.6274230985622324e-07, "causal": 1.309529421749181e-09, "despues": 0.7977975376223139, "suma1_fila": 4.1691170993285454e-07, "nll_sin_frases": [2.6639347076416016, 2.981520175933838], "nll_con_frases": [0.11850838363170624, 0.18540051579475403]}
+[     82s]   VRAM máx GB 13.79
+[    103s] SUBIDO ck_075 en 20s; revisión be4c333f9c0f2849c89396bf3427f4ec7a975ab5
+=== ejecución: ck_100
+[     43s] código montado: 95402 bytes, sha 8f3cf5c558445474
+[     97s]   empaquetado ck_100 {"sha_red": "fbd4533b246701af304c4036802c524bb8e598e3444d513191b0f40a219ae2bc", "sha_red_075": "429f249eb6cb33f9651a45a758637cce11085d4a65aab6efbf51cb9d1130ad27", "parametros_interpolados": 714229406, "elementos": 1851408231, "parametros": 714229406, "sha_empaquetado": "2f621384d6af5080c8ae06436bf57e3be195248512574ea196a39ce5c47b5e0c"}
+[    106s] comprobaciones {"forma": [1, 1000, 16384], "finito": true, "suma1": 2.889657630955611e-07, "causal": 1.1298817443727155e-09, "despues": 0.7959417416675943, "suma1_fila": 4.199300853713339e-07, "nll_sin_frases": [2.6600914001464844, 2.976339101791382], "nll_con_frases": [0.11868323385715485, 0.18464092910289764]}
+[    106s]   VRAM máx GB 13.79
+[    132s] SUBIDO ck_100 en 26s; revisión 918f1f14499a79e2e69e092d78634686d549fd69

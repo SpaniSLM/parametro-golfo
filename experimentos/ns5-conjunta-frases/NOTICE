@@ -1,0 +1,22 @@
+minigolfo-ns5-conjunta-frases: apilado sin entrenamiento sobre pesos y código de terceros (Apache License 2.0).
+
+Esta obra deriva de:
+1. moe128g-ns5-memoria-conjunta, de Neorichi (PR #285/#286 de cervanteslabs/parametro-golfo): red entrenada desde
+   cero junto a una memoria de conteos de n-gramas, con 5 iteraciones de Newton-Schulz en los expertos.
+   Pesos: https://huggingface.co/neorichi/minigolfo-moe128g-ns5-memoria-conjunta-s101
+   (revisión 44546f16ef2664582599a01b0c390b3bc9e58897)
+2. moe128-memoria-conjunta, de pablosanchezcontento-afk (PR #267/#268): la memoria conjunta, su compuerta, sus
+   tablas y su código. moe128-sobre-alberti-v4, de Neorichi (PR #212), y alberti-v4, de Iznardo (PR #193), en los que
+   se basa la red.
+3. Baciyelmo v2, de fj-blanco (PR #264/#265): índice de frases (tensores br_*) y código de la memoria de frases.
+   Pesos: https://huggingface.co/fj-blanco/baciyelmo-v2 (revisión 65001e7060dc4255c281f3dfadb1f6f6592c1c2c)
+4. Baciyelmo, de fj-blanco (PR #253/#254): idea de interpolar los dos últimos cortes.
+5. Mega-Fusion NS5, de EduardGilM (PR #275/#276): primera combinación publicada de memoria de n-gramas, memoria de
+   frases e interpolación de cortes (sobre otra red). La PR #287 de Neorichi interpola estos mismos cortes.
+
+Qué se ha cambiado:
+- modeling_w7ngjf.py = modeling_w7ngj.py de moe128-memoria-conjunta (el mismo fichero en la PR #285), sin cambios salvo un
+  comentario acortado, + el bloque de la memoria de frases de
+  modeling_baciyelmo_real.py de Baciyelmo v2, sin cambios + dos clases nuevas que los unen.
+- model.safetensors = tensores de moe128g-ns5-memoria-conjunta (parámetros interpolados con ck_075 solo en ck_100)
+  + tensores br_* de Baciyelmo v2 del mismo corte.
