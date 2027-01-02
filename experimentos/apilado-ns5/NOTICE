@@ -1,0 +1,14 @@
+minigolfo-ns5-memoria: apilado sin entrenamiento sobre pesos y código de terceros (Apache License 2.0).
+
+Esta obra deriva de:
+1. moe128g-ns5, de Neorichi (PR #251 de cervanteslabs/parametro-golfo).
+   Pesos: https://huggingface.co/neorichi/minigolfo-moe128g-ns5-s101 (revisión 699d9dd4a6699388df67ae36bd19115ffc4e64c7)
+2. moe128-sobre-alberti-v4, de Neorichi (PR #212), y alberti-v4, de Iznardo (PR #193), en los que se basa ns5.
+3. moe128-memoria, de pablosanchezcontento-afk (PR #246): tablas de conteos y código de la memoria.
+   Pesos: https://huggingface.co/Pablosc528/minigolfo-moe128-memoria-s101 (revisión e735b776d6123bafcce1345a527b55a61cc06d40)
+4. Baciyelmo, de fj-blanco (PR #253/#254): idea de interpolar los dos últimos cortes y del posterior por ventana.
+
+Qué se ha cambiado:
+- modeling_w7ng.py = modeling_w7.py de ns5 (idéntico salvo un comentario) + memoria de #246 byte a byte + un bloque final propio (posterior
+  causal por ventana, desactivado en estos cortes con ng_posterior=false).
+- model.safetensors = tensores de ns5 (interpolados con ck_075 solo en ck_100) + tablas de #246 + compuerta reajustada.
