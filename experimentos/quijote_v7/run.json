@@ -1,0 +1,151 @@
+{
+  "seed": 101,
+  "model": {
+    "architectures": [
+      "Quijote7"
+    ],
+    "auto_map": {
+      "AutoConfig": "quijote7.Quijote7Config",
+      "AutoModelForCausalLM": "quijote7.Quijote7"
+    },
+    "bos_token_id": 0,
+    "boundary_weight": 0.03,
+    "buckets": [
+      262139,
+      262133,
+      262127,
+      262121,
+      262111,
+      262109,
+      262103,
+      262079
+    ],
+    "dtype": "float32",
+    "eos_token_id": 1,
+    "expert_dim": 256,
+    "experts": 64,
+    "head_dim": 64,
+    "hidden_size": 512,
+    "hierarchy": "echo",
+    "lex_dim": 96,
+    "lex_dropout": 0.1,
+    "max_position_embeddings": 1000,
+    "model_type": "quijote7",
+    "num_attention_heads": 6,
+    "num_hidden_layers": 18,
+    "num_key_value_heads": 3,
+    "pointer": 64,
+    "rank": 32,
+    "residual_dropout": 0.03,
+    "shared_dim": 512,
+    "tie_word_embeddings": false,
+    "topk": 4,
+    "transformers_version": "4.57.6",
+    "use_cache": false,
+    "vocab_size": 16384
+  },
+  "batch": 64,
+  "microbatch": 64,
+  "training_precision": "bf16 autocast",
+  "evaluation_precision": "float32",
+  "lm_eval": "0.4.13",
+  "prefix_token_id": 1,
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpu_hours": 1.2093675269591364,
+  "tokens_per_second": 181913,
+  "peak_vram_gb": 54.099564032,
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "triton": "3.6.0",
+  "dataset_revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "first_shard_sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "tokenizer_sha256": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+  "keys_sha256": "1c165bfc446505e7a278bc1f0896c4e4d6be29a28071d75b00be0a152d29fa28",
+  "evaluator_sha256": "5b46edc445e3fc0debc608b8d950632797f60a64d2934f47f212c9a05753eda4",
+  "evaluator_commit": "04fe666a7e6da3d09d16ed24a5031b6695d56711",
+  "original_model_source_sha256": {
+    "quijote5.py": "a9b88341dc28ace48ad6293529b1b7098c7070d6c2237813755be4944ce464ea",
+    "quijote6.py": "ce309526ec82bbb57939554087eec50b62ca59bb56f6bb4bbf4771d4c566cd0e",
+    "quijote7.py": "9aedd9eb7e18fde054d6e2b8934489b63fc2f443f1da81bb17b0f7f8350d8883"
+  },
+  "initialization_sha256": "df810c2f581e5600a3834226bb6c8b79f68d1f94a9407cc139a3590e8666fe0b",
+  "training_archive_sha256": "457c0c5ee11c68826506dfd1df7c880d687802dd6b1d867d50d8a2f6726e7ca1",
+  "folded_parameters": 541811449,
+  "bclr_parameters": 81984,
+  "byte_filter_widths": [
+    3,
+    5,
+    7
+  ],
+  "warmup_rows": 4096,
+  "cooldown": "smooth",
+  "cooldown_floor": 0.005,
+  "ema_floor": 0.002,
+  "parameters": 541893433,
+  "active": 57392185,
+  "distinct_rows": 500000,
+  "repeated_rows": 292000,
+  "flops_6nd_active": 272727663120000000,
+  "flops_per_step": 23668135980675,
+  "flops_breakdown_per_step": {
+    "linear": 18779267712000,
+    "attention": 2656862208000,
+    "flash_recompute": 442810368000,
+    "attention_softmax": 41513472000,
+    "pointer": 24576000000,
+    "canon": 28311552000,
+    "normuon": 1374437376000,
+    "adamw": 5267343192,
+    "ema": 1625434347,
+    "normuon_misc": 20629684224,
+    "block_misc": 75497472000,
+    "indices": 16384000,
+    "routing": 23592960000,
+    "dropout_and_balance": 9482240000,
+    "chunk_attention": 98304000000,
+    "chunk_recompute": 16384000000,
+    "chunk_softmax": 1536000000,
+    "chunk_routing": 2105344000,
+    "observed_transitions": 1025024000,
+    "bclr": 37874190912
+  },
+  "reserve_per_step": 27017216000,
+  "total_flops": 292893182760853125,
+  "checkpoints": {
+    "ck_010": {
+      "step": 1238,
+      "tokens": 79232000,
+      "flops": 29301152344075650,
+      "prefix_sha256": "7de831bac98bc32ee69ac37869e20a935046b51b72e13401dc518efa6d64da4d",
+      "safetensors_sha256": "ee6e2fe8eb0de86e2a25c61809434bf91855b1acd38ac91c8ec29b4a74a1ea44"
+    },
+    "ck_025": {
+      "step": 3094,
+      "tokens": 198016000,
+      "flops": 73229212724208450,
+      "prefix_sha256": "0a7f662d485604290ce279ce21d1d40bcd254b4721c8acd805da8cfd586ff08e",
+      "safetensors_sha256": "2256e1ae173b8aef9fec315a5ebe27a3d84307f40dea9a1d78776a6dee5e088c"
+    },
+    "ck_050": {
+      "step": 6188,
+      "tokens": 396032000,
+      "flops": 146458425448416900,
+      "prefix_sha256": "33fbcd0a677926afe28d90cada35623da77f67387ecdec3f24b155d31dab5931",
+      "safetensors_sha256": "21ba74a7dfed35565d7d4e04e11a6b96dc989f5c9885f38fa7c3b9f7bf3df348"
+    },
+    "ck_075": {
+      "step": 9282,
+      "tokens": 594048000,
+      "flops": 219687638172625350,
+      "prefix_sha256": "653469da8781333ced33b53dd184cb64c694bba37de9117e209648777b3ea5a8",
+      "safetensors_sha256": "fa4933ec1ab86aa3ceaa700c318b7b7201da85a37b75db4a90839e9ac4b77310"
+    },
+    "ck_100": {
+      "step": 12375,
+      "tokens": 792000000,
+      "flops": 292893182760853125,
+      "prefix_sha256": "74c5edb96c082d9ad975c375ca2c7105deef55f4bb867a9d42fd4ae8bf50146c",
+      "safetensors_sha256": "21f979e67563692ca20fff65c3f7cd31659606df965f6dfa008fbed09288e1ea"
+    }
+  }
+}
