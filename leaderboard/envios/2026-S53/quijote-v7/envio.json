@@ -1,0 +1,115 @@
+{
+  "nombre": "quijote-v7",
+  "autores": [
+    "CarlosMartinD"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Quijote V7 aprende la escritura de las piezas BPE con una CNN de bytes que se integra en la tabla de entrada al exportar. Cada capa activa cuatro de 64 expertos y uno compartido.",
+  "cambios": [
+    "18 capas de ancho 512 con GQA 6/3, atención causal por documento, Canon de ancho 4 y conexiones simétricas.",
+    "CNN de 3, 5 y 7 bytes por pieza, convolución de mezcla de ancho 3 y promedio por pieza. Sumo la proyección a la tabla de entrada tras aplicar la EMA a ambas partes. Se conservan el tokenizador, los IDs, BOS, EOS y la salida independiente.",
+    "Cuatro expertos de 64 por token, de 256 canales, más uno compartido de 512 con ReLU². El sesgo de carga usa factores 2/7/7/7 por idioma y la pérdida auxiliar cuenta las asignaciones físicas por grupos de 16 filas.",
+    "Eco tras la capa 9: proyección a 128 canales, dos cabezas causales entre anclas y retorno al último estado seleccionado. Una pareja BPE ya observada sube la probabilidad de ancla en 0,125; una continuación diferente la baja en 0,125 si solo hay precedentes distintos.",
+    "Ocho índices léxicos de 96 canales sobre los IDs originales y claves canónicas y de afijos. Proyección por capa de rango 32.",
+    "Puntero de copia de 64 dimensiones con abstención y recuperación exacta de sufijos de hasta 16 tokens en el mismo documento.",
+    "NorMuon V4 agrupado y AdamW, lote 64, dropout léxico y residual, ponderación progresiva de la pérdida por idioma y fuente. Tras la fila 500.000 se repiten en orden las primeras 292.000.",
+    "Código adaptado de Pícaro (ArthurOstapenko, b42cb26, Apache-2.0) a través de Quijote V4–V6. Referencias: H-Net (Hwang, Wang y Gu), Kim et al., DeepSeekMoE, MoE128 de Neorichi y Alberti de Iznardo. Créditos en experimentos/quijote_v7/README.md."
+  ],
+  "codigo": "https://github.com/CarlosMartinD/parametro-golfo/commit/6afbd64737af6a0b1ea431f14ab7d38d4dfa78e5",
+  "pesos": {
+    "repo": "Durfen/quijote-v7",
+    "revision": "f68db0d75b50f04a636c712cdf82db2c8670cae4"
+  },
+  "parametros": {
+    "totales": 541893433,
+    "activos": 57392185
+  },
+  "tokens": 792000000,
+  "filas_repetidas": 292000,
+  "flops": 292893182760853125,
+  "como_se_cuentan_los_flops": "Por paso: max(6 × parámetros activos × 64.000, suma de operaciones) + 27.017.216.000 para copia, sufijos y reducciones de vocabulario. Se cuentan ambos embeddings completos, una fila por índice léxico, matrices activas (4 expertos y el compartido), atención causal, recálculo de FlashAttention y softmax, puntero completo, Canon, índices, enrutamiento, operaciones por elemento, dropout, EMA, AdamW y NorMuon sobre todos los expertos. Eco paga proyecciones a resolución completa, atención de cuadrado completo y matriz de transiciones. La CNN paga tres veces la pasada sobre todo el vocabulario con separadores más 27 operaciones por parámetro para AdamW y EMA: 37.874.190.912 por paso. Total: 12.375 pasos × 23.668.135.980.675 FLOPs. Desglose en experimentos/quijote_v7/train.py y run.json.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "horas_gpu": 1.2093675269591364,
+  "tokens_por_s": 181913,
+  "vram_max_gb": 54.099564032,
+  "hiperparametros": {
+    "context_length": 1000,
+    "layers": 18,
+    "hidden_size": 512,
+    "attention_heads": 6,
+    "kv_heads": 3,
+    "head_dim": 64,
+    "experts": 64,
+    "top_k": 4,
+    "shared_experts": 1,
+    "expert_dim": 256,
+    "shared_dim": 512,
+    "input_byte_filters": [
+      3,
+      5,
+      7
+    ],
+    "input_byte_channels": [
+      16,
+      32,
+      16
+    ],
+    "bclr_parameters": 81984,
+    "folded_parameters": 541811449,
+    "activation": "ReLU²",
+    "router_bias_step": 0.005,
+    "router_aux_loss": 0.005,
+    "router_aux_group_rows": 16,
+    "language_weighted_router": true,
+    "router_language_factors_es_ca_gl_eu": [
+      2,
+      7,
+      7,
+      7
+    ],
+    "hierarchy": "echo",
+    "after_layer": 9,
+    "anchor_width": 128,
+    "anchor_heads": 2,
+    "anchor_prior": 0.125,
+    "boundary_weight": 0.03,
+    "lex_dropout": 0.1,
+    "residual_dropout": 0.03,
+    "lexicon_weight_decay": 0.03,
+    "lexical_tables": 8,
+    "lexical_dim": 96,
+    "ple_rank": 32,
+    "pointer_dim": 64,
+    "max_suffix_length": 16,
+    "optimizer": "NorMuon V4 + fused AdamW",
+    "normuon_peak_lr": 0.016,
+    "newton_schulz_steps": {
+      "backbone": 5,
+      "routed_experts": 3
+    },
+    "adamw_peak_lr": {
+      "tokens": 0.007,
+      "lexicon": 0.006,
+      "other_weights": 0.0014,
+      "other": 0.008
+    },
+    "warmup_steps": 64,
+    "decay": "0.005 + 0.995 * (1 - sqrt(p))",
+    "decay_fraction": 0.4,
+    "lr_floor_fraction": 0.005,
+    "gradient_clip": 1.0,
+    "loss_weight_ramp_fraction": 0.55,
+    "language_exponent": 0.45,
+    "byte_exponent": 0.35,
+    "wiki_multiplier": 1.3,
+    "ema": "max(1 / step, 0.002)",
+    "precision": "BF16 autocast, FP32 EMA and evaluation",
+    "prefix_token_id": 1,
+    "steps": 12375,
+    "batch": 64,
+    "microbatch": 64
+  }
+}
