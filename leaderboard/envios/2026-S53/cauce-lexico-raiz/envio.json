@@ -1,0 +1,40 @@
+{
+ "nombre": "cauce-lexico-raiz",
+ "autores": [
+  "alektebel"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Cauce Léxico (EduardGilM, PR #48) con la caída del learning rate en forma de raíz (1 − √t) en el último cuarto en lugar de recta: mismo modelo, datos, pasos y FLOPs; 1,0365 frente a 1,0391 de nuestra ejecución de la receta original con la misma semilla y GPU.",
+ "cambios": [
+  "Receta completa de Cauce Léxico (EduardGilM, PR #48, Apache-2.0): Transformer con puntero de copia causal, memoria léxica de pares, Muon + AdamW y media móvil de pesos.",
+  "Último cuarto (pasos 15.000–20.000): la escala del lr baja de la del paso 15.000 al suelo de 0,03 con forma 1 − √t en lugar de en línea recta (Muon y AdamW). Los primeros 15.000 pasos son idénticos a la receta original."
+ ],
+ "codigo": "https://github.com/alektebel/parametro-golfo/commit/2672428f0380c84d9f1b54520090ef8fbe009b61",
+ "pesos": {
+  "repo": "kabesaml/minigolfo-cauce-lexico-raiz-s101",
+  "revision": "f9e2701a53c05d345fc657529f65e60e22ab0d05"
+ },
+ "parametros": {
+  "totales": 97989712,
+  "activos": 97989712
+ },
+ "tokens": 500000000,
+ "flops": 296878173974720000,
+ "como_se_cuentan_los_flops": "Como en Cauce Léxico (cauce/train.py): 6 × (N − tablas de búsqueda) × D para proyecciones y escalas (2,436e17), atención y copia contadas aparte (2,787e16), Muon por iteración (2,537e16), media móvil e índices (5,9e12). 6ND da 2,940e17. El cambio de schedule no añade operaciones.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5060 Ti 16 GB",
+ "horas_gpu": 2.915,
+ "tokens_por_s": 47495,
+ "vram_max_gb": 4.83,
+ "hiperparametros": {
+  "optimizador": "Muon (lr 0,010, momento 0,85→0,95 en 100 pasos, 5 iteraciones Newton-Schulz) en las matrices de las capas; AdamW (0,007 entrada, 0,006 pares, 0,0014 resto de matrices, 0,008 escalas; β = (0,9, 0,96^0,25))",
+  "schedule": "calentamiento de 30 pasos; constante; caída lineal desde el 55 % hasta el paso 15.000; de ahí al suelo 0,03 con forma 1 − √t",
+  "lote": "25 filas × 1.000 tokens (micro-lote 5, acumulación 5), 20.000 pasos",
+  "contexto": "1.000 tokens",
+  "modelo": "el de Cauce Léxico: 97.989.712 parámetros, MLP 2.176, tabla de pares 65.536 × 64, puntero de copia con factor 1,65",
+  "media_movil": "fracción nueva máx(1/paso, 0,005); los checkpoints exportan la media",
+  "reproduccion": "El paso 15.000 se reanudó del resume.pt de nuestra ejecución de la receta original (idéntica hasta ese paso) y se terminó con el schedule nuevo; ck_010–ck_075 son los de esa ejecución"
+ }
+}
