@@ -1,0 +1,108 @@
+{
+  "nombre": "bretema-v9c",
+  "autores": [
+    "rubenfb23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Brétema v9c entrena tres vueltas con dos de veinticuatro expertos por token y calibra la memoria con el prefijo observado.",
+  "cambios": [
+    "Tronco de 12 capas, ancho 384 y MLP compartida de 512 y dos expertos de 192 con dos diferencias locales y conexiones simétricas por canal.",
+    "Cuatro tablas int32 de 2^25 celdas para contextos de 3, 5, 8 y 12 tokens. La salida mezcla la sugerencia de mayor longitud con las probabilidades del modelo neuronal. La confianza se ajusta con el prefijo ya observado.",
+    "Doble índice de parejas y mezcla de generación, copia contextual y continuación de sufijos.",
+    "Desplazamiento parcial del embedding anterior y sustracción de la componente del valor actual en la atención.",
+    "Tres vueltas con 1.000.000 de filas repetidas, lotes de 40 filas, Muon y AdamW, promedio móvil de pesos y ponderación progresiva por idioma y fuente."
+  ],
+  "codigo": "https://github.com/cervanteslabs/parametro-golfo/tree/fdeddae6096058a0ffe2a007ca977a61d2ac91aa/bretema",
+  "pesos": {
+    "repo": "rubenfb23/bretema-v9c-minigolfo-s101",
+    "revision": "5021cad15f1a22eee9fce34fdc102c2496e6efa2"
+  },
+  "parametros": {
+    "totales": 205481052,
+    "activos": 32334944
+  },
+  "tokens": 1500000000,
+  "filas_repetidas": 1000000,
+  "flops": 291014496000000000,
+  "como_se_cuentan_los_flops": "Productos matriciales sin tablas de consulta, atención causal, recuperación, diferencias locales, enrutamiento, Muon sobre todos los expertos y una cota adicional de 512 operaciones enteras por token para las transiciones. Se cuentan los 32.334.940 parámetros neuronales activos de 71.263.324 y cuatro celdas discretas activas por posición. Se declara 6ND activo, superior al desglose de 2,5061 × 10¹⁷. Las tablas se congelan después de las primeras 500.000 filas.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "1, 2 y 4 × NVIDIA GeForce RTX 3090",
+  "horas_gpu": 19.503665230817216,
+  "tokens_por_s": 65817.4112109374,
+  "vram_max_gb": 7.4386701583862305,
+  "hiperparametros": {
+    "variante": "c",
+    "micro_lote": 10,
+    "tramos": [
+      {
+        "desde": 0,
+        "hasta": 3750,
+        "gpus": 1,
+        "segundos": 4268.816906553999,
+        "vram": 7.179378986358643
+      },
+      {
+        "desde": 3750,
+        "hasta": 9375,
+        "gpus": 2,
+        "segundos": 4070.8213856380025,
+        "vram": 7.4386701583862305
+      },
+      {
+        "desde": 9375,
+        "hasta": 37500,
+        "gpus": 4,
+        "segundos": 14450.683788277995,
+        "vram": 7.172727584838867
+      }
+    ],
+    "filas_distintas": 500000,
+    "filas_repetidas": 1000000,
+    "capas": 12,
+    "ancho": 384,
+    "cabezas": 6,
+    "mlp": 896,
+    "compartida": 512,
+    "expertos": 24,
+    "activos": 2,
+    "ancho_experto": 192,
+    "auxiliar": 0.005,
+    "contexto": 1000,
+    "lote": 40,
+    "pasos": 37500,
+    "doble_par": true,
+    "tablas": [
+      65521,
+      65519
+    ],
+    "dimension_lexica": 32,
+    "vista_alterna": false,
+    "confianza_adaptativa": true,
+    "factor_confianza": 0.5,
+    "optimizador": "Muon en matrices de bloques salvo puertas, selector y diferencias locales y AdamW en el resto",
+    "lr_muon": 0.01,
+    "ns_steps": 3,
+    "lr_adamw": {
+      "selector": 0.00035,
+      "emb": 0.007,
+      "mem": 0.006,
+      "readout": 0.0015,
+      "lex": 0.001,
+      "retrieve": 0.001,
+      "predecessor": 0.001,
+      "blend": 0.001,
+      "router": 0.001,
+      "resto": 0.005
+    },
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "alpha_final": 0.25,
+    "wiki": "Del 20 al 45 % entre el 60 y el 85 % de los pasos",
+    "ema": "max(0.004, 1/paso)",
+    "precision": "BF16 con autocast"
+  }
+}
