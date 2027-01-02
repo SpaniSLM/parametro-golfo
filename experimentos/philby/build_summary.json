@@ -1,0 +1,9 @@
+{
+  "parametros_totales": 5935926425,
+  "safetensors_bytes": 23599006240,
+  "alpha": 0.05,
+  "pen_especiales": 5.545177444479562,
+  "tokenizer_sha256": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+  "prefix_sha256": "cad2cfd4540c490ec3bc729b6ffc3702910699b935aad0b147d9c7de1e6eaa47",
+  "soporte_sha256": "33e3a8a657a9ea4b4f917994e5f47ddd347ace051445d250b1750125cc074b03"
+}
