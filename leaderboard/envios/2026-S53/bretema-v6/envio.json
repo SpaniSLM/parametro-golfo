@@ -1,0 +1,71 @@
+{
+  "nombre": "bretema-v6",
+  "autores": [
+    "rubenfb23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Brétema v6 incorpora dos diferencias causales por canal en cada una de las 16 capas.",
+  "cambios": [
+    "Tronco de 16 capas, ancho 640 y MLP de 1920 con dos diferencias locales y conexiones simétricas por canal.",
+    "Cuatro tablas int32 de 2^25 celdas para contextos de 3, 5, 8 y 12 tokens. La salida mezcla la sugerencia de mayor longitud con las probabilidades del modelo neuronal.",
+    "Doble índice de parejas y mezcla de generación, copia contextual y continuación de sufijos.",
+    "Desplazamiento parcial del embedding anterior y sustracción de la componente del valor actual en la atención.",
+    "Lotes de 20 filas, Muon y AdamW, promedio móvil de pesos y ponderación progresiva por idioma y fuente."
+  ],
+  "codigo": "https://github.com/cervanteslabs/parametro-golfo/tree/bfa72738ff4e757014ec9d71cb11e12c90cc5b68/bretema",
+  "pesos": {
+    "repo": "rubenfb23/bretema-v6-minigolfo-s101",
+    "revision": "35680ac47289a876d5a55fffb96ac4e69d2ce2b2"
+  },
+  "parametros": {
+    "totales": 227230884,
+    "activos": 93013160
+  },
+  "tokens": 500000000,
+  "flops": 283726776800000000,
+  "como_se_cuentan_los_flops": "Productos matriciales sin tablas de consulta, atención causal, recuperación, diferencias locales, Muon y una cota adicional de 512 operaciones enteras por token para las transiciones. Se cuentan los 93.013.156 parámetros neuronales y cuatro celdas discretas activas por posición. La estimación secundaria 6ND activo queda por debajo de este desglose.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "4 × NVIDIA GeForce RTX 3090",
+  "horas_gpu": 9.422088463857799,
+  "tokens_por_s": 58963.101194242845,
+  "vram_max_gb": 7.03,
+  "hiperparametros": {
+    "capas": 16,
+    "ancho": 640,
+    "cabezas": 10,
+    "mlp": 1920,
+    "contexto": 1000,
+    "lote": 20,
+    "pasos": 25000,
+    "doble_par": true,
+    "tablas": [
+      65521,
+      65519
+    ],
+    "dimension_lexica": 48,
+    "optimizador": "Muon en matrices de bloques salvo puertas y diferencias locales y AdamW en el resto",
+    "lr_muon": 0.01,
+    "ns_steps": 3,
+    "lr_adamw": {
+      "emb": 0.007,
+      "mem": 0.006,
+      "readout": 0.0015,
+      "lex": 0.001,
+      "retrieve": 0.001,
+      "predecessor": 0.001,
+      "blend": 0.001,
+      "router": 0.001,
+      "resto": 0.005
+    },
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "alpha_final": 0.25,
+    "wiki": "Del 20 al 45 % entre el 60 y el 85 % de los pasos",
+    "ema": "max(0.004, 1/paso)",
+    "precision": "BF16 con autocast"
+  }
+}
