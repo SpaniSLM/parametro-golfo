@@ -1,0 +1,42 @@
+{
+  "nombre": "latentmoe-null-experts-h100",
+  "autores": [
+    "jsancs"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Enrutamiento top-15 sobre 128 expertos reales y 32 nulos.",
+  "cambios": [
+    "Transformer LatentMoE de 12 capas y ancho 512 basado arquitectónicamente en latentmoe_a4_mini (PR #182), entrenado desde cero. El baseline oficial es la referencia de comparación.",
+    "Enrutamiento top-15 sobre 128 expertos reales y 32 nulos."
+  ],
+  "codigo": "https://github.com/jsancs/parametro-golfo/commit/892c52458d99591a42904b76f9ddbe13479b759e",
+  "pesos": {
+    "repo": "Javixy/parametro-golfo-latentmoe-null-experts-h100",
+    "revision": "610fd2ab47647a4e506a833076fbbfc8f9772953"
+  },
+  "parametros": {
+    "totales": 182007738,
+    "activos": 48887610
+  },
+  "tokens": 500000000,
+  "filas_repetidas": 0,
+  "flops": 146662830000000000,
+  "como_se_cuentan_los_flops": "Máximo entre 6 × parámetros activos × tokens y la auditoría extendida de flops_audit.py, que contabiliza atención causal, CANON, reserva ROSA, índices léxicos, optimizador y EMA.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA H100 NVL",
+  "horas_gpu": 1.069,
+  "tokens_por_s": 129456.6,
+  "vram_max_gb": 54.21,
+  "hiperparametros": {
+    "preset": "latentmoe_null_mini",
+    "optimizador": "normuon_v4+ademamix",
+    "lote": 80,
+    "microlote": 40,
+    "contexto": 1000,
+    "capas": 12,
+    "ancho": 512,
+    "comando": "python experimentos/latent-moe/train_latentmoe.py --preset latentmoe_null_mini --out resultados/latentmoe-null-experts-h100 --cache-dir cache --seed 101 --max-rows 500000 --batch 80 --micro 40 --lr-matrix 0.014 --lr-tokens 0.0085 --lr-pairs 0.008 --lr-head 0.0017 --cuts 10,25,50,75,100 --smooth-ramp --eval-proxy"
+  }
+}
