@@ -1,0 +1,47 @@
+{
+ "nombre": "soap-full-b64-ademamix-aux-s101",
+ "autores": [
+  "maurovidal23"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Full Two-Sided SOAP en lote 64 (7.812 pasos) con AdEMAMix (momento doble escala) en el 13 % auxiliar (embeddings y 1D), Cautious WD y WSD 1-sqrt baja el BPB del baseline intacto de 1,1688 a 1,0862 (−0,0826 vs AdamW · −0,0056 vs R4 · −0,0046 puro por AdEMAMix aux).",
+ "cambios": [
+  "Full Two-Sided SOAP (max_precond_dim=4096, precondition_frequency=20, split_qkv=true, betas=(0.95, 0.95), shampoo_beta=0.95, lr_2d=1.4e-3) con Cautious Weight Decay (wd_2d=0.1) para las matrices 2D ocultas.",
+  "Sustitución de AdamW por AdEMAMix (Pagliardini et al., ICLR 2025: betas=(0.9, 0.95), beta3=0.998, alpha=5.0 con warmup en el primer 25 %) en el 13 % auxiliar (emb.weight con lr=1.05e-3 y wd=0.0; parámetros 1D con lr=7e-4 y wd=0.0).",
+  "Reducción de tamaño de lote efectivo de 128 (3.906 pasos) a 64 (7.812 pasos) con calendario WSD 1-sqrt (warmup 2 %, meseta 63 %, enfriamiento 1-sqrt hasta 0 en el 35 % final) y QK-Clip (tau=100.0, 0 activaciones, max_attn_cs_final=53.62) manteniendo baseline/model.py intacto."
+ ],
+ "codigo": "https://github.com/maurovidal23/parametro-golfo/commit/9833fdf23f218fd3da112eeb0d45984f40f5e9c6",
+ "pesos": {
+  "repo": "maurovidal/parametro-golfo-minigolfo-soap-full-b64-ademamix-aux-s101",
+  "revision": "bbabc6834743f5f92808ed931dc9709b218b31ec"
+ },
+ "parametros": {
+  "totales": 97638912,
+  "activos": 97638912
+ },
+ "tokens": 499968000,
+ "filas_repetidas": 0,
+ "flops": 292897989328896000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "horas_gpu": 1.01,
+ "tokens_por_s": 137988,
+ "vram_max_gb": 13.91,
+ "hiperparametros": {
+  "optimizador_2d": "Full Two-Sided SOAP (max_precond_dim=4096, freq=20, split_qkv=true, betas=(0.95, 0.95), shampoo_beta=0.95, lr=1.4e-3, cautious_wd=0.1)",
+  "optimizador_aux": "AdEMAMix (betas=(0.9, 0.95), beta3=0.998, alpha=5.0, warmup=25%, lr_emb=1.05e-3, wd_emb=0.0, lr_1d=7e-4)",
+  "calendario": "wsd_1sqrt (warmup=2%, meseta=63%, decay=35% hasta 0)",
+  "lote": 64,
+  "microbatch": 16,
+  "pasos": 7812,
+  "qk_clip": "tau=100.0 (0 activaciones, max_attn_cs_final=53.62)",
+  "contexto": 1000,
+  "capas": 12,
+  "ancho": 768,
+  "cabezas": 12,
+  "mlp": 3072
+ }
+}
