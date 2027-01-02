@@ -1,0 +1,61 @@
+{
+  "nombre": "bretema",
+  "autores": [
+    "rubenfb23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Brétema aprende a combinar generación, copia causal y continuaciones de sufijos de hasta cuatro tokens.",
+  "cambios": [
+    "Memoria léxica de dos a cuatro tokens y conexiones entre capas simétricas.",
+    "Mezcla aprendida de tres distribuciones con recuperación limitada al prefijo.",
+    "Muon y AdamW, promedio móvil de pesos y ponderación progresiva de la pérdida por idioma."
+  ],
+  "codigo": "https://github.com/cervanteslabs/parametro-golfo/tree/c24562a64c5444b4e19c710d94b72d32a23df60c/bretema",
+  "pesos": {
+    "repo": "rubenfb23/bretema-minigolfo-s101",
+    "revision": "df5f42c4d3c1711d27bc5bca642f42393f053bec"
+  },
+  "parametros": {
+    "totales": 95371953,
+    "activos": 95371953
+  },
+  "tokens": 500000000,
+  "flops": 286115859000000000,
+  "como_se_cuentan_los_flops": "6ND",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "4 × NVIDIA GeForce RTX 3090",
+  "horas_gpu": 5.092536782508889,
+  "tokens_por_s": 109092.10463902738,
+  "vram_max_gb": 9.38651704788208,
+  "hiperparametros": {
+    "capas": 12,
+    "ancho": 768,
+    "cabezas": 12,
+    "mlp": 2048,
+    "contexto": 1000,
+    "lote": 40,
+    "pasos": 12500,
+    "optimizador": "Muon en matrices de bloques y AdamW en el resto",
+    "lr_muon": 0.012,
+    "ns_steps": 4,
+    "lr_adamw": {
+      "emb": 0.009,
+      "mem": 0.006,
+      "readout": 0.002,
+      "lex": 0.001,
+      "retrieve": 0.001,
+      "blend": 0.001,
+      "router": 0.001,
+      "resto": 0.005
+    },
+    "betas": [
+      0.9,
+      0.98
+    ],
+    "alpha_final": 0.5,
+    "ema": "max(0.008, 1/paso)",
+    "precision": "BF16 con autocast"
+  }
+}
