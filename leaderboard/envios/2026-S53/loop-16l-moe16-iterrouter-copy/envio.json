@@ -1,0 +1,60 @@
+{
+ "nombre": "loop-16l-moe16-iterrouter-copy",
+ "autores": [
+  "AlejandroDopico2"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Looped Transformer 16L (2+6x2+2, d=640) con Core MoE-16 fino top-2 y router por iteración (--iter-router + balanceo agregado entre vueltas k=1 y k=2), Rotate the Loop (G=2), CopyHead + Bigramas + Suffix-3 y NorMuon + WSD-sqrt (1,0259 BPB estricto en 500k filas).",
+ "cambios": [
+  "Arquitectura profunda con loop por bloque 2+6x2+2 (10 capas físicas, 16 capas ejecutadas, d=640, 148.909.814 parámetros totales / 97.923.090 ejecutados por token)",
+  "Core MoE-16 fino (1 experto compartido d_ff=1472 + Top-2 de 16 expertos enrutados d_ff=736, ReLU²) con router independiente por iteración (--iter-router) y aux-loss agregado entre pasadas k=1 y k=2, desbloqueando especialización espontánea de expertos por profundidad del bucle",
+  "Operador conforme por bloques Rotate the Loop (arXiv:2610.14030, G=2) + DepthAttnRes + U-Net skips (preludio->coda) + Canon-conv k=4 + docmask + GQA-5 (10/5) + Value Residual + XSA + Gated Attention",
+  "Memoria léxica y copia en contexto: CopyHead (d_copy=128), doble tabla coprima de bigramas (65521+65519) y salida de 3 ramas (Suffix-3)",
+  "Optimizador NorMuon (lr=0.010, wd=0.04, Cautious WD, momentum 0.85->0.95) + AdamW (emb=0.008, norm/routers=0.004, beta2=0.99), lote 32 (15.568 pasos, 498,2M tokens en 1 pasada sobre <=500k filas) y calendario wsd_sqrt (cooldown 25 %, floor 0.02)"
+ ],
+ "codigo": "https://github.com/AlejandroDopico2/parametro-golfo/commit/e8807d5ab3288d67869c31fbed00a7ec16be5171",
+ "pesos": {
+  "repo": "AlexDopico/minigolfo-loop-16l-moe16-iterrouter-copy",
+  "revision": "cd4e2033bbec7f3b2c0b5d384e0fc853f892d1e5"
+ },
+ "parametros": {
+  "totales": 148909814,
+  "activos": 97923090
+ },
+ "tokens": 498176000,
+ "flops": 292697599703040000,
+ "como_se_cuentan_los_flops": "6 × N_ejecutados × D = 6 × 97.923.090 × 498.176.000, contando 2 capas de preludio + 6 capas centrales × 2 iteraciones (K=2) + 2 capas de coda (16 capas efectivas), activación MoE por token (1 experto compartido d_ff=1472 + Top-2 enrutados d_ff=736 + 1 router activo por pasada), CopyHead (proyecciones Q/K/gate en N_ejecutados; la atención causal q@k^T suma ~1,3×10^14 FLOPs, total 2,928×10^17 ≤ 2,929×10^17), bigramas, sufijos-3, Canon-conv k=4, U-Net skips, Rotate the Loop y DepthAttnRes.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 4090",
+ "horas_gpu": 3.63,
+ "tokens_por_s": 38138,
+ "vram_max_gb": 20.43,
+ "hiperparametros": {
+  "optimizador": "NorMuon (2D ocultas, lr=0.010, wd=0.04, Cautious WD, momentum 0.85->0.95 en 100 pasos) + AdamW (emb=0.008, norm/gates/routers=0.004, beta2=0.99)",
+  "calendario": "wsd_sqrt (warmup=50, cooldown_ratio=0.25, floor=0.02)",
+  "lote_tokens": 32000,
+  "pasos": 15568,
+  "contexto": 1000,
+  "capas_fisicas": "10 (2 preludio + 6 núcleo x 2 + 2 coda = 16 ejecutadas)",
+  "ancho": 640,
+  "cabezas": 10,
+  "kv_heads": 5,
+  "mlp": "Core MoE-16 ReLU² (1 compartido d_ff=1472 + Top-2 de 16 enrutados d_ff=736, aux_loss=0.01 agregado entre pasadas)",
+  "iter_router": true,
+  "rotate_groups": 2,
+  "depth_attnres": true,
+  "unet_skip": true,
+  "canon_conv": 4,
+  "docmask": true,
+  "value_residual": true,
+  "gated_attn": true,
+  "xsa": true,
+  "copy_head": "d_copy=128",
+  "bigramas": "doble tabla coprima 65521+65519",
+  "sufijos_3": true,
+  "tied_embeddings": true,
+  "precision": "bf16"
+ }
+}
