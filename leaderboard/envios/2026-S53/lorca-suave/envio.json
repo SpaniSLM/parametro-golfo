@@ -1,0 +1,67 @@
+{
+ "nombre": "lorca-suave",
+ "autores": [
+  "Iznardo"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Arquitectura y optimizador idénticos a lorca (16L d=640, Spline-KAN C1 por canal, salida adaptativa de 6 ramas, puntero con distancia/frecuencia y NorMuon V4 con wd=0 en tablas) añadiendo rampa progresiva suave de pérdida por idioma y dominio en el 55 % inicial (1,0203 BPB).",
+ "cambios": [
+  "Arquitectura 16L d=640 GQA 10/5 con Spline-KAN C1 por canal, Canon-A/C, Value Residual v0, U-Net skips, XSA, Gated Attention, doble tabla coprima de bigramas y mezcla adaptativa de salida en 6 ramas + puntero con distancia/frecuencia y reset estricto en <eos>.",
+  "NorMuon V4 + Cautious WD (wd=0,025) y AdamW con wd=0 en tablas léxicas, lote 32, WSD 1-sqrt (25 %, floor=0,03) y EMA 0,005.",
+  "Rampa progresiva lineal suave (0->1 en el 55 % inicial) de ponderación de pérdida hacia lang_alpha=0,45, byte_lang_beta=0,35 y wiki_boost=1,30 (ratio máx/mín ~2,4x, media normalizada a 1,0, orden secuencial estricto de las 500.000 filas intacto)."
+ ],
+ "codigo": "https://github.com/Iznardo/parametro-golfo/commit/62403ffc1c888e3551cd8898bdbe5e3ecf1e365c",
+ "pesos": {
+  "repo": "f1rediablo/minigolfo-lorca-suave-s101",
+  "revision": "12c184b6c28b09d9b69a67b33180cdd2fb15d03a"
+ },
+ "parametros": {
+  "totales": 97641562,
+  "activos": 97641562
+ },
+ "tokens": 500000000,
+ "flops": 294831792948218750,
+ "como_se_cuentan_los_flops": "FlopCounterMode causal (T+1) + puntero completo + Canon 6N + NorMuon V4 NS-5 + EMA + índices léxicos = 2.9483e17 (6*N_act*D = 2.9292e17); se reporta max <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 0.6528,
+ "tokens_por_s": 211871.4,
+ "vram_max_gb": 29.39,
+ "hiperparametros": {
+  "capas": 16,
+  "ancho": 640,
+  "cabezas_q": 10,
+  "cabezas_kv": 5,
+  "head_dim": 64,
+  "ffn": 2560,
+  "activacion_ffn": "splinekan_c1_por_canal",
+  "contexto": 1000,
+  "lote": 32,
+  "pasos": 15625,
+  "optimizador": "NorMuon-V4 + CautiousWD + AdamW (wd=0 en tablas)",
+  "lr_muon": 0.01,
+  "wd_muon": 0.025,
+  "lr_tokens": 0.0075,
+  "lr_pairs": 0.006,
+  "lr_head": 0.0015,
+  "wd_tokens": 0.0,
+  "wd_pairs": 0.0,
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.25,
+  "lr_floor": 0.03,
+  "ema_rate": 0.005,
+  "z_loss": 0.0001,
+  "ramas_salida": 6,
+  "puntero_buckets_distancia": 32,
+  "puntero_frecuencia_causal": true,
+  "doble_bigrama_coprimo": true,
+  "canon_conv_k": 4,
+  "precision": "BF16 (logits y eval FP32)",
+  "lang_alpha": 0.45,
+  "byte_lang_beta": 0.35,
+  "wiki_boost": 1.3,
+  "lang_ramp_frac": 0.55
+ }
+}
