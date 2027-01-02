@@ -1,0 +1,83 @@
+{
+ "nombre": "alberti",
+ "autores": [
+  "Iznardo"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Híbrido denso/MoE 16L d=640 (8 capas MoE-8 top-2 + experto compartido, 136,1M tot / 96,5M act) con Spline-KAN C1 de 5 nudos, lector causal ROSA en capa 0, puntero de 2 cabezas + 7 ramas adaptativas, NorMuon V4 (NS-3 en expertos) y rampa suave en 500M tokens estrictos (1,0108 BPB).",
+ "cambios": [
+  "16L d=640 GQA 10/5: 8 capas densas (ffn=2432) alternadas con 8 capas MoE fino (shared=1280 + 8x640 top-2, balanceo aux-loss-free con gamma=1e-3 decayendo a 0 entre 70 % y 80 %, 136,07M totales / 96,53M activos).",
+  "Activación MLP Spline-KAN cuadrática C1 de 5 nudos por canal (0, +-1.0, +-2.5; 7 coeficientes aprendidos en FP32, wd=0, inicializada en ReLU^2 exacta).",
+  "Lector causal de trigramas/bigramas estilo ROSA en capa 0 (0 matmuls, aislado por <eos>) + Canon-A/C (k=4), ValueRes v0, U-Net skips, XSA, GatedAttn, untied + lag+lag2 y doble tabla coprima de bigramas.",
+  "Puntero neuronal de 2 cabezas (2x32, temperaturas aprendidas, 32 buckets logarítmicos de distancia, frecuencia causal y null-key) integrado en mezcla adaptativa de salida de 7 ramas (gen + ptr0 + ptr1 + sufijos 1..4-gram con recencia) con reset estricto en <eos>.",
+  "NorMuon V4 (NS=5 denso, NS=3 expertos) + Cautious WD (wd=0,025), AdamW con wd=0 en tablas léxicas/1D, lote 32, WSD 1-sqrt (25 %, floor=0,03), EMA 0,005 y rampa progresiva suave idioma/dominio (0->1 en 55 %, ratio ~2,4x, orden estricto de 500.000 filas)."
+ ],
+ "codigo": "https://github.com/Iznardo/parametro-golfo/commit/d2cf1604b53a3d4c148b83d891c645d1c7686a0d",
+ "pesos": {
+  "repo": "f1rediablo/minigolfo-alberti-s101",
+  "revision": "5e2c1597739c6c9c7b1ac0f52afb0a28533fa238"
+ },
+ "parametros": {
+  "totales": 136067069,
+  "activos": 96530429
+ },
+ "tokens": 500000000,
+ "flops": 297613754143859375,
+ "como_se_cuentan_los_flops": "FlopCounterMode causal (T+1) sobre expertos activos + puntero completo + Canon 6N + reserva ROSA (64*T) + NorMuon V4 (NS=5 tronco, NS=3 sobre los 8 expertos) + EMA + índices = 2.9761e17 (6*N_act*D = 2.8959e17); se reporta max <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 1.4899,
+ "tokens_por_s": 92930.0,
+ "vram_max_gb": 54.51,
+ "hiperparametros": {
+  "capas": 16,
+  "ancho": 640,
+  "cabezas_q": 10,
+  "cabezas_kv": 5,
+  "head_dim": 64,
+  "ffn_denso": 2432,
+  "capas_moe": [
+   1,
+   3,
+   5,
+   7,
+   9,
+   11,
+   13,
+   15
+  ],
+  "moe_shared_dim": 1280,
+  "moe_experts": 8,
+  "moe_expert_dim": 640,
+  "moe_topk": 2,
+  "moe_balance": "aux-loss-free gamma=1e-3 (decay 70%->80%)",
+  "activacion_ffn": "splinekan5_c1_por_canal",
+  "rosa_capa0": true,
+  "puntero_cabezas": 2,
+  "puntero_dim_total": 64,
+  "ramas_salida": 7,
+  "contexto": 1000,
+  "lote": 32,
+  "pasos": 15625,
+  "optimizador": "NorMuon-V4 (NS5/NS3) + CautiousWD + AdamW (wd=0 en tablas)",
+  "lr_muon": 0.01,
+  "wd_muon": 0.025,
+  "lr_tokens": 0.0075,
+  "lr_pairs": 0.006,
+  "lr_head": 0.0015,
+  "wd_tokens": 0.0,
+  "wd_pairs": 0.0,
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.25,
+  "lr_floor": 0.03,
+  "ema_rate": 0.005,
+  "z_loss": 0.0001,
+  "lang_alpha": 0.45,
+  "byte_lang_beta": 0.35,
+  "wiki_boost": 1.3,
+  "lang_ramp_frac": 0.55,
+  "precision": "BF16 (logits y eval FP32)"
+ }
+}
