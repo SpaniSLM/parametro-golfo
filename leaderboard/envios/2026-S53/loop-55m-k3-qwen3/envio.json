@@ -1,0 +1,47 @@
+{
+ "nombre": "loop-55m-k3-qwen3",
+ "autores": [
+  "hsilvosa"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Looped Transformer puro 2+3x3+1 (K=3, r=0, 55,1M únicos / 97,5M ejecutados) exportado como Qwen3ForCausalLM nativo sin trust_remote_code, entrenado con lote 25, Muon (0.012), wsd_linear (45 %) y WeightEMA.",
+ "cambios": [
+  "Arquitectura con loop puro por bloque 2+3x3+1 (6 capas físicas, 12 ejecutadas, 55.060.992 parámetros únicos / 97.538.304 ejecutados, r=0)",
+  "Bloques modernizados: RMSNorm, QK-Norm en atención, MLP SwiGLU (2048) y embeddings atados, exportado desenrollado a Qwen3ForCausalLM estándar",
+  "Optimizador Muon (lr=0.012, wd=0.04, warmup de momento 0.85->0.95 en 100 pasos) + AdamW (emb=0.008, norm=0.004, beta2=0.99), calendario wsd_linear (warmup=50, cooldown 45 %, floor=0.02), WeightEMA (min_alpha=0.005) y lote 25 (20.000 pasos)"
+ ],
+ "codigo": "https://github.com/hsilvosa/loop/commit/b22e64ff398cc5ff1051726731dff6e7725a37ac",
+ "pesos": {
+  "repo": "hsilvosa/minigolfo-loop-55m-k3-qwen3",
+  "revision": "32a80b214f9605a3ae10b1bae9ed63fe9e11cc99"
+ },
+ "parametros": {
+  "totales": 55060992,
+  "activos": 97538304
+ },
+ "tokens": 500000000,
+ "flops": 292614912000000000,
+ "como_se_cuentan_los_flops": "6 × N_ejecutados × D = 6 × 97.538.304 × 500.000.000, contando 2 capas de preludio + 3 capas centrales × 3 iteraciones (K=3) + 1 capa de coda (12 capas efectivas totales).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 0.33,
+ "tokens_por_s": 423318,
+ "vram_max_gb": 14.8,
+ "hiperparametros": {
+  "optimizador": "Muon (2D ocultas, lr=0.012, wd=0.04, momentum 0.85->0.95 en 100 pasos) + AdamW (emb=0.008, norm=0.004, beta2=0.99)",
+  "calendario": "wsd_linear (warmup=50, cooldown_ratio=0.45, floor=0.02)",
+  "ema": "WeightEMA (min_alpha=0.005)",
+  "lote_tokens": 25000,
+  "pasos": 20000,
+  "contexto": 1000,
+  "capas_fisicas": "6 (2 preludio + 3 núcleo x 3 + 1 coda = 12 ejecutadas)",
+  "ancho": 768,
+  "cabezas": 12,
+  "kv_heads": 12,
+  "mlp": "SwiGLU 2048",
+  "tied_embeddings": true,
+  "precision": "bf16"
+ }
+}
