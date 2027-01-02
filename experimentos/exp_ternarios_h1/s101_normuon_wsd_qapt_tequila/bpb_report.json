@@ -1,0 +1,62 @@
+{
+  "ck_010": {
+    "es": 1.3217197327391572,
+    "ca": 1.4956564668751198,
+    "gl": 1.560615779944127,
+    "eu": 1.7238877114838587,
+    "ponderado": 1.484719884756284,
+    "json_file": "results_ck_010.json",
+    "tokens": "50 M",
+    "delta_vs_dense_adamw": -0.36958,
+    "delta_vs_dense_soap": -0.01778,
+    "delta_vs_dense_normuon": -0.26628
+  },
+  "ck_025": {
+    "es": 1.2331363255943442,
+    "ca": 1.3995161868546293,
+    "gl": 1.466790312095923,
+    "eu": 1.6184931209339348,
+    "ponderado": 1.390214454214635,
+    "json_file": "results_ck_025.json",
+    "tokens": "125 M",
+    "delta_vs_dense_adamw": -0.02259,
+    "delta_vs_dense_soap": 0.08251,
+    "delta_vs_dense_normuon": 0.04031
+  },
+  "ck_050": {
+    "es": 1.1637090688012586,
+    "ca": 1.3089419783643255,
+    "gl": 1.3744195935092995,
+    "eu": 1.515666086595157,
+    "ponderado": 1.30528915921426,
+    "json_file": "results_ck_050.json",
+    "tokens": "250 M",
+    "delta_vs_dense_adamw": 0.04029,
+    "delta_vs_dense_soap": 0.08659,
+    "delta_vs_dense_normuon": 0.08789
+  },
+  "ck_075": {
+    "es": 1.0960597170841482,
+    "ca": 1.2311610561379118,
+    "gl": 1.293414370000701,
+    "eu": 1.4260424922565236,
+    "ponderado": 1.2285474705126866,
+    "json_file": "results_ck_075.json",
+    "tokens": "375 M",
+    "delta_vs_dense_adamw": 0.03095,
+    "delta_vs_dense_soap": 0.08815,
+    "delta_vs_dense_normuon": 0.07125
+  },
+  "ck_100": {
+    "es": 1.047212892820336,
+    "ca": 1.1715317910315275,
+    "gl": 1.2319590813110866,
+    "eu": 1.3530797298357158,
+    "ponderado": 1.1701992775638004,
+    "json_file": "results_ck_100.json",
+    "tokens": "500 M",
+    "delta_vs_dense_adamw": 0.0014,
+    "delta_vs_dense_soap": 0.0784,
+    "delta_vs_dense_normuon": 0.0613
+  }
+}

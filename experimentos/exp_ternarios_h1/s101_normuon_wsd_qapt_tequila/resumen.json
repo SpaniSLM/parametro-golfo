@@ -1,0 +1,76 @@
+{
+  "experimento": "exp_ternarios_h1",
+  "etapa": "minigolfo",
+  "variante": "e4-full-h1-ganador-s101",
+  "optimizador": "normuon_plus",
+  "calendario": "wsd_1sqrt",
+  "ternary": true,
+  "split_qkv_scale": true,
+  "qapt": true,
+  "tequila_lambda": 0.01,
+  "wd_cooldown_zero": true,
+  "opt_cfg": {
+    "lr_2d": 0.02,
+    "lr_emb": 0.0015,
+    "lr_1d": 0.001,
+    "wd_2d": 0.01,
+    "wd_emb": 0.0,
+    "betas_aux": [
+      0.8,
+      0.95
+    ],
+    "ortho_mode": "polar5",
+    "use_normuon": true,
+    "adaptive_red_dim": true,
+    "split_qkv": true,
+    "cautious_wd": true,
+    "scale_mode": "keller"
+  },
+  "parcial": false,
+  "semilla": 101,
+  "parametros": 97638912,
+  "parametros_ternarios": 84934656,
+  "tokens": 499968000,
+  "flops_6nd": 292897989328896000,
+  "gpus": 1,
+  "gpu": "NVIDIA GeForce RTX 4090",
+  "segundos": 3792,
+  "horas_gpu": 1.053,
+  "tokens_por_s": 131843,
+  "vram_max_gb": 10.34,
+  "checkpoints": {
+    "ck_010": {
+      "paso": 391,
+      "tokens": 50048000,
+      "qapt_lambda": 0.0,
+      "es_ternario_puro": false
+    },
+    "ck_025": {
+      "paso": 976,
+      "tokens": 124928000,
+      "qapt_lambda": 1.0,
+      "es_ternario_puro": true
+    },
+    "ck_050": {
+      "paso": 1953,
+      "tokens": 249984000,
+      "qapt_lambda": 1.0,
+      "es_ternario_puro": true
+    },
+    "ck_075": {
+      "paso": 2930,
+      "tokens": 375040000,
+      "qapt_lambda": 1.0,
+      "es_ternario_puro": true
+    },
+    "ck_100": {
+      "paso": 3906,
+      "tokens": 499968000,
+      "qapt_lambda": 1.0,
+      "es_ternario_puro": true
+    }
+  },
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "torch": "2.9.1+cu128"
+}
