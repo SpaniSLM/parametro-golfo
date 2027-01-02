@@ -1,0 +1,23 @@
+minigolfo-ns5-conjunta-compuerta-rutas: apilado sin entrenamiento sobre pesos y código de terceros (Apache License 2.0).
+
+Esta obra deriva de:
+1. moe128g-ns5-memoria-conjunta y moe128g-ns5-memoria-conjunta-interp, de Neorichi (PR #285, #286 y #287 de
+   cervanteslabs/parametro-golfo): pesos de la red entrenada junto a una memoria de conteos de n-gramas, con 5 iteraciones
+   de Newton-Schulz en los expertos, y su interpolación de cortes en ck_100.
+   Pesos: https://huggingface.co/neorichi/minigolfo-moe128g-ns5-memoria-conjunta-interp-s101
+   (revisión 762ded1ce1502b49b72dba50b32995317ac9e29b)
+2. frases-compuerta-s101, de CalvoSeko (PR #283/#284): código de la recuperación de frases, la penalización de pares BPE
+   y la compuerta, y los 483 valores de la compuerta (en config.json), ajustados por su autor.
+   https://huggingface.co/calvoseko/minigolfo-frases-compuerta-s101
+   (revisión 0e4ca9cbc8262019cdfe802761550058a1fb56ed)
+3. moe128-memoria-conjunta, de pablosanchezcontento-afk (PR #267/#268): la memoria conjunta, su compuerta, sus tablas y
+   su código, en los que se basan las dos anteriores.
+4. moe128-sobre-alberti-v4, de Neorichi (PR #212), y alberti-v4, de Iznardo (PR #193), en los que se basa la red.
+5. Baciyelmo y Baciyelmo v2, de fj-blanco (PR #253/#254 y #264/#265): ideas de interpolar los dos últimos cortes y de
+   recuperar frases de entreno.
+
+Qué se ha cambiado:
+- modeling_w7ngj.py: el de frases-compuerta-s101 de ese corte, con un comentario acortado, dos líneas de _route_moe
+  sustituidas para poder elegir la ruta de expertos y un bloque final nuevo que mezcla tres rutas.
+- config.json: el de frases-compuerta-s101 de ese corte, con dos campos de procedencia y mezcla_rutas=true.
+- model.safetensors: el de moe128g-ns5-memoria-conjunta-interp de ese corte, byte a byte.
