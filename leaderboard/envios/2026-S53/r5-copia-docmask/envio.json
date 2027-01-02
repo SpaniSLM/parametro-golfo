@@ -1,0 +1,65 @@
+{
+ "nombre": "r5-copia-docmask",
+ "autores": [
+  "LManuXx"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer de 98 M con cabeza de copia causal, memoria de pares y máscara por documento en el tronco, entrenado con Muon y EMA sobre las 500.000 primeras filas en orden (1,0407 BPB).",
+ "cambios": [
+  "Bloque: 12 capas, d=768, MLP ReLU² 2.176, embeddings sin atar, XSA, puerta sigmoide por cabeza, mezcla con x0 y normas RMS sin parámetros.",
+  "Máscara causal dentro de cada documento (corte en <eos>) en entrenamiento y examen.",
+  "Memoria léxica: smear del token anterior con corte en <eos> y tabla hash de pares 65.536×64 con proyección y puerta.",
+  "Cabeza de salida: mezcla de softmax y puntero de copia causal (d=64) sobre el mismo documento, con NLL exacta de la mezcla.",
+  "Optimizador: Muon agrupado (lr 0,010, momento 0,85→0,95) + AdamW; lote 25 (20.000 pasos); bajada lineal en el 45 % final hasta el 3 %; EMA 0,005 exportada en cada corte."
+ ],
+ "codigo": "https://github.com/LManuXx/parametro-golfo/commit/b6ce7c0c15827ee33dd5a8f55bed78431b7f463e",
+ "pesos": {
+  "repo": "lmanuxx/r5-minigolfo-s101",
+  "revision": "d92ce9e4f2bd8e4bc79e4a0fed52725b98561aa0"
+ },
+ "parametros": {
+  "totales": 97989712,
+  "activos": 97989712
+ },
+ "tokens": 500000000,
+ "flops": 296878173974720000,
+ "como_se_cuentan_los_flops": "Operaciones contadas = 2,9688e17: proyecciones y cabeza 6·(N − tablas indexadas)·D = 2,4364e17 + atención causal QK/AV y QK de copia 6·((ctx+1)·d·capas + ctx·64)·D = 2,7868e16 + Newton-Schulz de Muon 2,5367e16 + EMA 5,88e12 + índices 8e9. 6·N·D con todos los parámetros = 2,9397e17. Se declara el mayor, 2,9688e17 ≤ 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA L4",
+ "horas_gpu": 3.31,
+ "tokens_por_s": 41954,
+ "vram_max_gb": 12.86,
+ "hiperparametros": {
+  "capas": 12,
+  "d_model": 768,
+  "cabezas": 12,
+  "head_dim": 64,
+  "mlp": 2176,
+  "activacion": "relu2",
+  "contexto": 1000,
+  "lote_filas": 25,
+  "pasos": 20000,
+  "optimizador": "Muon agrupado + AdamW",
+  "lr_muon": 0.01,
+  "momento_muon": "0.85→0.95 en 1000 pasos",
+  "wd_muon": 0.02,
+  "lr_embeddings": 0.007,
+  "lr_cabeza": 0.0014,
+  "lr_pares": 0.006,
+  "lr_escalas": 0.008,
+  "warmup_pasos": 30,
+  "cooldown": 0.45,
+  "lr_final": 0.03,
+  "ema": 0.005,
+  "puntero_copia": 64,
+  "copy_scale": 1.65,
+  "pares": "65536x64",
+  "mascara_documento": true,
+  "xsa": true,
+  "puerta_atencion": true,
+  "tau_lenguas": 0.0,
+  "precision": "bf16 autocast, pesos fp32"
+ }
+}
