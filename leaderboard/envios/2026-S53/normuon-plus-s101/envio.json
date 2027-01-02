@@ -1,0 +1,49 @@
+{
+  "nombre": "normuon-plus-s101",
+  "autores": [
+    "maurovidal23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Optimizador NorMuon++ (Polar Express T=5, Split QKV, Cautious Weight Decay y AdamW desacoplado) sobre el baseline GPT-98M intacto, logrando 1,1089 BPB (−0,0599 frente al baseline).",
+  "cambios": [
+    "Sustituye AdamW en las 48 matrices ocultas 2D por NorMuon++ con polinomios minimax Polar Express (T=5) y normalización por fila/columna",
+    "Separa la proyección QKV fusionada en 3 matrices independientes (3×768×768) dentro del optimizador sin alterar baseline/model.py",
+    "Aplica Cautious Weight Decay (0,01) en matrices 2D y warmup de momento (0,85→0,95 en 250 pasos)",
+    "Desacopla AdamW auxiliar para el embedding compartido (lr=1,5e-3, wd=0) y parámetros 1D (lr=1,0e-3, betas=(0,8, 0,95))"
+  ],
+  "codigo": "https://github.com/maurovidal23/parametro-golfo/commit/5c05fe7822ce96211ffc01b036df4a3d7962725c",
+  "pesos": {
+    "repo": "maurovidal/parametro-golfo-minigolfo-normuon-plus-s101",
+    "revision": "c7affa101c220179cb41d4aa829160e97c9cd317"
+  },
+  "parametros": {
+    "totales": 97638912,
+    "activos": 97638912
+  },
+  "tokens": 499968000,
+  "flops": 292897989328896000,
+  "como_se_cuentan_los_flops": "6ND",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA A100-SXM4-80GB",
+  "horas_gpu": 0.69,
+  "tokens_por_s": 202570,
+  "vram_max_gb": 21.26,
+  "hiperparametros": {
+    "arquitectura": "baseline/model.py intacto (GPTNeoX 12L×768d, 12 cabezas, MLP 3072, contexto 1000, vocab 16384, embeddings compartidos)",
+    "optimizador_2d": "normuon_plus (Polar Express T=5, Split QKV, NorMuon adaptive_red_dim, Cautious WD, escala Keller)",
+    "lr_2d": 0.02,
+    "wd_2d": 0.01,
+    "momentum_2d": "warmup 0.85 -> 0.95 en 250 pasos",
+    "optimizador_aux": "AdamW (betas=(0.8, 0.95))",
+    "lr_emb": 0.0015,
+    "wd_emb": 0.0,
+    "lr_1d": 0.001,
+    "calendario": "cosine (warmup 2 %, suelo 10 %)",
+    "lote": 128,
+    "microbatch": 32,
+    "precision": "bf16 + torch.compile",
+    "grad_clip": 1.0
+  }
+}
