@@ -1,0 +1,63 @@
+{
+ "nombre": "batan-98m",
+ "autores": [
+  "fj-blanco"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Referencia causal compartida por el softmax y seis cabezas de atención",
+ "cambios": [
+  "Frecuencias y 32 transiciones por fila con compuerta aprendida",
+  "Valores centrados en seis cabezas de transición",
+  "Muon por grupos de 192 canales y AdamW, lote 64 y 7812 pasos"
+ ],
+ "codigo": "https://github.com/fj-blanco/parametro-golfo/commit/f9bf87626b562761e4628357956b8b14d00cda1c",
+ "pesos": {
+  "repo": "fj-blanco/batan-98m",
+  "revision": "fe658d081c53fc43b30a4463f55adaea8172e66b"
+ },
+ "parametros": {
+  "totales": 99261696,
+  "activos": 97639680
+ },
+ "tokens": 499968000,
+ "flops": 295613899723505664,
+ "como_se_cuentan_los_flops": "6ND sobre 97.639.680 pesos entrenables más 2.707.118.893.301.760 FLOPs de productos polares y cota de 6.487.648.763.904 de centroides. El total guardado cuenta también 1.622.016 elementos estadísticos, incluidos índices. Se excluyen del subtotal la atención cuadrática común, actualización de conteos, operaciones elementales y evaluación. Con la estimación de atención común se llega a 323.260.130.251.505.664 FLOPs. Desglose en batan/README.md.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 3090",
+ "horas_gpu": 2.4659604795014536,
+ "tokens_por_s": 56318.82633742676,
+ "vram_max_gb": 10.005831718444824,
+ "hiperparametros": {
+  "optimizador": "Muon por grupos + AdamW",
+  "lr_matrices": 0.0024,
+  "lr_adamw": 0.00096,
+  "betas": [
+   0.9,
+   0.95
+  ],
+  "weight_decay": 0.1,
+  "warmup": 0.02,
+  "lr_final": 0.1,
+  "recorte": 1.0,
+  "lote": 64,
+  "microbatch": 16,
+  "pasos": 7812,
+  "contexto": 1000,
+  "capas": 12,
+  "ancho": 768,
+  "cabezas": 12,
+  "mlp": 3072,
+  "precision": "BF16",
+  "transiciones": 32,
+  "tau": 8,
+  "capas_memoria": [
+   4,
+   8
+  ],
+  "cabezas_por_capa_de_memoria": 3,
+  "elementos_estadisticos": 1622016,
+  "tabla_bytes": 8585216
+ }
+}
