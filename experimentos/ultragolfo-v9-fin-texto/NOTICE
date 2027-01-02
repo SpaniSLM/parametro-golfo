@@ -1,0 +1,22 @@
+ultragolfo-v9-fin-texto (golfo-ultra-fin-texto sobre UltraGolfo-v9; Minigolfo, Parámetro Golfo)
+Copyright 2027 Neorichi. Licencia: Apache-2.0.
+
+Este trabajo se apoya en:
+
+- UltraGolfo-v9 (ikergarcia1996), PR #347/#348 de cervanteslabs/parametro-golfo, pesos en
+  Iker/UltraGolfo-v9@f003b871168cd37eb29661634ef011f84589d396 (Apache-2.0, según su ficha). Usa los mismos
+  modeling_golfo_ultra.py y configuration_golfo_ultra.py que GolfoUltra v8 (ikergarcia1996, PR #334/#335,
+  Iker/golfo-ultra-v8-posthoc-s101@0605821d746e659a976eab897a96a9699d34849a), byte a byte.
+- Esos dos .py, y todos los pesos, tablas y cortes de UltraGolfo-v9, se usan sin cambios, byte a byte, y esta carpeta
+  no los copia. En la configuración con mezcla, ck_100/prev__model.safetensors es el ck_075/model.safetensors de
+  UltraGolfo-v9, byte a byte.
+- Nuestros cambios están en ficheros nuevos (modeling_fin_texto.py, modeling_fin_texto_mezcla.py y los scripts de
+  esta carpeta) y en claves de ck_100/config.json (auto_map.AutoModelForCausalLM, architectures, e7_pen_especiales,
+  e7_mezcla_prev, e7_prev_config y e7_receta). Los módulos, los scripts y los tests son copias byte a byte de los de
+  experimentos/golfo-ultra-fin-texto (PR #351), donde están el prerregistro y sus enmiendas.
+- La penalización finita de log(256) a los símbolos especiales <bos> y <eos> es la de Iberia Marea Rutas Foco Plus F
+  (FranciscoAndreo), PR #325/#326 (lectura.py:113-116, «We model continuation inside a text»), Apache-2.0.
+- La mezcla 0,95/0,05 en probabilidad con el corte ck_075 es la de llull-v6 (Greg3001), envío #329, Apache-2.0.
+  La idea de mezclar con el corte anterior es de CalvoSeko (#288/#289), y la #329 la recoge.
+- El shard de entreno que lee restore_prefix es rubenfb23/parametro-golfo-train@afaac338583a34e7437504a26f2bfb12f7424285,
+  el conjunto común de Minigolfo.

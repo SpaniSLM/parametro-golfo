@@ -1,0 +1,26 @@
+INICIO 2027-01-01T18:44:03Z cervantes-v8frases-e7v e7vm preparar
+CODIGO compara_identidad_e7m.py:35c902a50d4a compara_pr149_e7.py:293983a2d938 cuentas_e7vm.py:7c3e3d3eed37 descarga_v9.py:9c393ef660c4 empaqueta_e7vm.py:d661a228bdc0 flops_e7.py:d9c57103f6be identidad_e7.py:5a0b61df56dc modeling_fin_texto.py:965e0790c3d5 modeling_fin_texto_mezcla.py:028e35af2a2f pr149.py:550a6bcc624e sonda_e7.py:50be6f30783a job_e7vm.sh:15a1addd70cd 
+DESCARGA075_OK DESCARGA_OK 8
+EMPAQUETADO /vol/e7v/var/e7vm/ck_100 e7vm ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_fin_texto_mezcla.py', 'modeling_golfo_ultra.py', 'prev__model.safetensors', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+EMPAQUETADO /vol/e7v/var/e7vm0/ck_100 e7vm0 ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_fin_texto_mezcla.py', 'modeling_golfo_ultra.py', 'prev__model.safetensors', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+VARIANTES_OK 6ea302143968044eb700898ec6ac42ba5777d0d443bb13dff7cdc0096e3b37b7  config.json 028e35af2a2f5fa8c4896f062a6924635a8eed86014da3d08ba56c82f31928ea  modeling_fin_texto_mezcla.py 965e0790c3d57fddce6dd5fca40d0b788251add000c4de58c990686fe9bf1176  modeling_fin_texto.py ad9a287fdbdb5d414207c46d7d5c4e07e7ea8b149e25487468c19b76f23b1772  modeling_golfo_ultra.py e784cec49dc24ecbed9b210ba2bdbf37c84c16975465b6ffb
+PREPARADO 2027-01-01T18:46:12Z
+INICIO 2027-01-01T20:07:23Z cervantes-v8frases-e7v e7vm todo
+CODIGO compara_identidad_e7m.py:35c902a50d4a compara_pr149_e7.py:293983a2d938 cuentas_e7vm.py:7c3e3d3eed37 descarga_v9.py:9c393ef660c4 empaqueta_e7vm.py:d661a228bdc0 flops_e7.py:d9c57103f6be identidad_e7.py:5a0b61df56dc modeling_fin_texto.py:965e0790c3d5 modeling_fin_texto_mezcla.py:028e35af2a2f pr149.py:550a6bcc624e sonda_e7.py:50be6f30783a job_e7vm.sh:15a1addd70cd 
+DESCARGA075_OK DESCARGA_OK 8
+EMPAQUETADO /vol/e7v/var/e7vm/ck_100 e7vm ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_fin_texto_mezcla.py', 'modeling_golfo_ultra.py', 'prev__model.safetensors', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+EMPAQUETADO /vol/e7v/var/e7vm0/ck_100 e7vm0 ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_fin_texto_mezcla.py', 'modeling_golfo_ultra.py', 'prev__model.safetensors', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+VARIANTES_OK 6ea302143968044eb700898ec6ac42ba5777d0d443bb13dff7cdc0096e3b37b7  config.json 028e35af2a2f5fa8c4896f062a6924635a8eed86014da3d08ba56c82f31928ea  modeling_fin_texto_mezcla.py 965e0790c3d57fddce6dd5fca40d0b788251add000c4de58c990686fe9bf1176  modeling_fin_texto.py ad9a287fdbdb5d414207c46d7d5c4e07e7ea8b149e25487468c19b76f23b1772  modeling_golfo_ultra.py e784cec49dc24ecbed9b210ba2bdbf37c84c16975465b6ffb
+E7'=0.9268097925677805 X0'=0.9270331862074052
+SONDA_OK lote=4 (E7': 4) {  "ck": "/vol/e7v/var/e7vm/ck_100",  "clase": "GolfoUltraFinTextoMezcla",  "gpu": "NVIDIA RTX A6000",  "memoria_total_GiB": 47.401123046875,  "pico_reservado_GiB": 31.123046875,  "pico_asignado_GiB": 30.271076679229736,  "lote": 4 } 
+CUENTAS_OK {"C_e7v": 53040000000000, "fila_medida_e7vm": 970787473920, "tarifa": 1240000000000, "fila_cobrada": 1240000000000, "filas": {"identidad": 18, "pr149": 9, "medida_flops": 2, "sonda": 5}, "C_e7vm": 42160000000000, "flops_total": 298505796479252882, "margen_hasta_3e17": 1494203520747118, "cortes_pct": {"ck_010": 9.951901080079582, "ck_025": 24.875690699758106, "ck_050": 49.75138139951621, "ck_075": 74.61894809839262}, "tokens": 785856000, "filas_repetidas": 285856, "ok": true}
+IDENTIDAD_OK {"publicado_contra_publicado": {"max_dif_logp": 1.9073486328125e-06, "max_dif_p": 1.862645149230957e-09}, "alfa0_contra_e7": {"max_dif_logp": 1.9073486328125e-06, "max_dif_p": 1.3969838619232178e-09, "exacto": false}, "e7m_contra_float64": {"p": 2.880705756158619e-07, "logp": 3.170129950547107e-06, "lse": 7.152557373046875e-07}, "diagnostico_cambio_logp_objetivos_vs_e7": {"media": 0.0002534857580210814, "min": -0.04662132263183594, "max": 0.6827602386474609}, "ok_alfa0": true, "ok_rama": true, "ok": true}
+HUELLA_MODULO_OK id_pub075 2
+HUELLA_MODULO_OK id_e7vm0 4
+HUELLA_MODULO_OK id_e7vm 4
+PR149_OK {"e7": {"future_diff": 0.0, "batch_diff": 9.5367431640625e-06, "logsumexp_err": 4.76837158203125e-07, "resolve_max_length": 1000, "ok": true}, "publicado": {"future_diff": 0.0, "batch_diff": 1.1444091796875e-05, "logsumexp_err": 4.76837158203125e-07, "resolve_max_length": 1000, "ok": true}, "tope_futuro": 1e-05, "tope_lote": 5e-05, "ok": true}
+EXAMEN_INICIO e7vm lote=4 2027-01-01T20:11:34Z
+EXAMEN_OK e7vm 2027-01-01T20:31:15Z
+HUELLA_MODULO_OK ex_e7vm 4
+REGLA_VM_CUMPLIDA e7vm=0.9266479339248728 e7v=0.9268097925677805 x0v=0.9270331862074052
+FIN_E7VM 2027-01-01T20:31:15Z

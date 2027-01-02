@@ -1,0 +1,31 @@
+INICIO 2027-01-01T18:40:44Z cervantes-v8frases-e7v preparar
+CODIGO compara_identidad_e7.py:30d604605903 compara_pr149_e7.py:293983a2d938 cuentas_e7v.py:0cc47b2a75fe descarga_v9.py:9c393ef660c4 empaqueta_e7v.py:404b37778f98 flops_e7.py:d9c57103f6be identidad_e7.py:5a0b61df56dc modeling_fin_texto.py:965e0790c3d5 pr149.py:550a6bcc624e sonda_e7.py:50be6f30783a job_e7v.sh:db2d0eea7841 
+EVAL fdea74b torch 2.16.0+cu132 13.2 transformers 4.57.6 lm_eval 0.4.13 datasets 4.4.2 NVIDIA RTX A6000
+DESCARGA_OK DESCARGA_OK 8 2027-01-01T18:43:18Z
+EMPAQUETADO /vol/e7v/var/e7/ck_100 e7 ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+EMPAQUETADO /vol/e7v/var/apagado/ck_100 apagado ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+VARIANTES_OK 54e3dec70a8fa9b70fe0d9f71c04e254c8c0f62ece3153b804213e7cda0e95c7  config.json 965e0790c3d57fddce6dd5fca40d0b788251add000c4de58c990686fe9bf1176  modeling_fin_texto.py ad9a287fdbdb5d414207c46d7d5c4e07e7ea8b149e25487468c19b76f23b1772  modeling_golfo_ultra.py e784cec49dc24ecbed9b210ba2bdbf37c84c16975465
+PREPARADO 2027-01-01T18:43:18Z
+INICIO 2027-01-01T19:28:30Z cervantes-v8frases-e7v todo
+CODIGO compara_identidad_e7.py:30d604605903 compara_pr149_e7.py:293983a2d938 cuentas_e7v.py:0cc47b2a75fe descarga_v9.py:9c393ef660c4 empaqueta_e7v.py:404b37778f98 flops_e7.py:d9c57103f6be identidad_e7.py:5a0b61df56dc modeling_fin_texto.py:965e0790c3d5 pr149.py:550a6bcc624e sonda_e7.py:50be6f30783a job_e7v.sh:db2d0eea7841 
+EVAL fdea74b torch 2.16.0+cu132 13.2 transformers 4.57.6 lm_eval 0.4.13 datasets 4.4.2 NVIDIA RTX A6000
+DESCARGA_OK DESCARGA_OK 8 2027-01-01T19:28:36Z
+EMPAQUETADO /vol/e7v/var/e7/ck_100 e7 ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+EMPAQUETADO /vol/e7v/var/apagado/ck_100 apagado ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+VARIANTES_OK 54e3dec70a8fa9b70fe0d9f71c04e254c8c0f62ece3153b804213e7cda0e95c7  config.json 965e0790c3d57fddce6dd5fca40d0b788251add000c4de58c990686fe9bf1176  modeling_fin_texto.py ad9a287fdbdb5d414207c46d7d5c4e07e7ea8b149e25487468c19b76f23b1772  modeling_golfo_ultra.py e784cec49dc24ecbed9b210ba2bdbf37c84c16975465
+SONDA_OK lote=4 {  "ck": "/vol/e7v/var/e7/ck_100",  "clase": "GolfoUltraFinTexto",  "gpu": "NVIDIA RTX A6000",  "memoria_total_GiB": 47.401123046875,  "pico_reservado_GiB": 17.599609375,  "pico_asignado_GiB": 16.738468647003174,  "lote": 4 } 
+CUENTAS_OK {"fila_medida_publicado": 832965534720, "fila_medida_e7": 832965534720, "tarifa": 1040000000000, "fila_cobrada": 1040000000000, "filas": {"identidad": 24, "pr149": 18, "medida_flops": 4, "sonda": 5}, "C": 53040000000000, "flops_total": 298463636479252882, "margen_hasta_3e17": 1536363520747118, "cortes_pct": {"ck_010": 9.953306853173032, "ck_025": 24.879204558706796, "ck_050": 49.75840911741359, "ck_075": 74.62948852766883}, "tokens": 785856000, "filas_repetidas": 285856, "ok": true}
+IDENTIDAD_OK {"publicado_contra_publicado": {"max_dif_logp": 1.9073486328125e-06, "max_dif_p": 1.862645149230957e-09}, "apagado_contra_publicado": {"max_dif_logp": 1.9073486328125e-06, "max_dif_p": 1.862645149230957e-09, "exacto": false}, "e7_contra_float64": {"p": 1.9128570372117792e-07, "logp": 2.509666018113421e-06, "lse": 4.76837158203125e-07}, "dominancia_min_nats": 0.0, "diagnostico_masa_especiales_publicado": {"media": 0.0006664422660607085, "p50": 0.00042111327638849616, "p90": 0.0012359329266473655, "p99": 0.0036272991308942343, "max": 0.04320492595434189}, "ok_apagado": true, "ok_rama": true, "ok": true}
+HUELLA_MODULO_OK id_pub 2
+HUELLA_MODULO_OK id_apagado 3
+HUELLA_MODULO_OK id_e7 3
+PR149_OK {"e7": {"future_diff": 0.0, "batch_diff": 9.5367431640625e-06, "logsumexp_err": 4.76837158203125e-07, "resolve_max_length": 1000, "ok": true}, "publicado": {"future_diff": 0.0, "batch_diff": 1.1444091796875e-05, "logsumexp_err": 4.76837158203125e-07, "resolve_max_length": 1000, "ok": true}, "tope_futuro": 1e-05, "tope_lote": 5e-05, "ok": true}
+EXAMEN_INICIO x0 lote=4 2027-01-01T19:33:06Z
+EXAMEN_OK x0 2027-01-01T19:50:10Z
+HUELLA_MODULO_OK ex_x0 2
+X0_EN_TOLERANCIA 0.9270331862074052
+EXAMEN_INICIO e7 lote=4 2027-01-01T19:50:10Z
+EXAMEN_OK e7 2027-01-01T20:07:23Z
+HUELLA_MODULO_OK ex_e7 3
+REGLA_CUMPLIDA e7=0.9268097925677805 x0=0.9270331862074052
+FIN_E7V 2027-01-01T20:07:23Z

@@ -1,0 +1,27 @@
+{
+ "publicado_contra_publicado": {
+  "max_dif_logp": 1.9073486328125e-06,
+  "max_dif_p": 1.862645149230957e-09
+ },
+ "apagado_contra_publicado": {
+  "max_dif_logp": 1.9073486328125e-06,
+  "max_dif_p": 1.862645149230957e-09,
+  "exacto": false
+ },
+ "e7_contra_float64": {
+  "p": 1.9128570372117792e-07,
+  "logp": 2.509666018113421e-06,
+  "lse": 4.76837158203125e-07
+ },
+ "dominancia_min_nats": 0.0,
+ "diagnostico_masa_especiales_publicado": {
+  "media": 0.0006664422660607085,
+  "p50": 0.00042111327638849616,
+  "p90": 0.0012359329266473655,
+  "p99": 0.0036272991308942343,
+  "max": 0.04320492595434189
+ },
+ "ok_apagado": true,
+ "ok_rama": true,
+ "ok": true
+}
