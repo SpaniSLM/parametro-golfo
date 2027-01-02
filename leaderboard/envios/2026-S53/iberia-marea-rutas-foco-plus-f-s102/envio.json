@@ -1,0 +1,171 @@
+{
+  "nombre": "iberia-marea-rutas-foco-plus-f-s102",
+  "autores": [
+    "FranciscoAndreo"
+  ],
+  "semana": "2026-S53",
+  "base": "#311",
+  "aporta": "Marea F añade una segunda vía residual a Marea B y amplía su memoria para recuperar frases de hasta 32 tokens. Al final, Foco redistribuye la probabilidad entre los 32 candidatos principales y se promedian tres rutas de expertos de la misma red según la receta de VictorUceda.",
+  "cambios": [
+    "Pérdida de predicción. 60 % de la mezcla con memoria y 40 % de predicción neuronal (en #311, 75 % de mezcla con memoria y 25 % de predicción neuronal).",
+    "Expertos por capa. 160 × 128, top 8 y compartido de 512 (en #311, 192 × 96, top 8 y compartido de 512).",
+    "Residual. Dos vías con rotaciones de Cayley y una proyección de diez controles por bloque (en #311, una vía principal).",
+    "Ortogonales de NorMuon. Cinco pasos de Polar Express y uno de pulido en tronco y expertos (en #311, newton–Schulz de cinco pasos).",
+    "Atención durante el entrenamiento. FlashAttention de longitud variable, con el mismo límite de documento y fila (en #311, máscara por documento).",
+    "Regularización. En la segunda vuelta se refuerza el enmascarado léxico, se suprime de forma aleatoria una contribución de experto y se atenúan los aciertos muy seguros (en #311, la de Marea B).",
+    "Arranque de EMA. Máximo de 10/(paso + 9) y 0,002 (en #311, máximo de 1/paso y 0,002).",
+    "Recorrido de la red. 742.080 filas, lote 48 y semilla 102 (en #311, 765.440 filas, lote 64 y semilla 101).",
+    "Frases largas. Firmas de 8 a 32 tokens para contextos fuera de las 128 observaciones recientes, con confianza según la sorpresa y los aciertos previos (en #311, sin archivo de frases).",
+    "Respaldo. Si no hay coincidencia larga, se buscan contextos de 5 a 7 tokens en un directorio de trigramas del mismo prefijo (en #311, sin respaldo).",
+    "Corrección de candidatos. 3.456 filas adicionales, en orden, para redistribuir la masa de los 32 candidatos principales en el corte final (en #311, sin una segunda etapa de ajuste).",
+    "Rutas al 100 %. Mezcla en probabilidad de la ruta habitual, reemplazar el experto de rango 8 por el siguiente y leer los 9 primeros (0,5/0,25/0,25) (en #311, lectura única)."
+  ],
+  "codigo": "https://github.com/FranciscoAndreo/parametro-golfo/commit/e5f3c2dc2f3f40cd32a5140dd34be6932bdab7d9",
+  "pesos": {
+    "repo": "FranJAndreo/iberia-marea-rutas-foco-plus-f-s102",
+    "revision": "b435358c420ada878e314948208da28d922bf8e0"
+  },
+  "parametros": {
+    "totales": 1721420282,
+    "activos": 65595538
+  },
+  "tokens": 745536000,
+  "filas_repetidas": 245536,
+  "flops": 298211452237154574,
+  "como_se_cuentan_los_flops": "Red congelada e interpolada con 296483452237154574 FLOPs. Continuación de 3456 filas en orden al final de la segunda vuelta parcial, excluidas de todas las tablas durante el ajuste. Se cargan 500.000.000.000 FLOPs por fila frente a 238075382400 medidos en los productos del pase completo de la red, lector, cabeza de 32 candidatos y su retropropagación. Se incluyen 1728000000000000 FLOPs adicionales. Se contrasta el total operativo con el 6ND activo extendido (293423010110208000). Se computan los parámetros de la cabeza en todas las posiciones para esta cota. Los porcentajes de los cortes se redondean. Véase coste_foco.py. Para la red inicial se sigue este cálculo. Máximo entre 6ND activo (291896120183040000) y la cuenta operativa con atención por segmentos, máximo por longitud de los bloques CUDA, recálculo de QK y reservas (296483450096837784). Se suman 2140316790 por la interpolación final de dos EMA, tres FLOPs por parámetro. FlopCounterMode mide la red, incluidos los productos de los expertos seleccionados y la compuerta, con retropropagación. Se añaden convoluciones, ROSA, optimizador, EMA, índices y reserva elemental. Se cuentan solo las filas consultadas en las tablas léxicas y Engram. Morfología y tablas de valor se cuentan completas. El total serializado incluye 713476370 parámetros aprendidos, 615454578 enteros del índice, 54141452 elementos léxicos, 224016322 enteros de firmas y continuaciones, 113469709 enteros de respaldo y 861851 elementos en otros búferes. El índice se construye con operaciones enteras en CPU sobre el prefijo del corte. Véase experimentos/iberia_marea_v2/flops_audit_w7.py. Se indica el número de activos por token durante el entrenamiento. En el examen del último corte se hacen tres pasadas de inferencia con los mismos pesos. Sus parámetros activos por pasada son [65595538, 65595538, 67954834]. La receta de #306 se aplicó sin entrenar, sin elegir alternativas en un piloto y sin actualizar un parámetro. Se midió aparte el tiempo del examen.",
+  "semilla": 102,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GeForce RTX 5090 + NVIDIA GeForce RTX 4070",
+  "horas_gpu": 6.07795,
+  "tokens_por_s": 34072.9,
+  "vram_max_gb": 30.77,
+  "hiperparametros": {
+    "preset": "alberti_v4_b_moe128g",
+    "seed": 102,
+    "max_rows": 742080,
+    "wrap_rows": 500000,
+    "batch": 48,
+    "micro": 8,
+    "ademamix": true,
+    "ademamix_alpha": 3.0,
+    "ademamix_beta3": 0.995,
+    "lr_matrix": 0.011,
+    "lr_tokens": 0.008,
+    "lr_pairs": 0.008,
+    "lr_head": 0.0016,
+    "lr_scalar": 0.006,
+    "wd_matrix": 0.025,
+    "wd_tokens": 0.0,
+    "wd_pairs": 0.03,
+    "wd_head": 0.015,
+    "decay_frac": 0.4,
+    "lr_floor": 0.005,
+    "ema_rate": 0.002,
+    "router_gamma": 0.005,
+    "router_freeze_frac": 0.9,
+    "no_dropout": false,
+    "dropout_final": "decay",
+    "polar_express": true,
+    "segmented": true,
+    "fast_ema": true,
+    "regularize_repeat": true,
+    "expert_ns_iters": 6,
+    "da_fase3": "on",
+    "replay_block_rows": 1024,
+    "vocab_size": 16384,
+    "num_hidden_layers": 18,
+    "hidden_size": 512,
+    "max_position_embeddings": 1000,
+    "attn_dim": 384,
+    "head_dim": 64,
+    "moe_experts": 160,
+    "moe_topk": 8,
+    "moe_expert_dim": 128,
+    "moe_shared_dim": 512,
+    "neural_aux": 0.4,
+    "lex_buckets": 262144,
+    "lex_dim": 96,
+    "optimizador": "normuon_pe6+safe_ademamix",
+    "pasos": 15460,
+    "ordenes": [
+      3,
+      4,
+      5,
+      6,
+      8,
+      12
+    ],
+    "max_observaciones": 128,
+    "prefix_token_id": 1,
+    "evaluacion": "float32",
+    "contexto": 1000,
+    "parametros_aprendidos": 713476370,
+    "elementos_indice": 615454578,
+    "elementos_lexicos": 54141452,
+    "otros_buffers": 861851,
+    "lector": "low_r0.4",
+    "torch": "2.14.1+cu130",
+    "interpolacion_ema": {
+      "ck_100": 0.8,
+      "ck_075": 0.2
+    },
+    "elementos_archivo": 224016322,
+    "ordenes_archivo": [
+      8,
+      10,
+      12,
+      16,
+      22,
+      32
+    ],
+    "max_votos_archivo": 128,
+    "confianza_archivo": {
+      "sorpresa": 0.3,
+      "longitud": 0.3,
+      "sesgo": -3.3,
+      "historial": 0.5,
+      "maximo": 0.93,
+      "ventana": 32
+    },
+    "elementos_respaldo": 113469709,
+    "ordenes_respaldo": [
+      5,
+      6,
+      7
+    ],
+    "prioridad": "archivo largo",
+    "foco_top_k": 32,
+    "foco_parametros": 37440,
+    "foco_lote": 2,
+    "foco_semilla": 103,
+    "foco_filas": [
+      242080,
+      245536
+    ],
+    "foco_pasos": 1728,
+    "foco_ema": 0.01,
+    "foco_tasa_maxima": 0.0016,
+    "foco_optimizador": "AdamW",
+    "foco_flops": 1728000000000000,
+    "rutas": {
+      "corte": "ck_100",
+      "pesos": [
+        0.5,
+        0.25,
+        0.25
+      ],
+      "expertos_por_paso": [
+        8,
+        8,
+        9
+      ],
+      "parametros_activos_por_paso": [
+        65595538,
+        65595538,
+        67954834
+      ],
+      "parametros_entrenados_extra": 0,
+      "flops_entrenamiento_extra": 0
+    }
+  }
+}
