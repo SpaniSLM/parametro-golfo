@@ -1,0 +1,39 @@
+{
+ "nombre": "telar-v12-memoria-s101",
+ "autores": ["gomjota"],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Una red Telar v12 escasa en activos con memoria post-hoc de n-gramas, recuperación de frases y corrección BPE sobre el examen v1.2.",
+ "cambios": [
+  "Arquitectura Telar de 18 capas con MoE de 96 expertos top-6, RosA, Canon convolution, PLE, lag2 y cabezas de puntero y sufijos.",
+  "Memoria post-hoc de n-gramas de órdenes 3 a 7 con compuerta aprendida de 4.616 parámetros.",
+  "Recuperación de frases con índice de 4-gramas, compuerta de 385 parámetros y corrección de pares BPE."
+ ],
+ "codigo": "https://github.com/gomjota/parametro-golfo/commit/e44647df7d6de4e54c3b575974af25bbb3a940b0",
+ "pesos": {
+  "repo": "gomjota/telar-v12-minigolfo-s101",
+  "revision": "3069a832edee8cd153a3ec5331cf4d7eb279abd8"
+ },
+ "parametros": {
+  "totales": 628984294,
+  "activos": 53314438
+ },
+ "tokens": 864960000,
+ "filas_repetidas": 364960,
+ "flops": 298956083144782330,
+ "como_se_cuentan_los_flops": "Contabilidad medida con FlopCounterMode sobre el grafo real de entrenamiento (matrices, enrutado MoE, RosA, Canon, PLE, spline-KAN, atención y optimizador), 298.737.707.206.734.330 FLOPs, más la pasada congelada de calibración post-hoc de las 2.048 filas (2 x 53.314.438 x 2.048.000 = 218.375.938.048.000 FLOPs); total 298.956.083.144.782.330 FLOPs. No se cuentan la construcción de índices ni la evaluación.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA L40S (g6e.xlarge, 48 GB)",
+ "horas_gpu": 10.93,
+ "tokens_por_s": 21970.1,
+ "vram_max_gb": 41.28,
+ "hiperparametros": {
+  "optimizador": "Muon y AdamW por grupo: Muon en matrices (lr 0.016, wd 0.02), AdamW en tokens (lr 0.009, wd 0), Muon/AdamW en pares (lr 0.0085, wd 0.03), cabeza (lr 0.0018, wd 0.02) y escalares (lr 0.006); Normuon v4 con 5 iteraciones de Newton-Schulz y beta2 0.96.",
+  "calendario": "Decaimiento en el 40% final con forma sqrt y lr_floor 0.005; EMA 0.002; annealing de dominio e idioma en fases 0.6 y 0.8.",
+  "lote": "64 filas por paso con micro-lote 16, contexto de 1.000 tokens y 13.515 pasos.",
+  "arquitectura": "18 capas, ancho 512, atención con 2 cabezas KV de 64 dimensiones y RoPE de 16; FFN spline-KAN de 1.216; MoE de 96 expertos de ancho 104 top-6 con experto compartido de 352 en las 18 capas; RosA hasta orden 6, Canon convolution ABCD, PLE en 13 sitios, 8 tablas léxicas de 524.288 x 96 y AntiMem.",
+  "objetivo": "NLL multi-idioma con z_loss 1e-4, calibración de logits, pesos de lengua y byte y wiki_boost; anti-memoria léxica 0,22 y residual 0,055.",
+  "posthoc": "Red congelada; memoria de n-gramas órdenes 3-7 con minc=2 sobre las 500.000 filas; índice de frases de 4-gramas con búsqueda de 96 posiciones y 32 tokens; corrección de 34.013 pares BPE; compuertas ajustadas con 2.048 filas (índice leave-one-interval-out) y 6 épocas."
+ }
+}
