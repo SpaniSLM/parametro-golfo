@@ -1,0 +1,105 @@
+{
+  "nombre": "bretema-v8c",
+  "autores": [
+    "rubenfb23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Brétema v8c selecciona dos de doce expertos por token en cada una de las 16 capas.",
+  "cambios": [
+    "Tronco de 16 capas, ancho 640 y MLP compartida de 1024 y dos expertos de 384 con dos diferencias locales y conexiones simétricas por canal.",
+    "Cuatro tablas int32 de 2^25 celdas para contextos de 3, 5, 8 y 12 tokens. La salida mezcla la sugerencia de mayor longitud con las probabilidades del modelo neuronal.",
+    "Doble índice de parejas y mezcla de generación, copia contextual y continuación de sufijos.",
+    "Desplazamiento parcial del embedding anterior y sustracción de la componente del valor actual en la atención.",
+    "Lotes de 20 filas, Muon y AdamW, promedio móvil de pesos y ponderación progresiva por idioma y fuente."
+  ],
+  "codigo": "https://github.com/cervanteslabs/parametro-golfo/tree/671ccd1bd0a35a182a0495b336d31dc11eaa8dab/bretema",
+  "pesos": {
+    "repo": "rubenfb23/bretema-v8c-minigolfo-s101",
+    "revision": "9e229658b3810f6f18dd4d84f71d33248646a0cc"
+  },
+  "parametros": {
+    "totales": 303375524,
+    "activos": 90514600
+  },
+  "tokens": 500000000,
+  "filas_repetidas": 0,
+  "flops": 293782853292800000,
+  "como_se_cuentan_los_flops": "Productos matriciales sin tablas de consulta, atención causal, recuperación, diferencias locales, enrutamiento, Muon sobre todos los expertos y una cota adicional de 512 operaciones enteras por token para las transiciones. Se cuentan los 90.514.596 parámetros neuronales activos de 169.157.796 y cuatro celdas discretas activas por posición. La estimación secundaria 6ND activo queda por debajo de este desglose.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "1, 2 y 4 × NVIDIA GeForce RTX 3090",
+  "horas_gpu": 18.75516019102917,
+  "tokens_por_s": 24621.870338861107,
+  "vram_max_gb": 9.16,
+  "hiperparametros": {
+    "variante": "c",
+    "micro_lote": 5,
+    "tramos": [
+      {
+        "desde": 0,
+        "hasta": 2500,
+        "gpus": 1,
+        "segundos": 2506.9793810349947,
+        "vram": 8.532486915588379
+      },
+      {
+        "desde": 2500,
+        "hasta": 6250,
+        "gpus": 2,
+        "segundos": 3094.5414269410103,
+        "vram": 9.159703731536865
+      },
+      {
+        "desde": 6250,
+        "hasta": 25000,
+        "gpus": 4,
+        "segundos": 14705.628613196997,
+        "vram": 8.52868127822876
+      }
+    ],
+    "filas_distintas": 500000,
+    "filas_repetidas": 0,
+    "capas": 16,
+    "ancho": 640,
+    "cabezas": 10,
+    "mlp": 1792,
+    "compartida": 1024,
+    "expertos": 12,
+    "activos": 2,
+    "ancho_experto": 384,
+    "auxiliar": 0.005,
+    "contexto": 1000,
+    "lote": 20,
+    "pasos": 25000,
+    "doble_par": true,
+    "tablas": [
+      65521,
+      65519
+    ],
+    "dimension_lexica": 48,
+    "optimizador": "Muon en matrices de bloques salvo puertas, selector y diferencias locales y AdamW en el resto",
+    "lr_muon": 0.01,
+    "ns_steps": 3,
+    "lr_adamw": {
+      "selector": 0.00035,
+      "emb": 0.007,
+      "mem": 0.006,
+      "readout": 0.0015,
+      "lex": 0.001,
+      "retrieve": 0.001,
+      "predecessor": 0.001,
+      "blend": 0.001,
+      "router": 0.001,
+      "resto": 0.005
+    },
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "alpha_final": 0.25,
+    "wiki": "Del 20 al 45 % entre el 60 y el 85 % de los pasos",
+    "ema": "max(0.004, 1/paso)",
+    "precision": "BF16 con autocast"
+  }
+}
