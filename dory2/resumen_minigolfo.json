@@ -1,0 +1,1003 @@
+{
+  "experimento": "dory2-640-7-12-7-s101",
+  "etapa": "minigolfo",
+  "semilla": 101,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "examen_bpb": "v1.2-2026-12-28",
+  "release_github": "https://github.com/EduardGilM/parametro-golfo/releases/tag/dory2-minigolfo-s101",
+  "resumen_entrenamiento": {
+    "etapa": "minigolfo",
+    "variante": "dory2-640-7-12-7",
+    "parcial": false,
+    "semilla": 101,
+    "parametros_unicos": 85679512,
+    "parametros_activos_k1": 82285056,
+    "parametros_activos_k1_cond": 83063296,
+    "parametros_activos_k4_cond": 183786496,
+    "pasos": 3805,
+    "tokens": 487040000,
+    "flops_6nd": 292922169262080000,
+    "flops_exact": 313788225454080000,
+    "presupuesto_flops": 292897989328896000,
+    "switch_frac": 0.5,
+    "override_frac": 0.125,
+    "loop_counts_seqs": {
+      "1": 360816,
+      "2": 41440,
+      "3": 39760,
+      "4": 45024
+    },
+    "gpus": 1,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "segundos": 6529,
+    "horas_gpu": 1.814,
+    "tokens_por_s": 74593,
+    "vram_max_gb": 30.75,
+    "dataset": "rubenfb23/parametro-golfo-train",
+    "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+    "torch": "2.16.0+cu132"
+  },
+  "evolucion_bpb_v1_2": {
+    "ck_010": {
+      "k=1": {
+        "es": 1.4105,
+        "ca": 1.5691,
+        "gl": 1.6646,
+        "eu": 1.822,
+        "ponderado": 1.5753
+      }
+    },
+    "ck_025": {
+      "k=1": {
+        "es": 1.1659,
+        "ca": 1.3046,
+        "gl": 1.3657,
+        "eu": 1.5119,
+        "ponderado": 1.3028
+      }
+    },
+    "ck_050": {
+      "k=1": {
+        "es": 1.0796,
+        "ca": 1.2078,
+        "gl": 1.2659,
+        "eu": 1.3992,
+        "ponderado": 1.2064
+      }
+    },
+    "ck_075": {
+      "k=1": {
+        "es": 1.0516,
+        "ca": 1.175,
+        "gl": 1.2353,
+        "eu": 1.3729,
+        "ponderado": 1.1773
+      },
+      "k=2": {
+        "es": 1.0514,
+        "ca": 1.1746,
+        "gl": 1.2348,
+        "eu": 1.3727,
+        "ponderado": 1.177
+      },
+      "k=3": {
+        "es": 1.0506,
+        "ca": 1.1735,
+        "gl": 1.2334,
+        "eu": 1.3712,
+        "ponderado": 1.1759
+      },
+      "k=4": {
+        "es": 1.0508,
+        "ca": 1.1735,
+        "gl": 1.2338,
+        "eu": 1.3714,
+        "ponderado": 1.176
+      }
+    },
+    "ck_100": {
+      "k=1": {
+        "es": 0.9951,
+        "ca": 1.1049,
+        "gl": 1.1636,
+        "eu": 1.2767,
+        "ponderado": 1.1071
+      },
+      "k=2": {
+        "es": 0.9929,
+        "ca": 1.1013,
+        "gl": 1.1608,
+        "eu": 1.2732,
+        "ponderado": 1.1042
+      },
+      "k=3": {
+        "es": 0.9928,
+        "ca": 1.101,
+        "gl": 1.1606,
+        "eu": 1.2731,
+        "ponderado": 1.104
+      },
+      "k=4": {
+        "es": 0.9926,
+        "ca": 1.101,
+        "gl": 1.1605,
+        "eu": 1.273,
+        "ponderado": 1.1039
+      }
+    }
+  },
+  "escalado_profundidad_inferencia_ck100": {
+    "gpu": "NVIDIA H200",
+    "bpb_cond_bf16": {
+      "k=1": {
+        "es": 0.9951,
+        "ca": 1.1049,
+        "gl": 1.1636,
+        "eu": 1.2767,
+        "ponderado": 1.1071
+      },
+      "k=2": {
+        "es": 0.9929,
+        "ca": 1.1013,
+        "gl": 1.1608,
+        "eu": 1.2732,
+        "ponderado": 1.1042
+      },
+      "k=3": {
+        "es": 0.9928,
+        "ca": 1.101,
+        "gl": 1.1606,
+        "eu": 1.2731,
+        "ponderado": 1.104
+      },
+      "k=4": {
+        "es": 0.9926,
+        "ca": 1.101,
+        "gl": 1.1605,
+        "eu": 1.273,
+        "ponderado": 1.1039
+      },
+      "k=5": {
+        "es": 0.9929,
+        "ca": 1.1012,
+        "gl": 1.161,
+        "eu": 1.2734,
+        "ponderado": 1.1043
+      },
+      "k=6": {
+        "es": 0.9946,
+        "ca": 1.1033,
+        "gl": 1.1636,
+        "eu": 1.2756,
+        "ponderado": 1.1063
+      },
+      "k=8": {
+        "es": 0.9962,
+        "ca": 1.1053,
+        "gl": 1.1658,
+        "eu": 1.2775,
+        "ponderado": 1.1082
+      },
+      "k=12": {
+        "es": 1.0038,
+        "ca": 1.1144,
+        "gl": 1.1755,
+        "eu": 1.2864,
+        "ponderado": 1.1168
+      },
+      "k=16": {
+        "es": 1.0096,
+        "ca": 1.1211,
+        "gl": 1.1828,
+        "eu": 1.2936,
+        "ponderado": 1.1233
+      }
+    },
+    "bpb_cond_fp32": {
+      "k=1": {
+        "es": 0.995,
+        "ca": 1.1047,
+        "gl": 1.1636,
+        "eu": 1.2765,
+        "ponderado": 1.107
+      },
+      "k=4": {
+        "es": 0.9926,
+        "ca": 1.101,
+        "gl": 1.1604,
+        "eu": 1.2731,
+        "ponderado": 1.1039
+      }
+    },
+    "bpb_nocond_bf16": {
+      "k=1": {
+        "es": 1.0117,
+        "ca": 1.1242,
+        "gl": 1.1818,
+        "eu": 1.2973,
+        "ponderado": 1.1253
+      },
+      "k=2": {
+        "es": 1.0585,
+        "ca": 1.2002,
+        "gl": 1.2565,
+        "eu": 1.3646,
+        "ponderado": 1.1876
+      },
+      "k=3": {
+        "es": 1.1162,
+        "ca": 1.3075,
+        "gl": 1.358,
+        "eu": 1.4443,
+        "ponderado": 1.2684
+      },
+      "k=4": {
+        "es": 1.1641,
+        "ca": 1.4,
+        "gl": 1.4414,
+        "eu": 1.5122,
+        "ponderado": 1.3364
+      },
+      "k=6": {
+        "es": 1.2332,
+        "ca": 1.5296,
+        "gl": 1.555,
+        "eu": 1.6126,
+        "ponderado": 1.4327
+      },
+      "k=8": {
+        "es": 1.2797,
+        "ca": 1.6126,
+        "gl": 1.6269,
+        "eu": 1.6818,
+        "ponderado": 1.4961
+      }
+    },
+    "copa_bf16": {
+      "k=1": {
+        "copa_es": 0.532,
+        "copa_ca": 0.56,
+        "xcopa_eu": 0.48,
+        "mean": 0.524
+      },
+      "k=2": {
+        "copa_es": 0.536,
+        "copa_ca": 0.564,
+        "xcopa_eu": 0.474,
+        "mean": 0.5247
+      },
+      "k=3": {
+        "copa_es": 0.536,
+        "copa_ca": 0.564,
+        "xcopa_eu": 0.478,
+        "mean": 0.526
+      },
+      "k=4": {
+        "copa_es": 0.54,
+        "copa_ca": 0.562,
+        "xcopa_eu": 0.476,
+        "mean": 0.526
+      },
+      "k=6": {
+        "copa_es": 0.542,
+        "copa_ca": 0.57,
+        "xcopa_eu": 0.484,
+        "mean": 0.532
+      },
+      "k=8": {
+        "copa_es": 0.546,
+        "copa_ca": 0.566,
+        "xcopa_eu": 0.488,
+        "mean": 0.5333
+      }
+    },
+    "sample_breakdown": {
+      "k=1": {
+        "by_source": {
+          "wikipedia": {
+            "bpb": 1.1865,
+            "n_docs": 517,
+            "bytes": 3819815
+          },
+          "boletin": {
+            "bpb": 0.8975,
+            "n_docs": 83,
+            "bytes": 824029
+          }
+        },
+        "by_length": {
+          "short_lt2kB": {
+            "bpb": 1.1017,
+            "n_docs": 37,
+            "bytes": 64947
+          },
+          "mid_2k_8kB": {
+            "bpb": 1.1627,
+            "n_docs": 385,
+            "bytes": 1689245
+          },
+          "long_gt8kB": {
+            "bpb": 1.1198,
+            "n_docs": 178,
+            "bytes": 2889652
+          }
+        }
+      },
+      "k=2": {
+        "by_source": {
+          "wikipedia": {
+            "bpb": 1.1833,
+            "n_docs": 517,
+            "bytes": 3819815
+          },
+          "boletin": {
+            "bpb": 0.8949,
+            "n_docs": 83,
+            "bytes": 824029
+          }
+        },
+        "by_length": {
+          "short_lt2kB": {
+            "bpb": 1.0983,
+            "n_docs": 37,
+            "bytes": 64947
+          },
+          "mid_2k_8kB": {
+            "bpb": 1.1595,
+            "n_docs": 385,
+            "bytes": 1689245
+          },
+          "long_gt8kB": {
+            "bpb": 1.1169,
+            "n_docs": 178,
+            "bytes": 2889652
+          }
+        }
+      },
+      "k=4": {
+        "by_source": {
+          "wikipedia": {
+            "bpb": 1.183,
+            "n_docs": 517,
+            "bytes": 3819815
+          },
+          "boletin": {
+            "bpb": 0.8948,
+            "n_docs": 83,
+            "bytes": 824029
+          }
+        },
+        "by_length": {
+          "short_lt2kB": {
+            "bpb": 1.0981,
+            "n_docs": 37,
+            "bytes": 64947
+          },
+          "mid_2k_8kB": {
+            "bpb": 1.1593,
+            "n_docs": 385,
+            "bytes": 1689245
+          },
+          "long_gt8kB": {
+            "bpb": 1.1167,
+            "n_docs": 178,
+            "bytes": 2889652
+          }
+        }
+      },
+      "k=8": {
+        "by_source": {
+          "wikipedia": {
+            "bpb": 1.1874,
+            "n_docs": 517,
+            "bytes": 3819815
+          },
+          "boletin": {
+            "bpb": 0.8994,
+            "n_docs": 83,
+            "bytes": 824029
+          }
+        },
+        "by_length": {
+          "short_lt2kB": {
+            "bpb": 1.1028,
+            "n_docs": 37,
+            "bytes": 64947
+          },
+          "mid_2k_8kB": {
+            "bpb": 1.1636,
+            "n_docs": 385,
+            "bytes": 1689245
+          },
+          "long_gt8kB": {
+            "bpb": 1.1211,
+            "n_docs": 178,
+            "bytes": 2889652
+          }
+        }
+      }
+    },
+    "perf_h200": {
+      "k=1": {
+        "eff_sublayers": 26,
+        "active_params_M": 83.06,
+        "fwd_flops_exact_M_per_tok": 177.55,
+        "prefill_tok_s_bs16": 443446,
+        "ms_per_1k_seq_bs16": 2.255,
+        "vram_gb": 1.8
+      },
+      "k=2": {
+        "eff_sublayers": 38,
+        "active_params_M": 116.64,
+        "fwd_flops_exact_M_per_tok": 250.13,
+        "prefill_tok_s_bs16": 299631,
+        "ms_per_1k_seq_bs16": 3.337,
+        "vram_gb": 1.8
+      },
+      "k=3": {
+        "eff_sublayers": 50,
+        "active_params_M": 150.21,
+        "fwd_flops_exact_M_per_tok": 322.71,
+        "prefill_tok_s_bs16": 226216,
+        "ms_per_1k_seq_bs16": 4.421,
+        "vram_gb": 1.8
+      },
+      "k=4": {
+        "eff_sublayers": 62,
+        "active_params_M": 183.79,
+        "fwd_flops_exact_M_per_tok": 395.28,
+        "prefill_tok_s_bs16": 181670,
+        "ms_per_1k_seq_bs16": 5.504,
+        "vram_gb": 1.8
+      },
+      "k=5": {
+        "eff_sublayers": 74,
+        "active_params_M": 217.36,
+        "fwd_flops_exact_M_per_tok": 467.86,
+        "prefill_tok_s_bs16": 151810,
+        "ms_per_1k_seq_bs16": 6.587,
+        "vram_gb": 1.8
+      },
+      "k=6": {
+        "eff_sublayers": 86,
+        "active_params_M": 250.94,
+        "fwd_flops_exact_M_per_tok": 540.43,
+        "prefill_tok_s_bs16": 130396,
+        "ms_per_1k_seq_bs16": 7.669,
+        "vram_gb": 1.8
+      },
+      "k=8": {
+        "eff_sublayers": 110,
+        "active_params_M": 318.08,
+        "fwd_flops_exact_M_per_tok": 685.59,
+        "prefill_tok_s_bs16": 101680,
+        "ms_per_1k_seq_bs16": 9.835,
+        "vram_gb": 1.8
+      },
+      "k=12": {
+        "eff_sublayers": 158,
+        "active_params_M": 452.38,
+        "fwd_flops_exact_M_per_tok": 975.89,
+        "prefill_tok_s_bs16": 70593,
+        "ms_per_1k_seq_bs16": 14.166,
+        "vram_gb": 1.8
+      },
+      "k=16": {
+        "eff_sublayers": 206,
+        "active_params_M": 586.68,
+        "fwd_flops_exact_M_per_tok": 1266.19,
+        "prefill_tok_s_bs16": 54067,
+        "ms_per_1k_seq_bs16": 18.496,
+        "vram_gb": 1.8
+      }
+    }
+  },
+  "ablaciones_ramificadas_desde_ck025": {
+    "noloop_k1": {
+      "release": "https://github.com/EduardGilM/parametro-golfo/releases/tag/dory2-branch-noloop-s101",
+      "resumen": {
+        "etapa": "minigolfo",
+        "arquitectura": "7-12-7-d640",
+        "variante": "dory2-640-7-12-7-noloop",
+        "parcial": false,
+        "semilla": 101,
+        "budget_mode": "exact",
+        "exit_prior": "first_only",
+        "max_loops": 1,
+        "parametros_unicos": 85679512,
+        "parametros_activos_media": 82285056,
+        "parametros_activos_k1": 82285056,
+        "parametros_activos_k1_cond": 83063296,
+        "parametros_activos_kmax_cond": 83063296,
+        "pasos": 3906,
+        "tokens": 499968000,
+        "flops_6nd": 246839369269248000,
+        "flops_exact": 263980032196608000,
+        "presupuesto_flops": 292897989328896000,
+        "switch_frac": 2.0,
+        "override_frac": 0.0,
+        "loop_counts_seqs": {
+          "1": 499968
+        },
+        "gpus": 1,
+        "gpu": "NVIDIA H200",
+        "segundos": 1689,
+        "horas_gpu": 0.469,
+        "tokens_por_s": 296092,
+        "vram_max_gb": 47.5,
+        "dataset": "rubenfb23/parametro-golfo-train",
+        "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+        "torch": "2.16.0+cu132"
+      },
+      "ck_050": {
+        "k=1": {
+          "es": 1.0885,
+          "ca": 1.2145,
+          "gl": 1.2717,
+          "eu": 1.4096,
+          "ponderado": 1.2146
+        }
+      },
+      "ck_075": {
+        "k=1": {
+          "es": 1.0469,
+          "ca": 1.1714,
+          "gl": 1.228,
+          "eu": 1.3591,
+          "ponderado": 1.1705
+        }
+      },
+      "ck_100": {
+        "k=1": {
+          "es": 1.0001,
+          "ca": 1.1122,
+          "gl": 1.1691,
+          "eu": 1.2863,
+          "ponderado": 1.1136
+        },
+        "copa": {
+          "k=1": {
+            "copa_es": 0.532,
+            "copa_ca": 0.566,
+            "xcopa_eu": 0.48
+          }
+        }
+      },
+      "ck_100_fp32": {
+        "k=1": {
+          "es": 1.0001,
+          "ca": 1.1122,
+          "gl": 1.1691,
+          "eu": 1.2866,
+          "ponderado": 1.1136
+        }
+      }
+    },
+    "s25_k4_ones": {
+      "release": "https://github.com/EduardGilM/parametro-golfo/releases/tag/dory2-branch-s25-k4-s101",
+      "resumen": {
+        "etapa": "minigolfo",
+        "arquitectura": "7-12-7-d640",
+        "variante": "dory2-640-7-12-7-s25-k4",
+        "parcial": false,
+        "semilla": 101,
+        "budget_mode": "exact",
+        "exit_prior": "ones",
+        "max_loops": 4,
+        "parametros_unicos": 85679512,
+        "parametros_activos_media": 111032027,
+        "parametros_activos_k1": 82285056,
+        "parametros_activos_k1_cond": 83063296,
+        "parametros_activos_kmax_cond": 183786496,
+        "pasos": 3205,
+        "tokens": 410240000,
+        "flops_6nd": 273298672680960000,
+        "flops_exact": 292983291740160000,
+        "presupuesto_flops": 292897989328896000,
+        "switch_frac": 0.25,
+        "override_frac": 0.125,
+        "loop_counts_seqs": {
+          "1": 237536,
+          "2": 59248,
+          "3": 54432,
+          "4": 59024
+        },
+        "gpus": 1,
+        "gpu": "NVIDIA H200",
+        "segundos": 2597,
+        "horas_gpu": 0.721,
+        "tokens_por_s": 157967,
+        "vram_max_gb": 52.53,
+        "dataset": "rubenfb23/parametro-golfo-train",
+        "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+        "torch": "2.16.0+cu132"
+      },
+      "ck_050": {
+        "k=1": {
+          "es": 1.1141,
+          "ca": 1.2432,
+          "gl": 1.3048,
+          "eu": 1.437,
+          "ponderado": 1.2426
+        },
+        "k=2": {
+          "es": 1.1112,
+          "ca": 1.2394,
+          "gl": 1.302,
+          "eu": 1.4341,
+          "ponderado": 1.2396
+        },
+        "k=3": {
+          "es": 1.1111,
+          "ca": 1.2394,
+          "gl": 1.3019,
+          "eu": 1.434,
+          "ponderado": 1.2395
+        },
+        "k=4": {
+          "es": 1.111,
+          "ca": 1.2392,
+          "gl": 1.3017,
+          "eu": 1.4337,
+          "ponderado": 1.2393
+        }
+      },
+      "ck_075": {
+        "k=1": {
+          "es": 1.0718,
+          "ca": 1.1986,
+          "gl": 1.259,
+          "eu": 1.3898,
+          "ponderado": 1.1982
+        },
+        "k=2": {
+          "es": 1.0689,
+          "ca": 1.1938,
+          "gl": 1.2551,
+          "eu": 1.3852,
+          "ponderado": 1.1944
+        },
+        "k=3": {
+          "es": 1.0689,
+          "ca": 1.1938,
+          "gl": 1.2549,
+          "eu": 1.385,
+          "ponderado": 1.1943
+        },
+        "k=4": {
+          "es": 1.0688,
+          "ca": 1.1938,
+          "gl": 1.2549,
+          "eu": 1.3849,
+          "ponderado": 1.1942
+        }
+      },
+      "ck_100": {
+        "k=1": {
+          "es": 1.01,
+          "ca": 1.1209,
+          "gl": 1.1817,
+          "eu": 1.2969,
+          "ponderado": 1.1239
+        },
+        "k=2": {
+          "es": 1.0068,
+          "ca": 1.1172,
+          "gl": 1.178,
+          "eu": 1.2928,
+          "ponderado": 1.1203
+        },
+        "k=3": {
+          "es": 1.0068,
+          "ca": 1.1171,
+          "gl": 1.1781,
+          "eu": 1.2925,
+          "ponderado": 1.1203
+        },
+        "k=4": {
+          "es": 1.0067,
+          "ca": 1.1169,
+          "gl": 1.178,
+          "eu": 1.2924,
+          "ponderado": 1.1202
+        },
+        "k=5": {
+          "es": 1.0083,
+          "ca": 1.1188,
+          "gl": 1.1803,
+          "eu": 1.295,
+          "ponderado": 1.1221
+        },
+        "k=6": {
+          "es": 1.0113,
+          "ca": 1.1221,
+          "gl": 1.184,
+          "eu": 1.2993,
+          "ponderado": 1.1256
+        },
+        "k=8": {
+          "es": 1.0209,
+          "ca": 1.133,
+          "gl": 1.1954,
+          "eu": 1.3121,
+          "ponderado": 1.1365
+        },
+        "copa": {
+          "k=1": {
+            "copa_es": 0.536,
+            "copa_ca": 0.548,
+            "xcopa_eu": 0.49
+          },
+          "k=8": {
+            "copa_es": 0.538,
+            "copa_ca": 0.534,
+            "xcopa_eu": 0.486
+          }
+        }
+      },
+      "ck_100_fp32": {
+        "k=4": {
+          "es": 1.0067,
+          "ca": 1.1167,
+          "gl": 1.1779,
+          "eu": 1.2925,
+          "ponderado": 1.1201
+        }
+      }
+    },
+    "s25_k8_ones": {
+      "release": "https://github.com/EduardGilM/parametro-golfo/releases/tag/dory2-branch-s25-k8-s101",
+      "resumen": {
+        "etapa": "minigolfo",
+        "arquitectura": "7-12-7-d640",
+        "variante": "dory2-640-7-12-7-s25-k8",
+        "parcial": false,
+        "semilla": 101,
+        "budget_mode": "exact",
+        "exit_prior": "ones",
+        "max_loops": 8,
+        "parametros_unicos": 85679512,
+        "parametros_activos_media": 140015508,
+        "parametros_activos_k1": 82285056,
+        "parametros_activos_k1_cond": 83063296,
+        "parametros_activos_kmax_cond": 318084096,
+        "pasos": 2537,
+        "tokens": 324736000,
+        "flops_6nd": 272808456339456000,
+        "flops_exact": 292966244990976000,
+        "presupuesto_flops": 292897989328896000,
+        "switch_frac": 0.25,
+        "override_frac": 0.125,
+        "loop_counts_seqs": {
+          "1": 187424,
+          "2": 20160,
+          "3": 17024,
+          "4": 21504,
+          "5": 19824,
+          "6": 17248,
+          "7": 20832,
+          "8": 20720
+        },
+        "gpus": 1,
+        "gpu": "NVIDIA H200",
+        "segundos": 3018,
+        "horas_gpu": 0.838,
+        "tokens_por_s": 107597,
+        "vram_max_gb": 53.42,
+        "dataset": "rubenfb23/parametro-golfo-train",
+        "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+        "torch": "2.16.0+cu132"
+      },
+      "ck_050": {
+        "k=1": {
+          "es": 1.1247,
+          "ca": 1.2585,
+          "gl": 1.3195,
+          "eu": 1.4566,
+          "ponderado": 1.2568
+        },
+        "k=2": {
+          "es": 1.1212,
+          "ca": 1.2538,
+          "gl": 1.3148,
+          "eu": 1.4519,
+          "ponderado": 1.2526
+        },
+        "k=3": {
+          "es": 1.1206,
+          "ca": 1.253,
+          "gl": 1.3143,
+          "eu": 1.4509,
+          "ponderado": 1.2519
+        },
+        "k=4": {
+          "es": 1.1205,
+          "ca": 1.2528,
+          "gl": 1.3146,
+          "eu": 1.451,
+          "ponderado": 1.2519
+        },
+        "k=5": {
+          "es": 1.1205,
+          "ca": 1.2528,
+          "gl": 1.3144,
+          "eu": 1.451,
+          "ponderado": 1.2518
+        },
+        "k=6": {
+          "es": 1.1209,
+          "ca": 1.2529,
+          "gl": 1.315,
+          "eu": 1.4514,
+          "ponderado": 1.2522
+        },
+        "k=7": {
+          "es": 1.1203,
+          "ca": 1.2528,
+          "gl": 1.3144,
+          "eu": 1.4508,
+          "ponderado": 1.2517
+        },
+        "k=8": {
+          "es": 1.1201,
+          "ca": 1.2526,
+          "gl": 1.3139,
+          "eu": 1.4504,
+          "ponderado": 1.2514
+        }
+      },
+      "ck_075": {
+        "k=1": {
+          "es": 1.0956,
+          "ca": 1.2226,
+          "gl": 1.2825,
+          "eu": 1.4169,
+          "ponderado": 1.2227
+        },
+        "k=2": {
+          "es": 1.0918,
+          "ca": 1.2172,
+          "gl": 1.2778,
+          "eu": 1.4121,
+          "ponderado": 1.2181
+        },
+        "k=3": {
+          "es": 1.0913,
+          "ca": 1.2167,
+          "gl": 1.2773,
+          "eu": 1.4113,
+          "ponderado": 1.2176
+        },
+        "k=4": {
+          "es": 1.0914,
+          "ca": 1.2165,
+          "gl": 1.2772,
+          "eu": 1.411,
+          "ponderado": 1.2175
+        },
+        "k=5": {
+          "es": 1.0911,
+          "ca": 1.2161,
+          "gl": 1.2771,
+          "eu": 1.411,
+          "ponderado": 1.2173
+        },
+        "k=6": {
+          "es": 1.0911,
+          "ca": 1.2163,
+          "gl": 1.2771,
+          "eu": 1.4111,
+          "ponderado": 1.2173
+        },
+        "k=7": {
+          "es": 1.0912,
+          "ca": 1.2165,
+          "gl": 1.2777,
+          "eu": 1.4117,
+          "ponderado": 1.2177
+        },
+        "k=8": {
+          "es": 1.0911,
+          "ca": 1.2161,
+          "gl": 1.277,
+          "eu": 1.4111,
+          "ponderado": 1.2173
+        }
+      },
+      "ck_100": {
+        "k=1": {
+          "es": 1.0357,
+          "ca": 1.1492,
+          "gl": 1.2099,
+          "eu": 1.331,
+          "ponderado": 1.1523
+        },
+        "k=2": {
+          "es": 1.0319,
+          "ca": 1.1444,
+          "gl": 1.2049,
+          "eu": 1.3257,
+          "ponderado": 1.1478
+        },
+        "k=3": {
+          "es": 1.0315,
+          "ca": 1.1439,
+          "gl": 1.2045,
+          "eu": 1.3253,
+          "ponderado": 1.1473
+        },
+        "k=4": {
+          "es": 1.0311,
+          "ca": 1.1435,
+          "gl": 1.2036,
+          "eu": 1.3248,
+          "ponderado": 1.1468
+        },
+        "k=5": {
+          "es": 1.031,
+          "ca": 1.1432,
+          "gl": 1.2034,
+          "eu": 1.3248,
+          "ponderado": 1.1467
+        },
+        "k=6": {
+          "es": 1.0311,
+          "ca": 1.1431,
+          "gl": 1.2034,
+          "eu": 1.3246,
+          "ponderado": 1.1466
+        },
+        "k=7": {
+          "es": 1.031,
+          "ca": 1.1431,
+          "gl": 1.2034,
+          "eu": 1.3246,
+          "ponderado": 1.1466
+        },
+        "k=8": {
+          "es": 1.0309,
+          "ca": 1.143,
+          "gl": 1.2032,
+          "eu": 1.3244,
+          "ponderado": 1.1465
+        },
+        "k=10": {
+          "es": 1.0312,
+          "ca": 1.1434,
+          "gl": 1.2039,
+          "eu": 1.325,
+          "ponderado": 1.147
+        },
+        "k=12": {
+          "es": 1.0315,
+          "ca": 1.1437,
+          "gl": 1.204,
+          "eu": 1.3256,
+          "ponderado": 1.1473
+        },
+        "copa": {
+          "k=1": {
+            "copa_es": 0.526,
+            "copa_ca": 0.55,
+            "xcopa_eu": 0.47
+          },
+          "k=12": {
+            "copa_es": 0.524,
+            "copa_ca": 0.554,
+            "xcopa_eu": 0.48
+          }
+        }
+      },
+      "ck_100_fp32": {
+        "k=8": {
+          "es": 1.0308,
+          "ca": 1.143,
+          "gl": 1.2034,
+          "eu": 1.3244,
+          "ponderado": 1.1465
+        }
+      }
+    }
+  }
+}
