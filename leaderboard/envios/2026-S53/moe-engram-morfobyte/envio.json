@@ -1,0 +1,44 @@
+{
+ "nombre": "moe-engram-morfobyte",
+ "autores": [
+  "Jamarlli"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "MoE fino (32 expertos top-2 + 1 compartido, 45,1 M activos) combinado con memoria condicional DeepSeek Engram (2/3-gramas canónicos con doble hash en capas 1 y 5) y MorfoByte (embeddings deterministas por 2/3/4-gramas de bytes UTF-8 por token).",
+ "cambios": [
+  "MoE fino 12L de 32 expertos SwiGLU top-2 + 1 compartido (45,1 M parámetros activos / 336,6 M totales) con balanceo aux-loss-free y GQA 8/2 con QK-Norm",
+  "Memoria condicional DeepSeek Engram: 2-gramas y 3-gramas con canonicalización del tokenizador oficial, doble hash primo, compuerta contextual y convolución causal corta aislada por <eos> en capas 1 y 5",
+  "MorfoByte: tabla determinista de 2/3/4-gramas de bytes UTF-8 por token con fronteras ^/$ (16.381 cubetas, d=128) proyectada a la entrada para compartir raíces y sufijos en ES/CA/GL/EU sin cambiar el tokenizador",
+  "Optimizador NorMuon (NS5 en FP32) para matrices 2D/3D + AdamW para embeddings, tablas de memoria y routers; 955,97 M tokens"
+ ],
+ "codigo": "https://github.com/Jamarlli/parametro-golfo/commit/4cb10e5",
+ "pesos": {
+  "repo": "javiermtinez/minigolfo-moe-engram-morfobyte-s101",
+  "revision": "5e3f9f75b2d92f7cd2672054710e306bcb836d85"
+ },
+ "parametros": {
+  "totales": 336613059,
+  "activos": 45107203
+ },
+ "tokens": 955968000,
+ "filas_repetidas": 0,
+ "flops": 293996410306560000,
+ "como_se_cuentan_los_flops": "F_tri conservador por token = 6 * P_mat_activos (incluye proyecciones Engram y proyección MorfoByte) + 6 * L * q_dim * (T + 1) + reserva de router (6*top_k*d + 512 por capa) + conv1d Engram, con L=12, T=1000, 45.107.203 activos y 955.968.000 tokens (2,940e17 FLOPs; 6ND = 2,587e17 FLOPs).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 7.961339,
+ "tokens_por_s": 33354.5,
+ "vram_max_gb": 16.175,
+ "hiperparametros": {
+  "arquitectura": "MoE-Engram-MorfoByte 12L, d=512, GQA 8/2 hd=64",
+  "expertos": "32 expertos top-2 + 1 compartido (h=512), aux-loss-free",
+  "memoria": "Engram 2/3-gramas doble hash primo en capas (1,5) + MorfoByte 16.381 cubetas d=128",
+  "optimizador": "NorMuon (lr=0.02, wd=0.01, NS5 FP32) + AdamW (embed_lr=0.0015, ngram_lr=0.003, norm/router_lr=0.0006)",
+  "lote": "64 filas (micro-batch 16 x 4) = 64.000 tokens/paso",
+  "pasos": 14937,
+  "contexto": 1000,
+  "schedule": "warmup 2% + coseno hasta 10% del LR pico"
+ }
+}
