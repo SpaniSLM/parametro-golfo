@@ -1,0 +1,40 @@
+{
+ "nombre": "stack2-base-500m",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Base densa competitiva (16L d=640 GQA-5, CanonConv, XSA, Gated Attn, xIELU, Dual Coprime Bigrams, cabeza de 3 ramas copia+sufijos, ponderación suave por idioma y NorMuon+AdamW) construida para aislar en la PR hermana el efecto de AdEMAMix (1,0409 BPB).",
+ "cambios": [
+  "Arquitectura densa propia inspirada en ideas abiertas del proyecto (Tramontana #81, Pícaro #82, Cauce Léxico #48, NorMuon V4 #67, Brétema #75-#77 y modded-nanogpt): 16 capas, d=640, GQA 10Q/5KV, ffn=2912 (97,42 M params, 2,923e17 FLOPs)",
+  "CanonConv causal (k=4, enmascarada intra-doc en <eos>), XSA (Exclusive Self-Attention), Gated Attention, activación aprendible xIELU, skips U-Net + x0, Value Residual (v0) y 3 tablas Value Embeddings (16384x64)",
+  "Smear Gate + Lag-2 Smear y memoria léxica Dual Coprime BigramHash sin colisiones (65521x32 + 65519x32), todo bloqueado en <eos>",
+  "Cabeza causal de 3 ramas intra-documento: generación (softcap ±30), puntero de copia causal con clave nula y continuaciones exactas de sufijos 1..4-gramas",
+  "Ponderación progresiva suave de pérdida por idioma (rampa lineal 0->1 en el 55% inicial, razón acotada ~1,73x, sin alterar el orden del dataset) + NorMuon (81,5% params) + AdamW (18,5% params) + WSD 1-sqrt + EMA (0,995)"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/a43f0a7fb53434c66f50ef02f9321f8ce2d051fb",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack2-base-500m",
+  "revision": "5ab053d0fe728af944aa6a910a09d5211bb270e5"
+ },
+ "parametros": {
+  "totales": 97418431,
+  "activos": 97418431
+ },
+ "tokens": 500000000,
+ "flops": 292255293000000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 1.254,
+ "tokens_por_s": 110785,
+ "vram_max_gb": 18.5,
+ "hiperparametros": {
+  "arquitectura": "Stack2ForCausalLM (16L, d=640, GQA 10/5, xIELU ffn=2912, CanonConv k=4, XSA, Gated Attn, Dual Coprime Bigram 65521x32+65519x32, 3-branch Copy+Suffix head)",
+  "optimizador": "NorMuon (lr=0.015, 79,4M params = 81,5%) + AdamW (β1=0.9, β2=0.95, lr=0.006 emb / 0.003 head / 0.01 scalar, 18,0M params = 18,5%)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 2%), lote=32 (microbatch=16), EMA=0.995",
+  "ponderacion_idioma": "rampa lineal 0->1 en 55% inicial hacia [ES 0.84, CA 1.35, GL 1.35, EU 1.45] normalizada por lote"
+ }
+}
