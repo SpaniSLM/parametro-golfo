@@ -1,0 +1,55 @@
+{
+ "nombre": "loop-65m-16l-rotate-pure",
+ "autores": [
+  "AlejandroDopico2"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Looped Transformer 100 % puro y denso 2+6x2+2 (16 capas efectivas, d=640, solo 65,0M parámetros únicos / 97,5M ejecutados, sin MoE, sin CopyHead ni bigramas) con Rotate the Loop (G=2), DepthAttnRes, Canon-conv, U-Net skips, docmask y NorMuon + WSD-sqrt (1,0690 BPB en 500M tokens).",
+ "cambios": [
+  "Arquitectura profunda con loop por bloque 2+6x2+2 (10 capas físicas, 16 ejecutadas, d=640, ReLU² mlp=2944, solo 65.005.169 parámetros únicos / 97.469.327 ejecutados, un 33 % menos de pesos que un denso 16L)",
+  "Operador conforme por bloques Rotate the Loop (arXiv:2610.14030, G=2) entre pasadas del bloque central + DepthAttnRes + U-Net skips (preludio->coda) + Canon-conv k=4 + atención enmascarada por documento",
+  "Atención GQA-5 (10/5) con Value Residual (v0 mix por cabeza KV), XSA (Exclusive Self-Attention), Gated Attention, RMSNorm y QK-Norm; sin MoE, sin CopyHead y sin tablas de bigramas/sufijos",
+  "Optimizador NorMuon (lr=0.010, wd=0.04, Cautious WD, momentum 0.85->0.95) + AdamW (emb=0.008, norm=0.004, beta2=0.99), lote 32 (15.625 pasos, 500M tokens) y calendario wsd_sqrt (cooldown 25 %, floor 0.02)"
+ ],
+ "codigo": "https://github.com/AlejandroDopico2/parametro-golfo/commit/e8807d5ab3288d67869c31fbed00a7ec16be5171",
+ "pesos": {
+  "repo": "AlexDopico/minigolfo-loop-65m-16l-rotate-pure",
+  "revision": "c47376520687c072ba407e5e908486d5e8d59891"
+ },
+ "parametros": {
+  "totales": 65005169,
+  "activos": 97469327
+ },
+ "tokens": 500000000,
+ "flops": 292407981000000000,
+ "como_se_cuentan_los_flops": "6 × N_ejecutados × D = 6 × 97.469.327 × 500.000.000, contando 2 capas de preludio + 6 capas centrales × 2 iteraciones (K=2) + 2 capas de coda (16 capas efectivas), proyección de salida atada, Canon-conv k=4, U-Net skips, Gated Attention, inyección conforme Rotate the Loop (G=2) y DepthAttnRes.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5080",
+ "horas_gpu": 1.91,
+ "tokens_por_s": 72573,
+ "vram_max_gb": 6.94,
+ "hiperparametros": {
+  "optimizador": "NorMuon (2D ocultas, lr=0.010, wd=0.04, Cautious WD, momentum 0.85->0.95 en 100 pasos) + AdamW (emb=0.008, norm/gates=0.004, beta2=0.99)",
+  "calendario": "wsd_sqrt (warmup=50, cooldown_ratio=0.25, floor=0.02)",
+  "lote_tokens": 32000,
+  "pasos": 15625,
+  "contexto": 1000,
+  "capas_fisicas": "10 (2 preludio + 6 núcleo x 2 + 2 coda = 16 ejecutadas)",
+  "ancho": 640,
+  "cabezas": 10,
+  "kv_heads": 5,
+  "mlp": "ReLU² 2944 (denso, sin MoE)",
+  "rotate_groups": 2,
+  "depth_attnres": true,
+  "unet_skip": true,
+  "canon_conv": 4,
+  "docmask": true,
+  "value_residual": true,
+  "gated_attn": true,
+  "xsa": true,
+  "tied_embeddings": true,
+  "precision": "bf16"
+ }
+}
