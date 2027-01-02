@@ -1,0 +1,64 @@
+{
+ "nombre": "stable-latentmoe-a4-mini",
+ "autores": [
+  "EduardGilM"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Stable LatentMoE compacto (12L, d=512, l=128, 128 expertos top-12) con RMSNorm pre-W_up, SiTU-GLU y Quantile Balancing sin pérdida auxiliar bajo el 49 % del presupuesto de FLOPs.",
+ "cambios": [
+  "LatentMoE alpha=4 (l=128, 128 expertos top-12, m=176) + shared=512 gated en las 12 capas con torch._grouped_mm BF16",
+  "Estabilización Kimi K3 Stable LatentMoE: RMSNorm antes de W_up, activación acotada SiTU-GLU (beta1=4, beta2=25) y Quantile Balancing sin aux loss (aux_weight=0)",
+  "Tronco compacto 12L x d=512 (GQA 8/4, Canon-A/C k=8, U-Net skips, ValueRes, XSA, GatedAttn) adaptado de alberti-v3 (PR #159)",
+  "Memoria léxica lex_v6 compacta (10 tablas 65k x 64 UTF-8 ByteLevel) + PLE r=32, ROSA en L0/L6 y puntero multicapa 4 cabezas con suffix_discount_v5",
+  "NorMuon V4 (NS5/NS3) + AdEMAMix + AdamW (wd=0 en tablas), WSD 1-sqrt 40 %, EMA 0,002 y Domain Annealing en 2 fases (B=80, 6250 pasos)"
+ ],
+ "codigo": "https://github.com/cervanteslabs/parametro-golfo/commit/46bb8d0c69691a5b78f0ac34ca5a6afaa5820e2d",
+ "pesos": {
+  "repo": "RELLENAR",
+  "revision": "RELLENAR"
+ },
+ "parametros": {
+  "totales": 184846266,
+  "activos": 48875322
+ },
+ "tokens": 500000000,
+ "filas_repetidas": 0,
+ "flops": 146625966000000000,
+ "como_se_cuentan_los_flops": "max(6ND_activos, FLOPs extendidos causales) auditado con experimentos/latent-moe/flops_audit.py (FlopCounterMode causal + Canon 6N + ROSA + NorMuon V4 NS5/NS3 sobre los 128 expertos + AdEMAMix + EMA + índices lex_v6): 6ND_act = 1,4663e17, extendidos = 1,4295e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "1x NVIDIA H100 80GB HBM3",
+ "horas_gpu": 1.1733,
+ "tokens_por_s": 118378.5,
+ "vram_max_gb": 54.97,
+ "hiperparametros": {
+  "preset": "stable_latentmoe_a4_mini",
+  "capas": 12,
+  "hidden_size": 512,
+  "moe_latent_dim": 128,
+  "moe_experts": 128,
+  "moe_topk": 12,
+  "moe_expert_dim": 176,
+  "moe_shared_dim": 512,
+  "ffn_act": "situglu (beta1=4.0, beta2=25.0)",
+  "moe_latent_up_norm": true,
+  "moe_quantile_balance": true,
+  "moe_aux_weight": 0.0,
+  "contexto": 1000,
+  "batch": 80,
+  "micro": 40,
+  "pasos": 6250,
+  "optimizador": "NorMuonV4 (NS5/NS3) + AdEMAMix + AdamW",
+  "lr_matrix": 0.014,
+  "lr_tokens": 0.0085,
+  "lr_pairs": 0.008,
+  "lr_head": 0.0017,
+  "schedule": "WSD 1-sqrt 40% decay (floor 0.005) + smooth_ramp 2-phase",
+  "ema_rate": 0.002
+ },
+ "pesos_github": {
+  "publicacion": "https://github.com/EduardGilM/parametro-golfo/releases/tag/stable-latentmoe-a4-mini-minigolfo-s101",
+  "sha256_archivo_de_sumas": "1f6a95a26574e4a1b2c7a219d5708d96e3b575eb2a4b4bf3a37544db30e19a16"
+ }
+}
