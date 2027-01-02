@@ -1,0 +1,38 @@
+{
+ "nombre": "baia-moe128g-soap2d-ns5",
+ "autores": [
+  "aballano"
+ ],
+ "semana": "2026-S53",
+ "base": "#285",
+ "aporta": "Ablación controlada sobre moe128g-ns5-memoria-conjunta (#285): sustituye NorMuon 2D por Full Two-Sided SOAP 2D (#248) en las 72 matrices 2D del tronco, obteniendo 0,9423 BPB en ck_100 (+0,7 mBPB vs #285) y 0,9410 en interpolación 80/20 de una sola pasada.",
+ "cambios": [
+  "Sustituye NorMuon 2D por Full Two-Sided SOAP 2D (HybridSOAPW7Optim de PR #248, lr=0,0014, wd=0,025, betas=(0,95, 0,95), shampoo_beta=0,95, precond_freq=20, CWD, partición explícita Q/K/V) exclusivamente en las 72 matrices 2D de atención y FFN compartido",
+  "Mantiene idénticos a PR #285: arquitectura alberti_v4_b_moe128g (18L d=512, 128×160 top-6), NorMuon 3D con 5 iteraciones de Newton-Schulz en los expertos, SafeAdEMAMix en matrices densas auxiliares, memoria conjunta de n-gramas (órdenes 3-7), datos (500.000 filas distintas, 1,53 épocas), semilla 101 y EMA 0,0020"
+ ],
+ "codigo": "https://github.com/aballano/parametro-golfo/commit/4bba31508f26f59604a6dba4ea572407bad48951",
+ "pesos": {
+  "repo": "Aballano/baia-moe128g-soap2d-ns5-minigolfo-s101",
+  "revision": "2536c481138b6d63514885e4f0fa6303f8c12170"
+ },
+ "parametros": {
+  "totales": 714229406,
+  "activos": 65168926
+ },
+ "tokens": 764992000,
+ "filas_repetidas": 264992,
+ "flops": 299122242231552000,
+ "como_se_cuentan_los_flops": "Auditoría dual flops_audit_w7.py: max(6*N_act*D, FlopCounterMode causal bajo SDPBackend.MATH con use_grouped_mm=False, descontando solo el triángulo superior causal y sumando Canon 6N, reserva ROSA, EMA, índices hash y 18,63 PF de optimizador SOAP 2D + NorMuon 3D NS-5). 6ND = 2,9912e17 (65.168.926 activos de 714.229.406 totales), causal extendido = 2,8876e17 -> reportado = 2,9912e17 <= 3,00e17 (+0,293 % margen).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA A100-SXM4-40GB",
+ "horas_gpu": 10.91,
+ "tokens_por_s": 19469,
+ "vram_max_gb": 34.24,
+ "hiperparametros": {
+  "arquitectura": "alberti_v4_b_moe128g (18L, d=512, Q=384/KV=128 GQA 6/2, 128 expertos x 160 top-6, shared FFN 576, lex_v6 10t, Engram, ROSA, MorphEmbed, Canon-A/C, memoria conjunta n-gramas 3-7)",
+  "optimizador": "HybridSOAPW7Optim: Full Two-Sided SOAP 2D (lr=0.0014, wd=0.025, precond_freq=20) + NorMuon 3D NS-5 (lr=0.0125, wd=0.025) + SafeAdEMAMix + AdamW",
+  "calendario": "WSD 1-sqrt (decay_frac=0.40, floor=0.005, warmup=30, ramp=600) + EMA 0.0020",
+  "lote": "batch=64, micro=8 (11953 pasos), contexto=1000"
+ }
+}
