@@ -1,0 +1,38 @@
+NOTICE — Third-Party Code Attribution (Apache-2.0)
+
+Picaro V5 (`experimentos/picaro-v5/`) is released under the Apache License, Version 2.0,
+and builds upon open-source contributions from the Parametro Golfo community:
+
+1. `alberti-v4` (Wave 7) by @Iznardo — PR #159, #165, #193 (Apache-2.0).
+   Provides the 18L x d=512 backbone, decoupled 6Q/2KV attention, 2 symmetric Value Embeddings,
+   ReadoutSkip/backout, U-Net per-channel skips, Canon-A/C (k=8), lex_v6 (10 coprime tables) + PLE=48,
+   multi-layer Engram, causal 2-depth ROSA, CausalDeltaReadout, 11-branch CopyAbstain router,
+   NorMuon + Safe Dense-Only AdEMAMix optimizer, and FlopCounterMode FLOPs auditor.
+2. `moe128-sobre-alberti-v4` and `moe128g-ns5` by @Neorichi — PR #211, #212, #251, #255 (Apache-2.0).
+   Provides the fine-grained MoE-128 x 160 top-6 + gated shared=576 architecture and 5-iteration
+   Newton-Schulz orthogonalization on 3D MoE expert tensors.
+3. `moe128-memoria` by @pablosanchezcontento-afk — PR #246, #267, #268 (Apache-2.0).
+   Provides the exact multi-order corpus n-gram count memory formulation and hidden-state mixture gate
+   calibrated strictly on disjoint seen training rows.
+4. `Baciyelmo` / `Baciyelmo v2` by @fj-blanco — PR #253, #254, #264, #265 (Apache-2.0) and
+   `ns5-memoria-interp` by @VictorUceda — PR #273, #274 (Apache-2.0).
+   Provides the 80/20 `ck_100 + ck_075` weight interpolation recipe and online causal Bayesian
+   confidence filtering concept.
+5. Earlier architectural & methodological precedents from Parametro Golfo contributors:
+   - @rubenfb23 (PR #154 `bretema`: discrete corpus transition memory precedent)
+   - @hsilvosa (PR #124: multi-layer Engram injection)
+   - @FranciscoAndreo (PR #125: MorphEmbed and MoS-Morph output head)
+   - @Greg3001 (PR #186 / #198 `llull`: lexical table regularization & dropout findings)
+   - @RHerAle (PR #226 / #263: mHC 4-stream negative ablation on `alberti-v4`)
+   - @Javipercor (PR #269: Polar Express / AntiMem v2 findings)
+
+New contributions in Picaro V5:
+- Clean-CLB S=2: exact rational Cayley-parameterized 2-stream orthogonal butterfly residual mixing
+  with dedicated write ports separating routed MoE and shared FFN updates while preserving x0-mix,
+  U-Net per-channel skips, 2 symmetric Value Embeddings, and ReadoutSkip/backout (+0.22% params).
+- Sub-critical batch scaling (`B=48, 15,800 steps`, +32.2% optimizer updates vs `B=64`) paired with
+  NS-5 on 3D MoE experts and fast EMA warmup (`alpha = max(10/(step+10), 0.0015)`).
+- Upgraded post-hoc corpus n-gram memory (`r3..r8` raw + `c3..c6` canonical lowercased/accent-folded
+  backoff, strict `<eos>` intra-document masking, per-context unanimity `M/B`, neural top1-top2 margin,
+  metric-weighted L2-regularized gate fit, algebraically collapsed intra-doc causal Bayesian posterior,
+  and deterministic 12-state RFC 3629 UTF-8 DFA mask).
