@@ -1,0 +1,121 @@
+{
+  "seed": 101,
+  "model": {
+    "architectures": [
+      "Quijote5"
+    ],
+    "auto_map": {
+      "AutoConfig": "quijote5.Quijote5Config",
+      "AutoModelForCausalLM": "quijote5.Quijote5"
+    },
+    "bos_token_id": 0,
+    "buckets": [
+      262139,
+      262133,
+      262127,
+      262121,
+      262111,
+      262109,
+      262103,
+      262079
+    ],
+    "dtype": "float32",
+    "eos_token_id": 1,
+    "expert_dim": 832,
+    "experts": 16,
+    "head_dim": 64,
+    "hidden_size": 640,
+    "lex_dim": 96,
+    "max_position_embeddings": 1000,
+    "model_type": "quijote5",
+    "num_attention_heads": 10,
+    "num_hidden_layers": 16,
+    "num_key_value_heads": 5,
+    "pointer": 64,
+    "rank": 32,
+    "tie_word_embeddings": false,
+    "topk": 2,
+    "transformers_version": "4.57.6",
+    "use_cache": false,
+    "vocab_size": 16384
+  },
+  "batch": 128,
+  "microbatch": 64,
+  "training_precision": "bf16 autocast",
+  "evaluation_precision": "float32",
+  "lm_eval": "0.4.13",
+  "prefix_token_id": 1,
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "gpu_hours": 0.8066810431379255,
+  "tokens_per_second": 168945,
+  "peak_vram_gb": 58.72068096,
+  "torch": "2.10.0+cu128",
+  "cuda": "12.8",
+  "triton": "3.6.0",
+  "dataset_revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "first_shard_sha256": "1d67b287089091adb14c48a472801acd46a59b09dc51af12b0ce28c0feacd766",
+  "tokenizer_sha256": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+  "keys_sha256": "1c165bfc446505e7a278bc1f0896c4e4d6be29a28071d75b00be0a152d29fa28",
+  "evaluator_sha256": "5b46edc445e3fc0debc608b8d950632797f60a64d2934f47f212c9a05753eda4",
+  "original_model_source_sha256": "a9b88341dc28ace48ad6293529b1b7098c7070d6c2237813755be4944ce464ea",
+  "parameters": 532854141,
+  "active": 92999357,
+  "distinct_rows": 490624,
+  "repeated_rows": 0,
+  "flops_6nd_active": 273766299172608000,
+  "flops_per_step": 76409071856687,
+  "flops_breakdown_per_step": {
+    "linear": 63286111488000,
+    "attention": 7872184320000,
+    "flash_recompute": 1312030720000,
+    "attention_softmax": 123002880000,
+    "pointer": 49152000000,
+    "canon": 62914560000,
+    "normuon": 3431994490880,
+    "adamw": 5356716984,
+    "ema": 1598562423,
+    "normuon_misc": 19818086400,
+    "block_misc": 167772160000,
+    "indices": 32768000,
+    "routing": 23068672000
+  },
+  "reserve_per_step": 54034432000,
+  "total_flops": 292875972426681271,
+  "checkpoints": {
+    "ck_010": {
+      "step": 384,
+      "tokens": 49152000,
+      "flops": 29341083592967808,
+      "prefix_sha256": "9780269407b0e386956a70244fbace79fd4e5fd62e51b2065d50fd851c92e5e4",
+      "safetensors_sha256": "3e7b1109764ca80957f8610696669cb2615c12a09b0537c36b8e8824e3e15d48"
+    },
+    "ck_025": {
+      "step": 959,
+      "tokens": 122752000,
+      "flops": 73276299910562833,
+      "prefix_sha256": "343db2d30de33488d1d581973e675b975c5ec26c7eed6d52c733452779a1fdef",
+      "safetensors_sha256": "2940fc8d83c888354f2a9318507e726e875ddb99efb81004db690a0b818bf1d3"
+    },
+    "ck_050": {
+      "step": 1917,
+      "tokens": 245376000,
+      "flops": 146476190749268979,
+      "prefix_sha256": "e3bca96c47646f2bc35f28639692aac3ba8c8883a447835f95a6212cb07f70ac",
+      "safetensors_sha256": "b82855fbd8284e7903a19a08c848e7d4f7cf05908f99040829a2f15853cce77e"
+    },
+    "ck_075": {
+      "step": 2875,
+      "tokens": 368000000,
+      "flops": 219676081587975125,
+      "prefix_sha256": "c846fe8e99ad8b6d45591d09a6eef77a1bf43ea31ba92c1a720d9a17fd8f2abe",
+      "safetensors_sha256": "6da7fe9b8e5224b74dbe3c5b90d783a85e34cc6ba8bba3c84b3fd59e30cac0b4"
+    },
+    "ck_100": {
+      "step": 3833,
+      "tokens": 490624000,
+      "flops": 292875972426681271,
+      "prefix_sha256": "523ae0d76376b4278675e9f0d6279c52c63a4fcde406b295a863435ba17242a9",
+      "safetensors_sha256": "827f2e5d291e5ef1f1ef93f16435f4d19f4a9cd033e4e8840834d8b28c640d10"
+    }
+  }
+}
