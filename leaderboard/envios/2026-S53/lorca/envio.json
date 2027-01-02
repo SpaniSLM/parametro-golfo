@@ -1,0 +1,64 @@
+{
+ "nombre": "lorca",
+ "autores": [
+  "Iznardo"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer denso 16L (d=640, GQA 10/5) con Spline-KAN cuadrática C1 por canal, salida adaptativa de 6 ramas (generación, puntero con distancia/frecuencia y sufijos 1..4-gram con recencia), reset estricto en <eos> y NorMuon V4 con wd=0 en tablas léxicas sin reponderado (1,0235 BPB).",
+ "cambios": [
+  "Arquitectura 16L d=640 GQA 10/5 (head_dim=64, ffn=2560), Canon-A/C (k=4), Value Residual v0, U-Net skips, XSA, Gated Attention, embeddings untied, lag+lag2 y doble tabla coprima de bigramas (65521x32 + 65519x32).",
+  "MLP Spline-KAN cuadrática C1 por canal (3 coeficientes aprendidos por canal, inicializados en ReLU^2 exacta).",
+  "Mezcla adaptativa contextual de 6 ramas en salida (generación con z-loss 1e-4 y calibración afín, puntero neuronal con 32 buckets logarítmicos de distancia + frecuencia causal + null-key, y continuaciones exactas 1..4-gram con recencia aprendida) con reset estricto en <eos> incluyendo claves del puntero.",
+  "NorMuon V4 + Cautious Weight Decay (wd=0,025) en matrices 2D y AdamW desacoplado con wd=0 en embeddings/bigramas/1D, lote 32, WSD 1-sqrt (25 %, floor=0,03) y EMA 0,005; pérdida uniforme sin reponderado."
+ ],
+ "codigo": "https://github.com/Iznardo/parametro-golfo/commit/62403ffc1c888e3551cd8898bdbe5e3ecf1e365c",
+ "pesos": {
+  "repo": "f1rediablo/minigolfo-lorca-s101",
+  "revision": "4558b0e4ecbcb2c03df3389a8d8dd1c1c23a13a0"
+ },
+ "parametros": {
+  "totales": 97641562,
+  "activos": 97641562
+ },
+ "tokens": 500000000,
+ "flops": 294831792948218750,
+ "como_se_cuentan_los_flops": "FlopCounterMode causal (T+1) + puntero completo + Canon 6N + NorMuon V4 NS-5 + EMA + índices léxicos = 2.9483e17 (6*N_act*D = 2.9292e17); se reporta max <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 0.662,
+ "tokens_por_s": 208925.2,
+ "vram_max_gb": 29.39,
+ "hiperparametros": {
+  "capas": 16,
+  "ancho": 640,
+  "cabezas_q": 10,
+  "cabezas_kv": 5,
+  "head_dim": 64,
+  "ffn": 2560,
+  "activacion_ffn": "splinekan_c1_por_canal",
+  "contexto": 1000,
+  "lote": 32,
+  "pasos": 15625,
+  "optimizador": "NorMuon-V4 + CautiousWD + AdamW (wd=0 en tablas)",
+  "lr_muon": 0.01,
+  "wd_muon": 0.025,
+  "lr_tokens": 0.0075,
+  "lr_pairs": 0.006,
+  "lr_head": 0.0015,
+  "wd_tokens": 0.0,
+  "wd_pairs": 0.0,
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.25,
+  "lr_floor": 0.03,
+  "ema_rate": 0.005,
+  "z_loss": 0.0001,
+  "ramas_salida": 6,
+  "puntero_buckets_distancia": 32,
+  "puntero_frecuencia_causal": true,
+  "doble_bigrama_coprimo": true,
+  "canon_conv_k": 4,
+  "precision": "BF16 (logits y eval FP32)"
+ }
+}
