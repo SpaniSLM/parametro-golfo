@@ -1,0 +1,69 @@
+{
+  "nombre": "bretema-v23",
+  "autores": [
+    "rubenfb23"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Brétema v2.3 recupera tokens con información del predecesor y aumenta gradualmente el peso de Wiki en la pérdida.",
+  "cambios": [
+    "Doble índice de parejas y mezcla de generación, copia contextual y continuación de sufijos.",
+    "Desplazamiento parcial del embedding anterior y sustracción de la componente del valor actual en la atención.",
+    "Lotes de 20 filas, Muon y AdamW, promedio móvil de pesos y ponderación progresiva por idioma y fuente."
+  ],
+  "codigo": "https://github.com/cervanteslabs/parametro-golfo/tree/80f83e5567becef4fee8634db95c97c8fe7edfe6/bretema",
+  "pesos": {
+    "repo": "rubenfb23/bretema-v23-minigolfo-s101",
+    "revision": "0dc2e03b3f8f72c8cc00c50898409d780ee5bd82"
+  },
+  "parametros": {
+    "totales": 97743874,
+    "activos": 97743874
+  },
+  "tokens": 500000000,
+  "flops": 293231622000000000,
+  "como_se_cuentan_los_flops": "6ND",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "4 × NVIDIA GeForce RTX 3090",
+  "horas_gpu": 9.167665938263331,
+  "tokens_por_s": 60599.454571835835,
+  "vram_max_gb": 5.971250057220459,
+  "hiperparametros": {
+    "capas": 12,
+    "ancho": 768,
+    "cabezas": 12,
+    "mlp": 2048,
+    "contexto": 1000,
+    "lote": 20,
+    "pasos": 25000,
+    "doble_par": true,
+    "tablas": [
+      65521,
+      65519
+    ],
+    "dimension_lexica": 48,
+    "optimizador": "Muon en matrices de bloques salvo puertas y AdamW en el resto",
+    "lr_muon": 0.01,
+    "ns_steps": 3,
+    "lr_adamw": {
+      "emb": 0.007,
+      "mem": 0.006,
+      "readout": 0.0015,
+      "lex": 0.001,
+      "retrieve": 0.001,
+      "predecessor": 0.001,
+      "blend": 0.001,
+      "router": 0.001,
+      "resto": 0.005
+    },
+    "betas": [
+      0.9,
+      0.99
+    ],
+    "alpha_final": 0.25,
+    "wiki": "Del 20 al 45 % entre el 60 y el 85 % de los pasos",
+    "ema": "max(0.004, 1/paso)",
+    "precision": "BF16 con autocast"
+  }
+}
