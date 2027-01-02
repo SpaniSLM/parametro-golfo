@@ -1,0 +1,51 @@
+{
+  "experimento": "exp04_ternarios_sin_latentes",
+  "modo": "votos",
+  "semilla": 101,
+  "pasos": null,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "modelo": {
+    "d": 640,
+    "capas": 12,
+    "cabezas": 10,
+    "h": 512,
+    "compartido": 768,
+    "k": 2,
+    "n": 32,
+    "vocab": 16384,
+    "contexto": 1000
+  },
+  "lote": 128,
+  "contexto": 1000,
+  "microbatch": 16,
+  "lr": 0.0006,
+  "betas": [
+    0.9,
+    0.95
+  ],
+  "weight_decay": 0.1,
+  "clip": 1.0,
+  "warmup": 0.02,
+  "floor": 0.1,
+  "aux_weight": 0.005,
+  "umbral": 8,
+  "banda": 0.25,
+  "beta_dual": 0.98,
+  "eta_dual": 0.2,
+  "clip_u": 3.0,
+  "head_sha256": "8d4c8798544b5659f6a06c122d60246712454f1505c7e2f179a908eac3f191ab",
+  "memoria_inicial": {
+    "totales": 425637504,
+    "activos": 71743104,
+    "ternarizables": 377487360,
+    "fijo": 48150144,
+    "param_bytes": 192600576,
+    "buffer_bytes": 755491328,
+    "opt_bytes": 0,
+    "estado_estatico_mib": 904.1708984375,
+    "estado_estatico_gib": 0.8829793930053711,
+    "inferencia_empaquetada_2b_mib": 181.84,
+    "inferencia_empaquetada_1p6b_mib": 163.84
+  }
+}
