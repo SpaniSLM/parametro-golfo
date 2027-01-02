@@ -1,0 +1,40 @@
+{
+  "inputs": {
+    "model": {
+      "tokenizer.json": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+      "tokenizer_config.json": "6479063faa9841cbfecf54499d1f3eb919d90a6e773d40631c3d249ae3ab4c07",
+      "model.safetensors.index.json": "53504f35a7a439da845ad836c6e08a11b258c4a426e62d4641d23d7fb23868e9",
+      "model-00001-of-00002.safetensors": "e6558fcdc39500361ca33a2a596537a2c838bfb95ca1fd1e5a6ee15d528ba54b",
+      "model-00002-of-00002.safetensors": "baeec19b359fa62b3df5ea38e8f1cc72b04f81de6d68e7784f042682d8215fd4",
+      "config.json": "331755ea057aa7652993acc9a16f49c631eaa57353b34e03fc32274dc97b0b85",
+      "modeling_w7ngj.py": "5507a32b9da3f83be6a9f9e84151ecfceaa621c3294f86a52dd5810ed0512e5e"
+    },
+    "exam": {
+      "bpb_ponderado.py": "2f01365792d68b4b2eb1af90ebc4da8362ec72729a047a8e7c5a4ed4761f62b6",
+      "manifest.json": "78f4b4271f589ef0428a7fe8be91c995f3eef31f12fa1ab7ca20588bab52d089",
+      "bpb_data.py": "46152524677c0570e9bd6512daa94693ae100a492d8dc3303f22d16628ec90ed",
+      "spanislm_bpb_heldout.yaml": "fb9b16c00cd06c9e27be81b065ebc05769e3263b7784fe20e5fcd40d74e63516",
+      "spanislm_bpb_es.yaml": "302f5cfa1878bf34dea442cc14763d4e92cdcb5b78bee82a3a874529c40db344",
+      "spanislm_bpb_ca.yaml": "78f88c55c258cc0fe246015cc6f3dc0b03477adc2caa479c1571eabb4d03e5e5",
+      "spanislm_bpb_gl.yaml": "041c7f3970f40daed56fdaf3dedf300579d2d9b2e9ea7ed2d51861b638e2f13c",
+      "spanislm_bpb_eu.yaml": "0ca8c4b78398bc824b95bbf485efc62f9a5751ea010c3adf1547fcc1b9287762"
+    },
+    "batch": 2,
+    "device": "cuda",
+    "smoke": false,
+    "lm_eval": "0.4.13",
+    "transformers": "4.57.6",
+    "torch": "2.14.1+cu132"
+  },
+  "smoke": false,
+  "result": "attempt-43gvxy1c/__workspace__prefix-69222519__stacked__ck_025/results_2026-12-31T18-44-29.502064.json",
+  "sha256": "c031f3720dcea72f63be14d9a9927c24409825e19df26b2fbeed56be7f0d9deb",
+  "weighted_bpb": 1.0465587835578256,
+  "by_language": {
+    "es": 0.9457973638831059,
+    "ca": 1.0447909898320364,
+    "gl": 1.1008111347804939,
+    "eu": 1.195597065410386
+  },
+  "official": "es: 0.9458\nca: 1.0448\ngl: 1.1008\neu: 1.1956\nponderado: 1.0466"
+}
