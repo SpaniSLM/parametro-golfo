@@ -1,0 +1,57 @@
+{
+  "experimento": "exp02_optimizadores",
+  "etapa": "minigolfo",
+  "variante": "soap-full-wsd-cwd-s101",
+  "optimizador": "soap",
+  "calendario": "wsd_1sqrt",
+  "semilla": 101,
+  "pasos": null,
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "modelo": {
+    "layers": 12,
+    "width": 768,
+    "heads": 12,
+    "mlp": 3072
+  },
+  "modelo_sha256": "47f20047e41fc6bd9043c24c3122fd094586c32b5c90f2988c5c720ac19158c4",
+  "optimizadores_sha256": "dd2229fdd54507103296004bc3e589598055e96c241f45d49743b7747dd941eb",
+  "calendarios_sha256": "b0a35d6462a13d004190e0dbe39df7f752af481e6e3f59dcd4f55f8f756addb5",
+  "regularizacion_sha256": "1487b6a448204d2232078253ec8d6c46986814063687ad859dab84d6d835c01b",
+  "opt_cfg": {
+    "lr_2d": 0.002,
+    "lr_emb": 0.0015,
+    "lr_1d": 0.001,
+    "wd_2d": 0.1,
+    "wd_emb": 0.0,
+    "betas_aux": [
+      0.8,
+      0.95
+    ],
+    "betas_soap": [
+      0.95,
+      0.95
+    ],
+    "shampoo_beta": 0.95,
+    "precondition_frequency": 10,
+    "max_precond_dim": 4096,
+    "split_qkv": true,
+    "cautious_wd": true
+  },
+  "vocab": 16384,
+  "contexto": 1000,
+  "lote": 128,
+  "microbatch": 16,
+  "gpus": 1,
+  "compile": true,
+  "warmup": 0.02,
+  "floor": null,
+  "decay_frac": 0.35,
+  "momentum_warmup": 250,
+  "clip_2d": 1.0,
+  "clip_aux": 1.0,
+  "z_loss": 0.0,
+  "qk_clip": true,
+  "qk_tau": 100.0,
+  "lawa_snapshots": 8
+}
