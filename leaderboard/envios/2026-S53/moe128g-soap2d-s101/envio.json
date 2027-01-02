@@ -1,0 +1,62 @@
+{
+ "nombre": "moe128g-soap2d-s101",
+ "autores": [
+  "maurovidal23"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Full Two-Sided SOAP (Q/K/V particionados, freq=20, max_dim=4096, lr=0,0014, Cautious WD=0,025) en las 72 matrices 2D de atención y FFN compartido de moe128-sobre-alberti-v4 (manteniendo NorMuon 3D NS-3 en expertos y AdEMAMix nativo selectivo en auxiliares) baja el BPB ponderado de 0,9485 a 0,9481 con −0,665 PF menos en el optimizador.",
+ "cambios": [
+  "Base arquitectónica: moe128-sobre-alberti-v4 de Neorichi (PR #211/#212, commit f8849b39, derivado de alberti-v4 de Iznardo PR #193 commit f2c477a). modeling_w7.py y flops_audit_w7.py se conservan idénticos byte a byte.",
+  "ÚNICO CAMBIO frente a moe128-sobre-alberti-v4 (M0): sustituir NorMuon 2D (NS-5) por Full Two-Sided SOAP exclusivamente en las 72 matrices 2D del tronco (layers.{0..17}.{qkv,proj,shared_ffn.up,shared_ffn.down}.weight), con partición explícita de qkv.weight (640x512) en Q(384x512), K(128x512), V(128x512) sin alterar forward().",
+  "Hiperparámetros SOAP: lr=0,0014, betas=(0,95, 0,95), shampoo_beta=0,95, precondition_frequency=20, max_precond_dim=4096, wd=0,025 con Cautious Weight Decay y calendario WSD 1-sqrt 40 % (floor=0,005).",
+  "Los 36 tensores 3D de expertos MoE (128x160 top-6) permanecen en NorMuon 3D NS-3 (lr=0,0125, wd=0,025, CWD) y los auxiliares densos en AdEMAMix selectivo nativo (alpha=3,0, beta3=0,995) + AdamW, idénticos a M0."
+ ],
+ "codigo": "https://github.com/maurovidal23/parametro-golfo/commit/26b1204d654d2198096213e4ec79fd60e272efa1",
+ "pesos": {
+  "repo": "maurovidal/parametro-golfo-minigolfo-moe128g-soap2d-s101",
+  "revision": "ee7605578f2cb4d3f2b2112c4b1f8daf083b5332"
+ },
+ "parametros": {
+  "totales": 714224790,
+  "activos": 65164310
+ },
+ "tokens": 764992000,
+ "filas_repetidas": 264992,
+ "flops": 299101055013120000,
+ "como_se_cuentan_los_flops": "Auditoría de alberti-v4 / moe128g sin cambios (flops_audit_w7.py) ejecutada en GPU antes del paso 1: 6*N_act*D = 2.99101e17 (margen +0.30 % bajo 3e17). FlopCounterMode causal con use_grouped_mm=False y SDPBackend.MATH + Canon + ROSA + EMA + índices hash + opt.total_flops (Full Two-Sided SOAP 2D con Q/K/V particionados + QR cada 20 pasos = 1.933 PF + NorMuon 3D NS-3 = 10.017 PF + AdEMAMix = 0.002 PF -> opt=11.952 PF, -0.665 PF respecto a NorMuon 2D NS-5 de M0) = 2.81715e17. Estimación adicional de ops elementwise omitidas (AdamW, NorMuon, Spline-KAN7, norms) = 0.961 PF (0.32 % del cap), manteniendo el total muy por debajo de 6ND. Se declara max = 2.99101e17 <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H100 80GB HBM3",
+ "horas_gpu": 1.6883,
+ "tokens_por_s": 125863.5,
+ "vram_max_gb": 70.6,
+ "hiperparametros": {
+  "preset": "alberti_v4_b_moe128g",
+  "capas": 18,
+  "ancho": 512,
+  "attn_dim": 384,
+  "cabezas_q": 6,
+  "cabezas_kv": 2,
+  "head_dim": 64,
+  "moe_experts": 128,
+  "moe_expert_dim": 160,
+  "moe_topk": 6,
+  "moe_shared_dim": 576,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas": 264992,
+  "epocas": 1.53,
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "optimizador_2d": "Full Two-Sided SOAP (72 matrices atención+shared_ffn, qkv partido Q384/K128/V128, lr=0.0014, betas=(0.95,0.95), shampoo_beta=0.95, freq=20, max_dim=4096, wd=0.025, Cautious WD)",
+  "optimizador_3d": "NorMuon 3D NS-3 (36 tensores expertos w_up/w_down, lr=0.0125, wd=0.025, Cautious WD)",
+  "optimizador_aux": "Safe Dense-Only AdEMAMix (44 tensores, alpha=3.0, beta3=0.995, warmup=25%) + AdamW (280 tensores, beta2=0.96^(64/100))",
+  "schedule": "WSD 1-sqrt",
+  "decay_frac": 0.4,
+  "lr_floor": 0.005,
+  "ema_rate": 0.002,
+  "precision": "BF16 (router, logits y eval FP32 determinista)"
+ }
+}
