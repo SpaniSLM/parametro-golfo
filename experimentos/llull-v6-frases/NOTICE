@@ -1,0 +1,23 @@
+llull-v6-frases, Parámetro Minigolfo 2026. Aportación de Neorichi.
+Licencia: Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0), como todo el material de origen.
+
+Es llull-v6 de Greg3001 (envío #329, Apache-2.0), que lee Iberia Marea Rutas Foco Plus F de FranciscoAndreo (PR
+#325/#326, Apache-2.0) sin tocar sus pesos, con un solo cambio de inferencia en ck_100 y sin reentrenar nada: la capa de
+frases de frases-compuerta-s101 de CalvoSeko (PR #283/#284, Apache-2.0), en su modo fijo y con 1.024 huecos, sobre la
+salida de llull-v6. Las apariciones cuya continuación es un token especial (ids 0 y 1) no cuentan como coincidencia.
+Pesos de partida: https://huggingface.co/Greg3001/minigolfo-llull-v6-s102 (revisión
+1acbd6fea46a6f03554872c79c8868ab9dbe4614), byte a byte salvo ck_100/config.json y ck_100/modeling_llull_mezcla.py.
+
+Código de terceros que se reutiliza:
+- ck_100/modeling_llull_mezcla.py (en los pesos): el de llull-v6 byte a byte, con el aviso de modificación de la
+  línea 3, seguido de frases32.py y del bloque de E5F (e5f_parche.py).
+- frases32.py: el mismo de picaro-v8-frases-rutas6 (PR #330). hash4, lookup, _change, conflicts, _phrase_sha, require,
+  _rebuild_index e _index_digest se copian literalmente del modeling_w7ngj.py de la PR #296, que es el de
+  frases-compuerta-s101 de CalvoSeko (PR #283/#284). Se añaden frases32_fijas (el modo fijo de su Gate, sin parámetros
+  ajustados) y frases32_mezcla.
+- _e5f_lookup es el lookup de la #296 con un solo cambio, marcado en el código.
+- pr149.py: la prueba de la PR #149.
+
+La idea de buscar frases en el corpus viene de Baciyelmo v2 de fj-blanco (PR #265), y la memoria conjunta de n-gramas,
+de pablosanchezcontento-afk (PR #267).
+Los NOTICE de llull-v6 y de Marea F van en los pesos (NOTICE, NOTICE-llull, NOTICE-ns5 y NOTICE-titan5).

@@ -1,0 +1,1 @@
+{"v8_contra_v8": {"max_dif_logp": 0.0, "max_dif_p": 0.0}, "apagado_contra_v8": {"max_dif_logp": 0.0, "max_dif_p": 0.0}, "ok": true}
