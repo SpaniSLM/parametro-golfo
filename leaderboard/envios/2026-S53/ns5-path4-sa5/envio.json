@@ -1,0 +1,71 @@
+{
+  "nombre": "ns5-path4-sa5",
+  "autores": [
+    "brainsqueezer"
+  ],
+  "semana": "2026-S53",
+  "base": "#251",
+  "aporta": "NS5 con cinco proyecciones de router compartidas entre 18 capas y una corrección espectral de NorMuon. La ventaja del primer corte se pierde al 25 %.",
+  "cambios": [
+    "Comparto la proyección del router en grupos de 4, 4, 4, 4 y 2 capas. Cada capa conserva sus expertos y sesgos de carga.",
+    "Modifico la dirección de NorMuon en el tronco y los expertos con una rampa espectral de 1 a 5 durante el primer 30 % de los pasos.",
+    "Mantengo el lote global de 64 con microlotes de 1, 16 y 8 y balance por fila."
+  ],
+  "codigo": "https://github.com/brainsqueezer/parametro-golfo/commit/e669fd83db1172a28c3bdac94f9eade87a45e3ca",
+  "pesos": {
+    "repo": "ramonparada/minigolfo-ns5-path4-sa5",
+    "revision": "f0095cdca475d16f2dbb548f6b18e37ea5ffe83b"
+  },
+  "parametros": {
+    "totales": 713372822,
+    "activos": 64312342
+  },
+  "tokens": 764992000,
+  "filas_repetidas": 264992,
+  "flops": 299101055013120000,
+  "como_se_cuentan_los_flops": "Máximo entre 6ND y el recuento causal ampliado de NS5. A los 64.312.342 activos únicos sumo 13 usos adicionales de la proyección compartida (13 × 512 × 128). 6 × 65.164.310 × 764.992.000 = 299.101.055.013.120.000. El ampliado da 290.854.789.859.107.714 e incluye atención causal, expertos activos, convoluciones, coste por microlote, recomputación de splines, optimizador con corrección espectral y EMA.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA GB10 hasta el paso 1320 y NVIDIA RTX A6000 hasta el 11953, en serie",
+  "horas_gpu": 25.1635,
+  "tokens_por_s": 8444.7,
+  "vram_max_gb": 38.31,
+  "hiperparametros": {
+    "optimizador": "NorMuon NS5 + Safe AdEMAMix + AdamW",
+    "lr_matrices": 0.0125,
+    "lr_tokens": 0.008,
+    "lr_tablas": 0.008,
+    "lr_cabeza": 0.0016,
+    "lr_escalares": 0.006,
+    "lote": 64,
+    "contexto": 1000,
+    "capas": 18,
+    "ancho": 512,
+    "microlotes": [
+      [
+        1,
+        1110,
+        1
+      ],
+      [
+        1111,
+        1320,
+        16
+      ],
+      [
+        1321,
+        11953,
+        8
+      ]
+    ],
+    "expertos": 128,
+    "top_k": 6,
+    "ancho_experto": 160,
+    "ancho_compartido": 576,
+    "path_group": 4,
+    "sa_gamma": 5,
+    "expert_ns_iters": 5,
+    "ema": 0.002,
+    "pasos": 11953
+  }
+}
