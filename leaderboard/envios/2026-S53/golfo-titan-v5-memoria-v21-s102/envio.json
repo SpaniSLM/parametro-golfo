@@ -1,0 +1,58 @@
+{
+  "nombre": "golfo-titan-v5-memoria-v21-s102",
+  "autores": [
+    "Javipercor"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Golfo-Titán v5 (PR #269, 0,9454 BPB) sin modificar los pesos de la red base + Memoria Exacta Enriquecida v2.1 (tablas CSR Exact-64 sin colisiones sobre órdenes {2_sel,3,4,5,6,8,12}, compuerta de 17.061 parámetros con Sparse-Support PoE, pérdida funcional exacta BPB y temperatura fija tau=1,0 ajustada en ventana menos memorizada [265k..365k) de shard 0), alcanzando 0,9429 BPB (−2,5 mBPB sobre #269, 5/5 cortes FP32).",
+  "cambios": [
+    "Red base congelada idéntica a golfo-titan-v5-s102 (PR #269, 0,9454 BPB, 18L×512 MoE-128×160 top-6, Polar Express 5+1 polish, Cautious WD, AntiMem v2, lowbias32 + unión morfológica UTF-8 + rama Markov u[t,j], semilla 102). Atribuciones Apache-2.0 a @Iznardo (#193), @Neorichi (#212/#251/#255) y @pablosanchezcontento-afk (#246).",
+    "Memoria Exacta Enriquecida v2.1 inspirada en moe128-memoria (PR #246): tablas CSR Exact-64 (SplitMix64 de 64 bits -> 0 colisiones, pares int16+int32 = 6 B/par, 3,06 GB en ck_075/ck_100) para órdenes {2_sel, 3, 4, 5, 6, 8, 12} con ventanas estrictamente intra-documento (sin cruzar <eos>), construidas exclusivamente sobre las filas del prefijo oficial ya vistas por cada corte (76.032 / 190.208 / 380.416 / 500.000 / 500.000).",
+    "Compuerta de 17.061 parámetros con 8 rasgos exactos por orden (H(p_ng), max A/B, log(1+n_dist), agree_c, p_red(argmax A_c)), cuello rango-24 regularizado (lambda_h=0,10), temperatura fijada estrictamente en tau=1,0, descuentos aprendidos D_c y canal de consenso Sparse-Support PoE en O(|S_t|).",
+    "Ajuste sin fuga sobre FitSet estratificado (3.104 filas acumuladas en los 5 cortes, todas dentro de las primeras 500.000 filas; en ck_075/ck_100 tomadas de la ventana menos memorizada [265k..365k) vista 1 vez en Fase 1), optimizando la pérdida funcional exacta BPB (40/20/20/20 sin <eos>) con CV-4 y Zero-Loss Table Swap (ajusta en T_fit sin las filas de ajuste y publica con T_full completo de las 500.000 filas permitidas; 0 uso de shard 1 ni del examen).",
+    "Verificación PR #149 en GPU FP32 (ck_100): future_diff=0,0, batch_diff=2,10e-5, logsumexp_err=2,38e-7; evaluación oficial FP32 de los 5/5 cortes con ventana fija de 1.000 tokens y prefix_token_id=1."
+  ],
+  "codigo": "https://github.com/Javipercor/parametro-golfo/commit/2d1cfbe5df4739df831aa16bd8b12e0023c5a4a2",
+  "pesos": {
+    "repo": "javipercor/minigolfo-golfo-titan-v5-memoria-v21-s102",
+    "revision": "14e323712ec5236db424852e30e478f84bf177a9"
+  },
+  "parametros": {
+    "totales": 1451002229,
+    "activos": 65182139
+  },
+  "tokens": 763936000,
+  "filas_repetidas": 263936,
+  "flops": 298179831350000000,
+  "como_se_cuentan_los_flops": "Red base heredada de golfo-titan-v5-s102 (PR #269): 6·N_act·D = 2,974780597e17 FLOPs (auditoría extendida FlopCounterMode MATH = 2,91325e17). La Memoria Exacta v2.1 añade: (1) pasadas hacia delante sin gradiente de los 5 cortes sobre las 3.104 filas acumuladas de FitSet: 3.104 × (2×65.165.078×1.000 + 4×18×384×500.500) = 4,47514e14 FLOPs; (2) ajuste de la compuerta de 17.061 parámetros contando los 4 pliegues CV-4 (75 % cada uno) + refit final a 200 pasos = 800 pasos efectivos × 6 × 17.061 × 3.104.000 = 2,54258e14 FLOPs. Tablas CSR-64 solo usan operaciones enteras (hash SplitMix64, ordenación y recuento). Total = 2,98180e17 <= 3,00e17 (+1,82 PF libres). Parámetros: totales incluye los 736.759.610 elementos enteros de los buffers CSR-64 (mv2_*, no entrenables) para coincidir exacto con verificar.py; sin tablas son 714.242.619 (714.225.558 red + 17.061 compuerta). Activos: 65.165.078 red + 17.061 compuerta.",
+  "semilla": 102,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA B200",
+  "horas_gpu": 1.498,
+  "tokens_por_s": 208955,
+  "vram_max_gb": 66.525,
+  "hiperparametros": {
+    "red_base": "golfo-titan-v5-s102 (PR #269, congelada, 18L×512 MoE-128×160 top-6, Polar Express 6, AntiMem v2)",
+    "memoria_ordenes": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      12
+    ],
+    "memoria_formato": "CSR Exact-64 (SplitMix64 64 bits, 0 colisiones, minc=2, 2_sel inicio doc o token raro, ventanas intra-documento)",
+    "compuerta": "MemV2GateModule (17.061 params: MLP 59->64->9 + cuello rango-24 lambda_h=0,10 + Sparse-Support PoE + tau=1,0 fijo)",
+    "fitset_total_filas": 3104,
+    "fitset_ck100": "1.600 filas estratificadas (320 Wiki + 80 Web por lengua) en [265.000, 365.000) de shard 0",
+    "table_swap": "Ajuste sin fuga en T_fit (498.400 filas) y empaquetado final en T_full (500.000 filas permitidas)",
+    "contexto": 1000,
+    "pr149_gpu_fp32": {
+      "future_diff": 0.0,
+      "batch_diff": 2.098e-05,
+      "logsumexp_err": 2.384e-07
+    }
+  }
+}
