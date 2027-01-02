@@ -1,0 +1,55 @@
+{
+ "nombre": "loop-74m-k2-copy",
+ "autores": [
+  "hsilvosa"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Looped Transformer 2+4x2+2 (K=2, 73,7M únicos / 97,8M ejecutados) con GQA-6, Gated Attention, XSA, SmearGate, BigramHash(65k), CausalCopyHead intra-documento, Muon (wsd_linear 45 %) y WeightEMA.",
+ "cambios": [
+  "Arquitectura con loop por bloque 2+4x2+2 (8 capas físicas, 12 ejecutadas, 73.662.722 parámetros únicos / 97.786.626 ejecutados)",
+  "Atención GQA-6 (12/6) con puertas (Gated Attention) y XSA (Exclusive Self-Attention), bloques RMSNorm + QK-Norm + SwiGLU (2048)",
+  "Entrada con SmearGate + BigramHash causal (65.536 x 64, reinicio en <eos>) y cabeza Pointer-Generator causal intra-documento CausalCopyHead (copy_dim=128, embeddings atados)",
+  "Optimizador Muon (lr=0.012, wd=0.04, warmup de momento 0.85->0.95 en 100 pasos) + AdamW (emb=0.008, head/copy=0.002, norm=0.002, beta2=0.99), calendario wsd_linear (warmup=50, cooldown 45 %, floor=0.02), WeightEMA (min_alpha=0.005) y lote 25 (19.968 pasos)"
+ ],
+ "codigo": "https://github.com/hsilvosa/loop/commit/b22e64ff398cc5ff1051726731dff6e7725a37ac",
+ "pesos": {
+  "repo": "hsilvosa/minigolfo-loop-74m-k2-copy",
+  "revision": "13c7361d14839673c5afde240513aeba5701670c"
+ },
+ "parametros": {
+  "totales": 73662722,
+  "activos": 97786626
+ },
+ "tokens": 499200000,
+ "flops": 292890502195200000,
+ "como_se_cuentan_los_flops": "6 × N_ejecutados × D = 6 × 97.786.626 × 499.200.000, contando 2 capas de preludio + 4 capas centrales × 2 iteraciones (K=2) + 2 capas de coda (12 capas efectivas), la proyección de salida atada, las proyecciones de Gated Attention (compensadas por GQA-6), SmearGate, la proyección de BigramHash (64->768, tabla de consulta 0 FLOPs) y q_proj/k_proj/gate_proj de CausalCopyHead (197.634 params). La atención causal q @ k^T de CausalCopyHead añade 1,28e14 FLOPs sobre 499,2M tokens (total 2,930e17 < 3,0e17).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 0.54,
+ "tokens_por_s": 254453,
+ "vram_max_gb": 23.71,
+ "hiperparametros": {
+  "optimizador": "Muon (2D ocultas, lr=0.012, wd=0.04, momentum 0.85->0.95 en 100 pasos) + AdamW (emb=0.008, head/copy=0.002, norm=0.002, beta2=0.99)",
+  "calendario": "wsd_linear (warmup=50, cooldown_ratio=0.45, floor=0.02)",
+  "ema": "WeightEMA (min_alpha=0.005)",
+  "lote_tokens": 25000,
+  "pasos": 19968,
+  "contexto": 1000,
+  "capas_fisicas": "8 (2 preludio + 4 núcleo x 2 + 2 coda = 12 ejecutadas)",
+  "ancho": 768,
+  "cabezas": 12,
+  "kv_heads": 6,
+  "mlp": "SwiGLU 2048",
+  "gated_attn": true,
+  "xsa": true,
+  "smear_gate": true,
+  "bigram_buckets": 65536,
+  "bigram_dim": 64,
+  "copy_head": true,
+  "copy_dim": 128,
+  "tied_embeddings": true,
+  "precision": "bf16"
+ }
+}
