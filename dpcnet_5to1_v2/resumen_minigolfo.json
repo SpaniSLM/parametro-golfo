@@ -1,0 +1,138 @@
+{
+  "arquitectura": "DPCNet 5:1 v2 (10 DPCNetMixer v2 + 2 Softmax RoPE GQA-4)",
+  "etapa": "minigolfo",
+  "parcial": false,
+  "semilla": 101,
+  "config": {
+    "vocab_size": 16384,
+    "hidden_size": 768,
+    "num_hidden_layers": 12,
+    "num_attention_heads": 12,
+    "num_key_value_heads": 4,
+    "intermediate_size": 1536,
+    "attn_layers": [5, 10],
+    "pkm_capacity": 816,
+    "pkm_sketch_dim": 32,
+    "diag_rank": 24,
+    "diag_slow_frac": 8,
+    "decay_half_max": 98.0,
+    "decay_half_min": 2.0,
+    "max_position_embeddings": 1000,
+    "rope_theta": 10000.0,
+    "tie_word_embeddings": true
+  },
+  "entrenamiento": {
+    "pasos": 7812,
+    "batch_global": 64,
+    "microbatch": 64,
+    "contexto": 1000,
+    "optimizador": "AdamW",
+    "lr_pico": 0.0008,
+    "betas": [0.9, 0.95],
+    "weight_decay": 0.1,
+    "warmup_frac": 0.02,
+    "floor_frac": 0.1,
+    "precision": "bfloat16"
+  },
+  "parametros_totales": 92778018,
+  "parametros_activos": 92778018,
+  "tokens": 499968000,
+  "flops_6nd": 278316240620544000,
+  "flops_ref_reserve": 292853550173184000,
+  "flops_exact_conservative": 294328015801344000,
+  "estado_inferencia": {
+    "dpc_fixed_state_bytes": 14759000,
+    "kv_bytes_per_tok_bf16": 2048,
+    "kv_reduction_vs_mha_12l": 18.0
+  },
+  "salud_mecanica_ck_100": {
+    "rama_a_saturacion_95": 0.000012,
+    "rama_a_semivida_lenta_media_tok": 209.79,
+    "rama_a_semivida_rapida_media_tok": 1.04,
+    "rama_b_ceros_finales": 0.0,
+    "rama_b_abs_final_medio": 0.1522,
+    "rama_b_retencion_64_lentos": 0.4002
+  },
+  "hardware": {
+    "gpu": "NVIDIA H200 141GB HBM3e",
+    "gpus": 1,
+    "tokens_por_s_sostenido": 252500,
+    "segundos_entrenamiento_aprox": 1980,
+    "horas_gpu_aprox": 0.65
+  },
+  "dataset": "rubenfb23/parametro-golfo-train",
+  "revision": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "tokenizer_sha256": "05427ec66211f24c48911cfc0737fce4d4aca58e418d362741202d9639adbb55",
+  "lm_eval_ck_100": {
+    "herramienta": "lm_eval==0.4.13",
+    "transformers": "4.57.6",
+    "prefix_token_id": 1,
+    "documentos": 600,
+    "fp32": {
+      "es": 1.0113,
+      "ca": 1.1257,
+      "gl": 1.1902,
+      "eu": 1.3015,
+      "ponderado": 1.1280,
+      "delta_vs_baseline": -0.0408,
+      "delta_vs_v1": -0.0087
+    },
+    "bf16": {
+      "es": 1.0112,
+      "ca": 1.1259,
+      "gl": 1.1902,
+      "eu": 1.3016,
+      "ponderado": 1.1280,
+      "delta_vs_baseline": -0.0408,
+      "delta_vs_v1": -0.0088
+    }
+  },
+  "evaluacion_cortes_ventanas_lmeval": [
+    {
+      "pct": 10,
+      "paso": 781,
+      "tokens": 49984000,
+      "idiomas": {"es": 1.313036, "ca": 1.477467, "gl": 1.548917, "eu": 1.713677},
+      "ponderado": 1.473226,
+      "baseline_gpt98m": 1.8543,
+      "delta_vs_baseline": -0.3811
+    },
+    {
+      "pct": 25,
+      "paso": 1953,
+      "tokens": 124992000,
+      "idiomas": {"es": 1.174996, "ca": 1.322443, "gl": 1.390374, "eu": 1.535277},
+      "ponderado": 1.319617,
+      "baseline_gpt98m": 1.4128,
+      "delta_vs_baseline": -0.0932
+    },
+    {
+      "pct": 50,
+      "paso": 3906,
+      "tokens": 249984000,
+      "idiomas": {"es": 1.088715, "ca": 1.215805, "gl": 1.279756, "eu": 1.409769},
+      "ponderado": 1.216552,
+      "baseline_gpt98m": 1.2650,
+      "delta_vs_baseline": -0.0484
+    },
+    {
+      "pct": 75,
+      "paso": 5859,
+      "tokens": 374976000,
+      "idiomas": {"es": 1.033925, "ca": 1.153241, "gl": 1.219537, "eu": 1.336619},
+      "ponderado": 1.155449,
+      "baseline_gpt98m": 1.1976,
+      "delta_vs_baseline": -0.0422
+    },
+    {
+      "pct": 100,
+      "paso": 7812,
+      "tokens": 499968000,
+      "idiomas": {"es": 1.011332, "ca": 1.125702, "gl": 1.190136, "eu": 1.301541},
+      "ponderado": 1.128009,
+      "baseline_gpt98m": 1.1688,
+      "delta_vs_baseline": -0.0408
+    }
+  ],
+  "artefactos_release": "https://github.com/EduardGilM/parametro-golfo/releases/tag/dpcnet-5to1-v2-minigolfo-s101"
+}
