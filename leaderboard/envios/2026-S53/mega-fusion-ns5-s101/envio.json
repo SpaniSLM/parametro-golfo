@@ -1,0 +1,302 @@
+{
+  "nombre": "mega-fusion-ns5-s101",
+  "autores": [
+    "EduardGilM"
+  ],
+  "semana": "2026-S53",
+  "base": "#265",
+  "aporta": "Compuerta causal MoME, DPCNet y dos subespacios latentes para calibrar las memorias de NS5 antes del filtro de frases de Baciyelmo v2.",
+  "cambios": [
+    "Red W7 de 18 capas de #255 con 128 expertos top-6 por capa, MorphEmbed, MoS-Morph y Spline-KAN7.",
+    "Se conservan los conteos de #246 y los cuatro tensores enteros de #265. La memoria de frases se aplica solo al predecir.",
+    "Se ajustan 664.653 parámetros nuevos en las mismas 2.050 filas de calibración de #255, sin modificar los pesos del tronco.",
+    "Posterior causal sobre seis escalas fijas de confianza y la escala aprendida. Solo en el último corte se interpolan los parámetros neuronales 80/20 con el corte del 75 %."
+  ],
+  "codigo": "https://github.com/EduardGilM/parametro-golfo/commit/eae06884994cae20ed18ea79c5f32802c678c3d0",
+  "pesos": {
+    "repo": "EduardGM/mega-fusion-ns5-minigolfo-s101",
+    "revision": "a35f75b1b8803885784955915c1efb50741a2260"
+  },
+  "parametros": {
+    "totales": 1850979456,
+    "activos": 65177347
+  },
+  "tokens": 769092000,
+  "filas_repetidas": 269092,
+  "flops": 299940902142674370,
+  "como_se_cuentan_los_flops": "Reserva conservadora de #255 hasta 299.412.000.000.000.000 FLOPs. Se añaden 2.050.000 posiciones de extracción sin gradiente a 250.000.000 FLOPs por posición, 8.200.000 posiciones de ajuste de la compuerta sobre características guardadas a 2.000.000 por posición y tres operaciones por cada uno de los 714.224.790 parámetros interpolados. Se cuentan todas las capas, relleno de expertos y atención densa. #265 añade consultas de enteros en inferencia. Las tablas no reciben gradientes. Se incluyen todos los elementos de ambos archivos safetensors en el total y los pesos activos por token según la convención de #255.",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA H200 NVL (heredado de #255) y 2 × Tesla T4 (calibración en paralelo por corte)",
+  "horas_gpu": 1.907347,
+  "tokens_por_s": 112007.235,
+  "vram_max_gb": 70.94,
+  "hiperparametros": {
+    "contexto": 1000,
+    "lote_examen": 1,
+    "prefix_token_id": 1,
+    "precision": "FP32",
+    "autor_origen": "Neorichi, #255",
+    "codigo_origen": "https://github.com/Neorichi/parametro-golfo/commit/6504bb7bf5acb03fb6b56a3034adf439470ed3aa",
+    "origen_ns5": "neorichi/minigolfo-moe128g-ns5-memoria-s101@d4a569d746a5d0ca694b0e073b584227821d7e72",
+    "origen_frases": "fj-blanco/baciyelmo-v2@65001e7060dc4255c281f3dfadb1f6f6592c1c2c",
+    "commit_local": "eae06884994cae20ed18ea79c5f32802c678c3d0",
+    "configuracion_heredada": {
+      "capas": 18,
+      "ancho": 512,
+      "attn_dim": 384,
+      "cabezas_q": 6,
+      "cabezas_kv": 2,
+      "head_dim": 64,
+      "value_embeds": 2,
+      "canon_k": 8,
+      "readout_layers": [
+        5,
+        8
+      ],
+      "backout_layer": 12,
+      "capas_moe": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "moe_shared_dim": 576,
+      "moe_shared_gate": true,
+      "moe_experts": 128,
+      "moe_expert_dim": 160,
+      "moe_topk": 6,
+      "moe_balance": "wRouter dual ponderado por idioma desde paso 0 (40/20/20/20 x byte^0.70): bias gamma=0.005 (decay 85%->90%) + aux_loss=0.005",
+      "lex_v6_tables": 10,
+      "lex_v6_buckets": 262144,
+      "lex_v6_dim": 96,
+      "lex_ple_rank": 48,
+      "lex_mid_inject": true,
+      "engram_layers": [
+        5,
+        12,
+        "post"
+      ],
+      "engram_tables": 6,
+      "engram_buckets": 65536,
+      "engram_dim": 32,
+      "engram_signed": true,
+      "morph_dim": 48,
+      "mos_rank": 48,
+      "activacion_ffn": "splinekan7_c1_compartida_por_capa",
+      "unet_per_channel": true,
+      "rosa_capa0_max_order": 16,
+      "rosa_mid_canon": true,
+      "delta_readout_v2": "dim=128, 2 cabezas + W_write contextual",
+      "puntero_cabezas": 4,
+      "puntero_induccion_head3": true,
+      "ramas_salida": 11,
+      "router_copyabstain_mlp": "538 -> 64 -> 11",
+      "contexto": 1000,
+      "filas_distintas": 500000,
+      "filas_repetidas": 267042,
+      "epocas": 1.53,
+      "lote": 64,
+      "micro": 32,
+      "pasos": 11953,
+      "optimizador": "NorMuon-W7 (NS5 2D / NS5 3D en los expertos, antes NS3; CautiousWD=0.025) + Safe Dense-Only AdEMAMix (alpha=3.0, beta3=0.995) + AdamW (wd=0.03 en tablas hash)",
+      "lr_muon": 0.0125,
+      "wd_muon": 0.025,
+      "lr_tokens": 0.008,
+      "lr_pairs": 0.008,
+      "lr_head": 0.0016,
+      "wd_tokens": 0.0,
+      "wd_pairs": 0.03,
+      "wd_head": 0.015,
+      "dropout_schedule": "0->58%: lex/eng=0.08, res/rt=0.02 | 58->88%: lex/eng=0.12, res=0.03, rt=0.04 | 88->100%: anneal -> 0.03/0.0",
+      "schedule": "WSD 1-sqrt",
+      "decay_frac": 0.4,
+      "lr_floor": 0.005,
+      "ema_rate": 0.002,
+      "z_loss": "1e-4 -> 5e-5 en cooldown",
+      "domain_annealing": "3 fases: 0->60% (0.60,0.50,1.60) -> 60->85% (0.90,0.78,4.50) -> 85->100% (0.98,0.90,6.20)",
+      "global_rw_norm": true,
+      "precision": "BF16 (router, logits y eval FP32 determinista)",
+      "preset": "alberti_v4_b_moe128g",
+      "expert_ns_iters": 5,
+      "memoria": "moe128-memoria (PR #246), sin cambios",
+      "memoria_ordenes": [
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "memoria_min_par": 2,
+      "memoria_entradas_ck100": 600084378,
+      "memoria_compuerta": "MLP 18->64->6 (rasgos: entropía, log-p máx, log(1+t) y por orden: presencia, log(1+B), S/B) + lineal 523->6 sin sesgo, iniciada a 0, sobre rms_norm(x_final) y mix_probs; 4.744 parámetros",
+      "memoria_ajuste": "Adam lr 3e-3, lote completo, 250 iteraciones, semilla 0",
+      "memoria_filas_tablas": {
+        "ck_010": [
+          0,
+          62400
+        ],
+        "ck_025": [
+          0,
+          187200
+        ],
+        "ck_050": [
+          0,
+          374400
+        ],
+        "ck_075": [
+          0,
+          499200
+        ],
+        "ck_100": [
+          0,
+          499200
+        ]
+      },
+      "memoria_filas_ajuste": {
+        "ck_010": [
+          76230,
+          76480
+        ],
+        "ck_025": [
+          190932,
+          191232
+        ],
+        "ck_050": [
+          382164,
+          382464
+        ],
+        "ck_075": [
+          499600,
+          500000
+        ],
+        "ck_100": [
+          499200,
+          500000
+        ]
+      },
+      "memoria_nll_ajuste": {
+        "ck_010": [
+          3.2814,
+          3.2498
+        ],
+        "ck_025": [
+          2.9228,
+          2.8851
+        ],
+        "ck_050": [
+          2.873,
+          2.8451
+        ],
+        "ck_075": [
+          2.3892,
+          2.3635
+        ],
+        "ck_100": [
+          2.4223,
+          2.4031
+        ]
+      }
+    },
+    "compuerta": {
+      "optimizador": "AdamW",
+      "lr": 0.003,
+      "min_lr": 0.00030000000000000003,
+      "decaimiento": 0.02,
+      "lote": 16,
+      "epocas": 4,
+      "semilla": 101,
+      "clip": 0.5,
+      "penalizacion_log_factor": 0.0001,
+      "mome": "1 común + 2 de 4, ancho 8",
+      "dpc": "DeltaProduct-R2 y AxisWrite",
+      "latent": "2 bancos de rango 8, 2 de 4 expertos, ganancia radial y Spline-KAN7",
+      "posterior_escalas": [
+        0,
+        1,
+        2,
+        4,
+        8,
+        16,
+        "aprendida"
+      ],
+      "prior": [
+        0.08,
+        0.5,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.1
+      ]
+    },
+    "cortes": {
+      "ck_010": {
+        "filas_frases": 76480,
+        "filas_conteos": 62400,
+        "calibracion": [
+          76230,
+          76480
+        ]
+      },
+      "ck_025": {
+        "filas_frases": 191232,
+        "filas_conteos": 187200,
+        "calibracion": [
+          190932,
+          191232
+        ]
+      },
+      "ck_050": {
+        "filas_frases": 382464,
+        "filas_conteos": 374400,
+        "calibracion": [
+          382164,
+          382464
+        ]
+      },
+      "ck_075": {
+        "filas_frases": 500000,
+        "filas_conteos": 499200,
+        "calibracion": [
+          499600,
+          500000
+        ]
+      },
+      "ck_100": {
+        "filas_frases": 500000,
+        "filas_conteos": 499200,
+        "calibracion": [
+          499200,
+          500000
+        ]
+      }
+    },
+    "mediciones": {
+      "convencion": "Como en #255, tokens incluye la extracción. Se detallan además las pasadas sobre características guardadas. Se suman horas de GPU de #255 y segundos de extracción y ajuste en cada T4. Se excluyen transferencia, pruebas, verificación, preparación CPU y examen. Rendimiento en posiciones por segundo agregado de GPU.",
+      "horas_h200_declaradas": 1.737,
+      "segundos_t4_agregados": 613.2492721660002,
+      "pico_reservado_t4_bytes": 11578376192,
+      "posiciones_incluidas_pasadas_cache": 777292000,
+      "pasadas_filas_cache": 8200,
+      "filas_distintas": 500000,
+      "parametros_neuronales": 714894187,
+      "ajustados": 664653,
+      "buffers_frases": 535401760
+    }
+  }
+}
