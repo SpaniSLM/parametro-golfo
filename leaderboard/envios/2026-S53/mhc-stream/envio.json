@@ -1,0 +1,44 @@
+{
+ "nombre": "mhc-stream",
+ "autores": [
+  "Jamarlli"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Manifold-Constrained Hyper-Connections (mHC, DeepSeek 2026) con 4 corrientes residuales y mezcla proyectada sobre el politopo de Birkhoff (Sinkhorn-Knopp 20 iteraciones) sobre MoE fino 32e, logrando 1,0030 BPB en 500.000 filas sin memoria de n-gramas.",
+ "cambios": [
+  "Reemplaza la conexión residual única por 4 corrientes residuales paralelas con matriz de mezcla H_res doblemente estocástica (Sinkhorn-Knopp en log-espacio, 20 iteraciones en FP32) y pesos no negativos H_pre/H_post dependientes del estado",
+  "Tronco MoE fino 12L de 32 expertos SwiGLU top-2 + 1 compartido (45,1 M activos / 328,2 M totales), GQA 8/2 con QK-Norm y balanceo aux-loss-free",
+  "Optimizador NorMuon (NS5 en FP32) para matrices 2D/3D + AdamW para embeddings, proyecciones mHC, routers y normas",
+  "Entrenamiento estricto sobre las primeras 500.000 filas en orden secuencial (1,90 épocas, filas_repetidas = 451.168)"
+ ],
+ "codigo": "https://github.com/Jamarlli/parametro-golfo/commit/22be0a155689ce8b52290729fd0dd7551cbe8175",
+ "pesos": {
+  "repo": "javiermtinez/minigolfo-mhc-stream-s101",
+  "revision": "0972000e82ae8a8fb1fb00dc5492c534805dde48"
+ },
+ "parametros": {
+  "totales": 328186508,
+  "activos": 45070988
+ },
+ "tokens": 951168000,
+ "filas_repetidas": 451168,
+ "flops": 293998754267136000,
+ "como_se_cuentan_los_flops": "F_tri conservador por token = 6 * P_mat_activos (incluye proyecciones dinámicas mHC) + 6 * L * q_dim * (T + 1) + reserva de router (6*top_k*d + 512 por capa) + mezcla mHC (6*(n^2*d + 2*n*d) + 256 por subcapa), con L=12, n=4, T=1000, 45.070.988 activos y 951.168.000 tokens (2,940e17 FLOPs; 6ND = 2,572e17 FLOPs).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 16.64252,
+ "tokens_por_s": 15875.8,
+ "vram_max_gb": 21.488,
+ "hiperparametros": {
+  "arquitectura": "mHC-Stream (4 corrientes, Sinkhorn 20 iters) + MoE 12L, d=512, GQA 8/2 hd=64",
+  "expertos": "32 expertos top-2 + 1 compartido (h=512), aux-loss-free",
+  "optimizador": "NorMuon (lr=0.02, wd=0.01, NS5 FP32) + AdamW (embed_lr=0.0015, norm/router_lr=0.0006)",
+  "lote": "64 filas (micro-batch 16 x 4) = 64.000 tokens/paso",
+  "pasos": 14862,
+  "contexto": 1000,
+  "datos": "500.000 filas distintas en bucle secuencial (filas_repetidas=451.168)",
+  "schedule": "warmup 3% + coseno hasta 10% del LR pico"
+ }
+}
