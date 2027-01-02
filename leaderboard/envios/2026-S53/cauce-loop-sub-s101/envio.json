@@ -1,0 +1,61 @@
+{
+ "nombre": "cauce-loop-sub-s101",
+ "autores": [
+  "alberto-guilabert"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Subbucles ABABCDCD sobre Cauce Léxico (EduardGilM, PR 48) con 8 bloques físicos y 12 ejecuciones.",
+ "cambios": [
+  "RMSNorm, QK-Norm, RoPE, XSA, puertas y ReLU²",
+  "Memoria de pares y copia causal intradocumento",
+  "Muon y AdamW con EMA",
+  "Dos subbucles centrales de dos bloques con K=2"
+ ],
+ "codigo": "https://github.com/alberto-guilabert/parametro-golfo/commit/52060823ad1897507abc34cc33a49a75574896b5",
+ "pesos": {
+  "repo": "alberto-jant/Cauce-Subloops-75M",
+  "revision": "3492f4feedb2baa1a7ddebed6c2afae61b6e1b6e"
+ },
+ "parametros": {
+  "totales": 75179488,
+  "activos": 97989712
+ },
+ "tokens": 500000000,
+ "flops": 288421088497280000,
+ "como_se_cuentan_los_flops": "Convención PR 48. 6D por parámetro ejecutado salvo tablas indexadas, atención y copia 6D[(T+1)dL+64T], Muon y EMA sobre pesos únicos e índices. {'modelo': 243637488000000000, 'atencion': 27867648000000000, 'muon': 16911433728000000, 'ema': 4510769280000, 'indices': 8000000000}. Control 6ND desplegado 293969136000000000",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA L4",
+ "horas_gpu": 5.507632315678334,
+ "tokens_por_s": 25218,
+ "vram_max_gb": 5.722518016,
+ "hiperparametros": {
+  "orden": [
+   0,
+   1,
+   2,
+   3,
+   2,
+   3,
+   4,
+   5,
+   4,
+   5,
+   6,
+   7
+  ],
+  "ancho": 768,
+  "ffn": 2176,
+  "cabezas": 12,
+  "contexto": 1000,
+  "lote": 25,
+  "micro": 5,
+  "pasos": 20000,
+  "precision": "bf16",
+  "optimizador": "Muon 0.010 WD .02 + AdamW betas=(.9,.96**.25)",
+  "lr_adam": "entrada .007, pares .006, otras matrices .0014, escalas .008",
+  "schedule": "warmup 30, descenso lineal 45% hasta 3%",
+  "ema": "max(1/step,.005)"
+ }
+}
