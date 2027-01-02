@@ -84,6 +84,14 @@ python evals/bpb_heldout/tools/diagnostico_bpb.py --run RUNA --comparar RUNB --r
 
 Las pruebas están en `tests/test_diagnosticos.py` y se ejecutan con `python -m unittest discover -s tests -v`. Usan ejecuciones sintéticas con el formato de lm-eval 0.4.13 sobre los metadatos reales de los 600 documentos. Los cinco cortes del baseline están publicados en [`rubenfb23/parametro-golfo-baseline`](https://huggingface.co/rubenfb23/parametro-golfo-baseline) (issue #22), así que los diagnósticos se pueden ejecutar sobre pesos reales con los comandos de arriba.
 
+## Diagnóstico de transferencia, repetición y GGUF
+
+### Qué hace y por qué
+
+El BPB del examen no dice si una mejora viene de copiar n-gramas ya vistos en la ventana o de modelar mejor el texto nuevo, si aguanta en otro dominio ni si el modelo se puede desplegar en `llama.cpp`. `tools/diagnostico_transferencia.py` ejecuta el checkpoint por su cuenta y separa los bytes según si su 3-grama se repite, lo evalúa además sobre FLORES devtest y lee las cabeceras de los pesos para estimar, solo en arquitecturas con conversor, el respaldo de `TQ2_0`.
+
+En los 11 modelos públicos medidos, los 3-gramas repetidos son el 10,74 % de los bytes, y los dos modelos que encabezan el examen también encabezan FLORES. El método, los límites y las tablas están en [DIAGNOSTICO_TRANSFERENCIA.md](DIAGNOSTICO_TRANSFERENCIA.md).
+
 ## Repetir la comprobación de contaminación
 
 El [constructor del dataset](https://huggingface.co/datasets/rubenfb23/parametro-golfo-train/blob/afaac338583a34e7437504a26f2bfb12f7424285/build.py#L157-L184) compara los documentos con la unión de los 13-gramas de las cuatro lenguas antes de empaquetarlos. El [manifiesto de entrenamiento](https://huggingface.co/datasets/rubenfb23/parametro-golfo-train/blob/afaac338583a34e7437504a26f2bfb12f7424285/manifest.json) registra 3.012 descartes por ese motivo.
