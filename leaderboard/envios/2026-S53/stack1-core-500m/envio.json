@@ -1,0 +1,43 @@
+{
+ "nombre": "stack1-core-500m",
+ "autores": [
+  "DAG00DAG33"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Núcleo algorítmico de modded-nanogpt sobre 97,4 M de parámetros y 500 M de tokens: NorMuon (Polar Express + CWD), máscara intra-documento con reset de RoPE en <eos>, QK-Norm, softcap ±30, skips U-Net + x0, Value Embeddings de rango bajo, Smear Gate, ReLU², WSD 1-sqrt y EMA.",
+ "cambios": [
+  "Optimizador NorMuon (Polar Express de 5 pasos + normalización RMS por filas + Cautious Weight Decay) en matrices 2D del tronco con proyecciones Q/K/V separadas, más AdamW en embeddings y escalares",
+  "Máscara causal intra-documento con reinicio de posiciones RoPE en cada <eos> (id=1), eliminando fugas entre documentos empaquetados",
+  "QK-Norm (RMSNorm sobre Q y K tras RoPE con escala aprendible por cabeza), inicialización a cero en o_proj/down y softcap de logits (±30)",
+  "Conexiones residuales U-Net (encoder -> decoder espejo) con mezcla x0 y 3 tablas emparejadas de Value Embeddings de rango bajo (16384x64)",
+  "Smear Gate (mezcla con compuerta de t-1 hacia t bloqueada en <eos>) y MLP ReLU² (ancho 2880 para mantener iso-FLOPs)",
+  "Schedule WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 2%), rampa de lote 32->64 al 25% y EMA (0,995) en checkpoints"
+ ],
+ "codigo": "https://github.com/DAG00DAG33/parametro-golfo/commit/be89cb31296e239889f1dc5aa571d3faeb865684",
+ "pesos": {
+  "repo": "digarcia33/parametro-golfo-stack1-core-500m",
+  "revision": "e31d1238dfb56567501faf8366e3c4e4f1a64bb9"
+ },
+ "parametros": {
+  "totales": 97421759,
+  "activos": 97421759
+ },
+ "tokens": 500000000,
+ "flops": 292265277000000000,
+ "como_se_cuentan_los_flops": "6ND",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5090",
+ "horas_gpu": 0.911,
+ "tokens_por_s": 152516,
+ "vram_max_gb": 23.25,
+ "hiperparametros": {
+  "arquitectura": "Stack1ForCausalLM (12 capas, d=768, 12 cabezas, MLP ReLU²=2880, context=1000, embeddings compartidos)",
+  "optimizador": "NorMuon (lr=0.015, Polar Express 5 pasos, CWD) + AdamW (lr=0.006 en embeddings/VE/escalares)",
+  "schedule": "WSD por tokens (2% warmup, 70% estable, 28% cooldown 1-sqrt al 2%)",
+  "lote": "rampa 32->64 bloques de 1000 tokens (microbatch=32)",
+  "ema_decay": 0.995,
+  "precision": "BF16 autocast + torch.compile"
+ }
+}
