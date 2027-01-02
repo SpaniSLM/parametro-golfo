@@ -1,0 +1,184 @@
+{
+  "author": "ikergarcia1996",
+  "code": "https://github.com/ikergarcia1996/parametro-golfo/commit/a06bb93d63ec33ae65574a2a6de17adb14f2cbd1",
+  "files": {
+    "ck_010/config.json": {
+      "blob": "51f242b74cf1d785ae32a2a6ad88c4e87be4081f",
+      "bytes": 6231,
+      "sha256": null
+    },
+    "ck_010/configuration_golfo_ultra.py": {
+      "blob": "c7751d288e2e4bc9deace514724679b13d9246bb",
+      "bytes": 52448,
+      "sha256": null
+    },
+    "ck_010/model.safetensors": {
+      "blob": "52779f46e49901bcf76585d4904c7bf219964b60",
+      "bytes": 8917781636,
+      "sha256": "374bcb1a0740ceb7c62b7345abad35d3ee7dd1896524310c337a9231e4f05c9b"
+    },
+    "ck_010/modeling_golfo_ultra.py": {
+      "blob": "28b6762e658541acbcbc6b51cec1c3a98ad9256c",
+      "bytes": 185023,
+      "sha256": null
+    },
+    "ck_010/special_tokens_map.json": {
+      "blob": "60963eccc14122c399de31c9e539dd522349390a",
+      "bytes": 51,
+      "sha256": null
+    },
+    "ck_010/tokenizer.json": {
+      "blob": "5194b5ccc83e1900438ee0e5a1ae706ed9298738",
+      "bytes": 1180773,
+      "sha256": null
+    },
+    "ck_010/tokenizer_config.json": {
+      "blob": "975a2521f7e16691c8d724676085096dc316dc1e",
+      "bytes": 140,
+      "sha256": null
+    },
+    "ck_025/config.json": {
+      "blob": "2f6567e29dbe91023bbddb54cdbdc2949b5c66e1",
+      "bytes": 6237,
+      "sha256": null
+    },
+    "ck_025/configuration_golfo_ultra.py": {
+      "blob": "c7751d288e2e4bc9deace514724679b13d9246bb",
+      "bytes": 52448,
+      "sha256": null
+    },
+    "ck_025/model.safetensors": {
+      "blob": "fdf843f7674496cbe819383a315d9178c034d184",
+      "bytes": 10155955508,
+      "sha256": "cd72a8cde5859f1ccfb3fdcc149cc3a8b251b9d777823a7ca74f3a4662c121de"
+    },
+    "ck_025/modeling_golfo_ultra.py": {
+      "blob": "28b6762e658541acbcbc6b51cec1c3a98ad9256c",
+      "bytes": 185023,
+      "sha256": null
+    },
+    "ck_025/special_tokens_map.json": {
+      "blob": "60963eccc14122c399de31c9e539dd522349390a",
+      "bytes": 51,
+      "sha256": null
+    },
+    "ck_025/tokenizer.json": {
+      "blob": "5194b5ccc83e1900438ee0e5a1ae706ed9298738",
+      "bytes": 1180773,
+      "sha256": null
+    },
+    "ck_025/tokenizer_config.json": {
+      "blob": "975a2521f7e16691c8d724676085096dc316dc1e",
+      "bytes": 140,
+      "sha256": null
+    },
+    "ck_050/config.json": {
+      "blob": "3b8c1d968ed575d7dd0e77b549d7c7e67e7b9548",
+      "bytes": 6258,
+      "sha256": null
+    },
+    "ck_050/configuration_golfo_ultra.py": {
+      "blob": "c7751d288e2e4bc9deace514724679b13d9246bb",
+      "bytes": 52448,
+      "sha256": null
+    },
+    "ck_050/model.safetensors": {
+      "blob": "5dc014c85db16e23cad98a2694894726ab337c23",
+      "bytes": 12307460756,
+      "sha256": "b34aced5ea835dea5ad1afa9fde9f5f3768b059df9d7a6634ec12c42aafd1b6b"
+    },
+    "ck_050/modeling_golfo_ultra.py": {
+      "blob": "28b6762e658541acbcbc6b51cec1c3a98ad9256c",
+      "bytes": 185023,
+      "sha256": null
+    },
+    "ck_050/special_tokens_map.json": {
+      "blob": "60963eccc14122c399de31c9e539dd522349390a",
+      "bytes": 51,
+      "sha256": null
+    },
+    "ck_050/tokenizer.json": {
+      "blob": "5194b5ccc83e1900438ee0e5a1ae706ed9298738",
+      "bytes": 1180773,
+      "sha256": null
+    },
+    "ck_050/tokenizer_config.json": {
+      "blob": "975a2521f7e16691c8d724676085096dc316dc1e",
+      "bytes": 140,
+      "sha256": null
+    },
+    "ck_075/config.json": {
+      "blob": "6d99974cd8a96f947d1a695190f80c555a0e3a8c",
+      "bytes": 6258,
+      "sha256": null
+    },
+    "ck_075/configuration_golfo_ultra.py": {
+      "blob": "c7751d288e2e4bc9deace514724679b13d9246bb",
+      "bytes": 52448,
+      "sha256": null
+    },
+    "ck_075/model.safetensors": {
+      "blob": "5f8521536072a0f2ae1e952bc9954bc0612883f2",
+      "bytes": 13521023624,
+      "sha256": "456a36bb586de219b186898f426f4eaf7f24be36899dd547406d1d22c9923ab3"
+    },
+    "ck_075/modeling_golfo_ultra.py": {
+      "blob": "28b6762e658541acbcbc6b51cec1c3a98ad9256c",
+      "bytes": 185023,
+      "sha256": null
+    },
+    "ck_075/special_tokens_map.json": {
+      "blob": "60963eccc14122c399de31c9e539dd522349390a",
+      "bytes": 51,
+      "sha256": null
+    },
+    "ck_075/tokenizer.json": {
+      "blob": "5194b5ccc83e1900438ee0e5a1ae706ed9298738",
+      "bytes": 1180773,
+      "sha256": null
+    },
+    "ck_075/tokenizer_config.json": {
+      "blob": "975a2521f7e16691c8d724676085096dc316dc1e",
+      "bytes": 140,
+      "sha256": null
+    },
+    "ck_100/config.json": {
+      "blob": "f6f2ffa78bfbf9417e31a62f7b5ead1e428d51c2",
+      "bytes": 6260,
+      "sha256": null
+    },
+    "ck_100/configuration_golfo_ultra.py": {
+      "blob": "c7751d288e2e4bc9deace514724679b13d9246bb",
+      "bytes": 52448,
+      "sha256": null
+    },
+    "ck_100/model.safetensors": {
+      "blob": "2899f4d7c77246974168ca2173be433ee01837e0",
+      "bytes": 13521023624,
+      "sha256": "892c35e8ae005fabfab11a954f9eda9a49492288be093b72e57d4afd7000ac98"
+    },
+    "ck_100/modeling_golfo_ultra.py": {
+      "blob": "28b6762e658541acbcbc6b51cec1c3a98ad9256c",
+      "bytes": 185023,
+      "sha256": null
+    },
+    "ck_100/special_tokens_map.json": {
+      "blob": "60963eccc14122c399de31c9e539dd522349390a",
+      "bytes": 51,
+      "sha256": null
+    },
+    "ck_100/tokenizer.json": {
+      "blob": "5194b5ccc83e1900438ee0e5a1ae706ed9298738",
+      "bytes": 1180773,
+      "sha256": null
+    },
+    "ck_100/tokenizer_config.json": {
+      "blob": "975a2521f7e16691c8d724676085096dc316dc1e",
+      "bytes": 140,
+      "sha256": null
+    }
+  },
+  "license": "apache-2.0",
+  "repo": "Iker/UltraGolfo-v9",
+  "revision": "f003b871168cd37eb29661634ef011f84589d396"
+}
