@@ -1,0 +1,51 @@
+{
+ "nombre": "picaro",
+ "autores": [
+  "ArthurOstapenko"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Tramontana 16L (d=640, GQA-5, xIELU, CanonConv, doble índice de bigramas, mezcla 3 ramas y NorMuon V4) con rampa progresiva suave de pérdida por idioma y dominio en el 55 % inicial (1,0256 BPB).",
+ "cambios": [
+  "Arquitectura y optimizador idénticos a Tramontana (16L d=640, GQA-5, ffn=2560, xIELU, CanonConv, Value Residual, U-Net skips, doble tabla coprima de bigramas, mezcla 3 ramas con continuación 1..4-gram, NorMuon V4, lote 32, 1-sqrt WSD).",
+  "Ponderación progresiva suave de la pérdida (rampa lineal 0->1 en el primer 55 % de los pasos) hacia lang_alpha=0.45, byte_lang_beta=0.35 y wiki_boost=1.30 (razón máx/mín ~2.4x, media normalizada a 1.0, orden secuencial intacto)."
+ ],
+ "codigo": "https://github.com/ArthurOstapenko/parametro-golfo/commit/b42cb26496d2ceb914bff5284b5f1b9d731e8392",
+ "pesos": {
+  "repo": "Mindcraft/picaro-minigolfo-s101",
+  "revision": "8c7d3943719edc44598d0414ba0fd42aed7cffb4"
+ },
+ "parametros": {
+  "totales": 97516759,
+  "activos": 97516759
+ },
+ "tokens": 500000000,
+ "flops": 294357547098078125,
+ "como_se_cuentan_los_flops": "Exact causal FlopCounterMode (matrix + causal attention + pointer + NorMuon NS + EMA + lexical indices = 294.36e15) and 6*N_act*D (292.55e15); reporting max(294.36e15) <= 3e17.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA B200",
+ "horas_gpu": 0.6693,
+ "tokens_por_s": 205101.3,
+ "vram_max_gb": 29.11,
+ "hiperparametros": {
+  "layers": 16,
+  "d_model": 640,
+  "kv_heads": 5,
+  "ffn": 2560,
+  "batch": 32,
+  "context_length": 1000,
+  "optimizer": "NorMuon-V4 + AdamW",
+  "lr_muon": 0.01,
+  "decay_shape": "sqrt",
+  "decay_frac": 0.25,
+  "ema_mode": "ema",
+  "ema_rate": 0.005,
+  "lang_alpha": 0.45,
+  "wiki_boost": 1.3,
+  "wiki_tail_boost": 1.0,
+  "dual_bigrams": true,
+  "suffix_branch": true,
+  "canon_conv": true
+ }
+}
