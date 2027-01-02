@@ -1,0 +1,24 @@
+{
+ "publicado_contra_publicado": {
+  "max_dif_logp": 1.9073486328125e-06,
+  "max_dif_p": 4.190951585769653e-09
+ },
+ "alfa0_contra_e7": {
+  "max_dif_logp": 1.9073486328125e-06,
+  "max_dif_p": 5.587935447692871e-09,
+  "exacto": false
+ },
+ "e7m_contra_float64": {
+  "p": 2.4161688705337525e-07,
+  "logp": 3.170260701068628e-06,
+  "lse": 7.152557373046875e-07
+ },
+ "diagnostico_cambio_logp_objetivos_vs_e7": {
+  "media": -0.002190286315924058,
+  "min": -0.047270774841308594,
+  "max": 0.53826904296875
+ },
+ "ok_alfa0": true,
+ "ok_rama": true,
+ "ok": true
+}

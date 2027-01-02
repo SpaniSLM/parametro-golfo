@@ -1,0 +1,54 @@
+INICIO 2027-01-01T16:50:08Z cervantes-v8frases-e7 preparar
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+CODIGO compara_identidad_e7.py:30d604605903 compara_pr149_e7.py:293983a2d938 cuentas_e7.py:1c711bfbe77b descarga_gu.py:f7714c4fcb55 empaqueta_e7.py:fcbd1852e5d0 flops_e7.py:d9c57103f6be identidad_e7.py:5a0b61df56dc modeling_fin_texto.py:965e0790c3d5 pr149.py:550a6bcc624e sonda_e7.py:50be6f30783a job_e7.sh:1d5e0202dce8 
+EVAL fdea74b torch 2.16.0+cu132 13.2 transformers 4.57.6 lm_eval 0.4.13 datasets 4.4.2 NVIDIA RTX A6000
+DESCARGA_OK DESCARGA_OK 8 2027-01-01T16:50:58Z
+EMPAQUETADO /vol/e7/var/e7/ck_100 e7 ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+EMPAQUETADO /vol/e7/var/apagado/ck_100 apagado ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+VARIANTES_OK 83831c694d4ef76b45c9a66d1372e1fefcd1093fe466177ed84e94b918ccb016  config.json 965e0790c3d57fddce6dd5fca40d0b788251add000c4de58c990686fe9bf1176  modeling_fin_texto.py ad9a287fdbdb5d414207c46d7d5c4e07e7ea8b149e25487468c19b76f23b1772  modeling_golfo_ultra.py e784cec49dc24ecbed9b210ba2bdbf37c84c16975465
+PREPARADO 2027-01-01T16:50:58Z
+ENCADENA: E5F terminado, arranca E7 2027-01-01T17:35:35Z
+INICIO 2027-01-01T17:35:35Z cervantes-v8frases-e7 todo
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+tar: Ignoring unknown extended header keyword 'LIBARCHIVE.xattr.com.apple.provenance'
+CODIGO compara_identidad_e7.py:30d604605903 compara_pr149_e7.py:293983a2d938 cuentas_e7.py:1c711bfbe77b descarga_gu.py:f7714c4fcb55 empaqueta_e7.py:fcbd1852e5d0 flops_e7.py:d9c57103f6be identidad_e7.py:5a0b61df56dc modeling_fin_texto.py:965e0790c3d5 pr149.py:550a6bcc624e sonda_e7.py:50be6f30783a job_e7.sh:fe644e577e62 
+EVAL fdea74b torch 2.16.0+cu132 13.2 transformers 4.57.6 lm_eval 0.4.13 datasets 4.4.2 NVIDIA RTX A6000
+DESCARGA_OK DESCARGA_OK 8 2027-01-01T17:35:42Z
+EMPAQUETADO /vol/e7/var/e7/ck_100 e7 ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+EMPAQUETADO /vol/e7/var/apagado/ck_100 apagado ['config.json', 'configuration_golfo_ultra.py', 'model.safetensors', 'modeling_fin_texto.py', 'modeling_golfo_ultra.py', 'special_tokens_map.json', 'tokenizer.json', 'tokenizer_config.json']
+VARIANTES_OK 83831c694d4ef76b45c9a66d1372e1fefcd1093fe466177ed84e94b918ccb016  config.json 965e0790c3d57fddce6dd5fca40d0b788251add000c4de58c990686fe9bf1176  modeling_fin_texto.py ad9a287fdbdb5d414207c46d7d5c4e07e7ea8b149e25487468c19b76f23b1772  modeling_golfo_ultra.py e784cec49dc24ecbed9b210ba2bdbf37c84c16975465
+SONDA_OK lote=4 {  "ck": "/vol/e7/var/e7/ck_100",  "clase": "GolfoUltraFinTexto",  "gpu": "NVIDIA RTX A6000",  "memoria_total_GiB": 47.401123046875,  "pico_reservado_GiB": 16.685546875,  "pico_asignado_GiB": 15.738465785980225,  "lote": 4 } 
+CUENTAS_OK {"fila_medida_publicado": 832912616448, "fila_medida_e7": 832912616448, "tarifa": 1040000000000, "fila_cobrada": 1040000000000, "filas": {"identidad": 24, "pr149": 18, "medida_flops": 4, "sonda": 5}, "C": 53040000000000, "flops_total": 298449173621036076, "margen_hasta_3e17": 1550826378963924, "cortes_pct": {"ck_010": 9.949242967995529, "ck_025": 24.877168335485965, "ck_050": 49.75433667097193, "ck_075": 74.6315050064579}, "tokens": 786176000, "filas_repetidas": 286176, "ok": true}
+IDENTIDAD_OK {"publicado_contra_publicado": {"max_dif_logp": 1.9073486328125e-06, "max_dif_p": 4.190951585769653e-09}, "apagado_contra_publicado": {"max_dif_logp": 1.9073486328125e-06, "max_dif_p": 4.190951585769653e-09, "exacto": false}, "e7_contra_float64": {"p": 1.5006197728872905e-07, "logp": 2.310267156246937e-06, "lse": 4.76837158203125e-07}, "dominancia_min_nats": 0.0, "diagnostico_masa_especiales_publicado": {"media": 0.000540775779738885, "p50": 0.000374613402527757, "p90": 0.0011408187448978427, "p99": 0.002738698893226682, "max": 0.012076007202267647}, "ok_apagado": true, "ok_rama": true, "ok": true}
+HUELLA_MODULO_OK id_pub 2
+HUELLA_MODULO_OK id_apagado 3
+HUELLA_MODULO_OK id_e7 3
+PR149_OK {"e7": {"future_diff": 0.0, "batch_diff": 9.5367431640625e-06, "logsumexp_err": 4.76837158203125e-07, "resolve_max_length": 1000, "ok": true}, "publicado": {"future_diff": 0.0, "batch_diff": 9.5367431640625e-06, "logsumexp_err": 4.76837158203125e-07, "resolve_max_length": 1000, "ok": true}, "tope_futuro": 1e-05, "tope_lote": 5e-05, "ok": true}
+EXAMEN_INICIO x0 lote=4 2027-01-01T17:39:37Z
+EXAMEN_OK x0 2027-01-01T17:56:39Z
+HUELLA_MODULO_OK ex_x0 2
+X0_EN_TOLERANCIA 0.9313742100758924
+EXAMEN_INICIO e7 lote=4 2027-01-01T17:56:39Z
+EXAMEN_OK e7 2027-01-01T18:13:20Z
+HUELLA_MODULO_OK ex_e7 3
+REGLA_CUMPLIDA e7=0.9311350867328909 x0=0.9313742100758924
+FIN_E7 2027-01-01T18:13:20Z

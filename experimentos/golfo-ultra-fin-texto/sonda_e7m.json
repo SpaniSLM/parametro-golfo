@@ -1,0 +1,9 @@
+{
+ "ck": "/vol/e7/var/e7m/ck_100",
+ "clase": "GolfoUltraFinTextoMezcla",
+ "gpu": "NVIDIA RTX A6000",
+ "memoria_total_GiB": 47.401123046875,
+ "pico_reservado_GiB": 29.103515625,
+ "pico_asignado_GiB": 28.271070957183838,
+ "lote": 4
+}
