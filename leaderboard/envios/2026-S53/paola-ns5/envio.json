@@ -1,0 +1,56 @@
+{
+ "nombre": "paola-ns5",
+ "autores": [
+  "Neorichi"
+ ],
+ "semana": "2026-S53",
+ "base": "#364",
+ "aporta": "Paola Conjunta (#363/#364) reentrenada desde cero con un solo cambio: los expertos se ortogonalizan con los 5 pasos de Polar Express en espacio de Gram y en FP64, en lugar de con los 3 primeros.",
+ "cambios": [
+  "expert_optimizer muon_gram_ns5 (optim.py): las matrices de los expertos se ortogonalizan con los 5 coeficientes de Polar Express (arXiv:2505.16932) en espacio de Gram, en lugar de con los 3 primeros de ese mismo polinomio de 5 pasos (muon_gram_ns3 de la #363).",
+  "La iteración de Gram de 5 pasos corre en FP64, porque train.py deja activado TF32 y la actualización A <- P·A·P acumula ese redondeo; en FP64 coincide con el cálculo exacto (prueba_gram.json).",
+  "flops_audit.py cobra los 5 pasos que se ejecutan (+3,48e11 FLOPs por paso). Con el mismo flop_target (2,9713e17), el plan baja de 12.247 a 12074 pasos.",
+  "Todo lo demás es el código y la configuración de la #363 sin cambios: semilla 101, orden de filas, memoria conjunta, ajuste posterior --ng-joint y receta de ck_100 (mezcla 0,05 con ck_075 de la #329 y -ln 256 en <bos>/<eos> de la #325, con los módulos de la #355).",
+  "Prerregistro antes de entrenar: un examen por paquete y publicación sea cual sea el resultado. El control de ck_100 sin mezcla ni penalización solo se informa."
+ ],
+ "codigo": "https://github.com/Neorichi/parametro-golfo/tree/69652d1cf40330ff075d65aa79cc206732e9cf2a/experimentos/paola-ns5",
+ "pesos": {
+  "repo": "neorichi/minigolfo-paola-ns5",
+  "revision": "38fd82de849700ab39675bf9a6799e172c290a14"
+ },
+ "parametros": {
+  "totales": 7313724366,
+  "activos": 51074248
+ },
+ "tokens": 774784000,
+ "filas_repetidas": 274784,
+ "flops": 298537681510173069,
+ "como_se_cuentan_los_flops": "Entreno de la red con la memoria conjunta, contado con flops_audit.py de la #363 (matrices activas, atención por bloques ejecutados, expertos, morfología, punteros, lectura delta, optimizador con los 5 pasos de Newton-Schulz de los expertos, EMA, compuerta y mezcla de la memoria conjunta): 297.124.349.029.495.758 (flops_audit.json). El ajuste posterior suma pasadas de fila con la red congelada, rutas, compuertas y reserva según posthoc_audit.json: total 298.537.681.510.173.069. La construcción entera de tablas e índices no suma operaciones de coma flotante. La evaluación queda fuera. Parámetros totales: los elementos de los safetensors de ck_100 (3.656.862.183) más los del ck_075 que usa la mezcla, como en la #364. Activos: los de la red por token en el entreno.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL (entreno, ajuste posterior y examen, Vast)",
+ "horas_gpu": 4.53,
+ "tokens_por_s": 47390,
+ "vram_max_gb": 69.22,
+ "hiperparametros": {
+  "arquitectura": "Paola Conjunta (UltraGolfo-v9 + memoria conjunta de n-gramas)",
+  "configuracion": "experimentos/paola-ns5/config_paola_ns5.json",
+  "cambio": {
+   "expert_optimizer": [
+    "muon_gram_ns3",
+    "muon_gram_ns5"
+   ],
+   "gram_dtype": "float64"
+  },
+  "pasos": 12074,
+  "lote": 64,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "filas_repetidas_red": 272736,
+  "filas_repetidas_calibracion": 2048,
+  "lectura_ck100": {
+   "mezcla_ck075": 0.05,
+   "penalizacion_bos_eos_nats": 5.545177444479562
+  }
+ }
+}
