@@ -1,0 +1,77 @@
+{
+ "nombre": "doryneon",
+ "autores": [
+  "EduardGilM"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "DoryNeon combina recurrencia con profundidad variable, atención local y global, mezcla de expertos y lectura residual por bloques.",
+ "cambios": [
+  "Núcleo Dory 2.0 de diez subcapas compartidas con activación de la fase mixta al 60 % del cómputo.",
+  "GQA local de ventana 256 y GQA global con K=V y RoPE parcial.",
+  "Cinco módulos MoE con un experto compartido y dos seleccionados de ocho por token.",
+  "Lectura AttnRes sobre los incrementos de entrada, núcleo y salida.",
+  "Muon en matrices internas, AdamW en el resto y planificación previa del límite de FLOPs."
+ ],
+ "codigo": "https://github.com/cervanteslabs/parametro-golfo/commit/43938959e3308d85f6d38bb0abd25ef5c30f1f95",
+ "pesos": {
+  "repo": "RELLENAR",
+  "revision": "RELLENAR"
+ },
+ "parametros": {
+  "totales": 118845152,
+  "activos": 86883812
+ },
+ "tokens": 499968000,
+ "flops": 298993044969652224,
+ "como_se_cuentan_los_flops": "6ND de proyecciones y convoluciones activas, con cada vuelta del núcleo, el enrutador, los expertos compartidos y los dos expertos elegidos por token. Se suma GDP, atención local como matriz completa, atención global causal triangular, mezcla, condicionamiento por microlote y los productos matriciales de Muon. Una multiplicación y una suma son dos FLOPs, sin descuento por precisión. Se excluyen operaciones escalares, detalles internos de kernels y evaluación. Véase parametrominigolfo/audit_flops.py.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200",
+ "horas_gpu": 0.607652,
+ "tokens_por_s": 228552,
+ "vram_max_gb": 39.827,
+ "hiperparametros": {
+  "optimizador": "Muon + AdamW",
+  "lr": {
+   "muon": 0.016,
+   "embed": 0.006,
+   "head": 0.002,
+   "experts": 0.0015,
+   "rest": 0.001
+  },
+  "lote": 128,
+  "contexto": 1000,
+  "ancho": 640,
+  "capas": 26,
+  "subcapas": [
+   8,
+   10,
+   8
+  ],
+  "expertos": 8,
+  "expertos_activos": 2,
+  "expertos_compartidos": 1,
+  "ventana_local": 256,
+  "switch": 0.6,
+  "k_max": 4,
+  "prior": "first_only",
+  "precision": "BF16",
+  "schedule": "WSD con calentamiento al 3 %, meseta al 70 % y descenso con raíz cuadrada hasta el 5 % del máximo",
+  "microbatch": 32,
+  "microbatch_loop": 28,
+  "coef_balance": 0.01,
+  "clip_norm": 1.0,
+  "muon_momentum": 0.95,
+  "muon_ns_steps": 5,
+  "betas_adamw": [
+   0.9,
+   0.95
+  ]
+ },
+ "pesos_github": {
+  "publicacion": "https://github.com/EduardGilM/parametro-golfo/releases/tag/doryneon-minigolfo-s101",
+  "revision": "36976a344b17ba76e33d925d057f05ca90f904a4",
+  "sha256_archivo_de_sumas": "bb26b87b7ea38e4afdb07ec29e3e9f8825ec08b401d05d8163d399a48eb80e54"
+ }
+}
