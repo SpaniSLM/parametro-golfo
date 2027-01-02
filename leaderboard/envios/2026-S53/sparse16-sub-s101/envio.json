@@ -1,0 +1,67 @@
+{
+  "nombre": "sparse16-sub-s101",
+  "autores": [
+    "alberto-guilabert"
+  ],
+  "semana": "2026-S53",
+  "base": "baseline",
+  "aporta": "Sparse Subloops 16 con selección top-1 y routers independientes en las dos pasadas de cada bloque central.",
+  "cambios": [
+    "Ancho 640, diez cabezas, RMSNorm, RoPE, QK-Norm, XSA, puertas y ReLU²",
+    "Dos subbucles ABABCDCD entre dos capas iniciales y dos finales",
+    "FFN compartida y 16 expertos por bloque central, top-1 sin descarte",
+    "Memoria de pares y copia causal intradocumento",
+    "Variante de NorMuon con AdamW y EMA"
+  ],
+  "codigo": "https://github.com/alberto-guilabert/parametro-golfo/commit/6bef966f428775d350239cab2aa8f5a44c6ce6a6",
+  "pesos": {
+    "repo": "alberto-jant/Sparse-Subloops-16",
+    "revision": "f63e9922773e6caf0fc639d488cbfb705ca35a47"
+  },
+  "parametros": {
+    "totales": 109305584,
+    "activos": 93579944
+  },
+  "tokens": 500000000,
+  "filas_repetidas": 0,
+  "flops": 284433124376640000,
+  "como_se_cuentan_los_flops": "Convención #48. 6D por parámetro ejecutado salvo tablas indexadas. Cada uso central cuenta un experto y un router. Atención y copia 6D[(T+1)dL+64T]. Actualización sobre todos los expertos. Estimación {'modelo': 236699640000000000, 'atencion': 23255040000000000, 'muon': 24441048268800000, 'ema': 6558335040000, 'indices': 8000000000, 'routing': 17408000000000, 'normuon': 13421772800000}. Control 6ND desplegado 280739832000000000",
+  "semilla": 101,
+  "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+  "gpu": "NVIDIA L4",
+  "horas_gpu": 6.424750054435833,
+  "tokens_por_s": 21618,
+  "vram_max_gb": 6.634417152,
+  "hiperparametros": {
+    "orden": [
+      0,
+      1,
+      2,
+      3,
+      2,
+      3,
+      4,
+      5,
+      4,
+      5,
+      6,
+      7
+    ],
+    "ancho": 640,
+    "ffn": 2816,
+    "cabezas": 10,
+    "contexto": 1000,
+    "expertos": 16,
+    "expert_dim": 512,
+    "top_k": 1,
+    "aux": 0.01,
+    "lote": 25,
+    "micro": 5,
+    "pasos": 20000,
+    "precision": "bf16",
+    "optimizador": "NorMuon por filas beta 0.95 LR 0.010 WD .02 + AdamW betas=(.9,.96**.25)",
+    "lr_adam": "entrada .007, pares .006, otras matrices .0014, escalas .008",
+    "schedule": "warmup 30, descenso lineal 45% hasta 3%",
+    "ema": "max(1/step,.005)"
+  }
+}
