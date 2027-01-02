@@ -1,0 +1,42 @@
+{
+ "nombre": "loop-69m-k2-muon",
+ "autores": [
+  "AlejandroDopico2"
+ ],
+ "semana": "2026-S53",
+ "base": "baseline",
+ "aporta": "Transformer con loop de bloques centrales (2+4×2+2, 69,2M únicos / 97,5M ejecutados), RMSNorm, QK-Norm, SwiGLU y Muon nativo de PyTorch.",
+ "cambios": [
+  "Arquitectura con loop por bloque 2+4×2+2 (8 capas físicas, 12 capas ejecutadas, 69.220.096 parámetros únicos)",
+  "Bloques modernizados: RMSNorm, QK-Norm en atención y MLP SwiGLU (d_ff=2048)",
+  "Optimizador Muon nativo de PyTorch (lr=2e-3, adjust_lr_fn=match_rms_adamw) para pesos 2D y AdamW (lr=1e-3) para embeddings y normas"
+ ],
+ "codigo": "https://github.com/AlejandroDopico2/loop/commit/ae55fd6161ae5dd704ba795c740d447db6f227ac",
+ "pesos": {
+  "repo": "AlexDopico/minigolfo-loop-69m-k2-muon",
+  "revision": "9aab621280322fd571c7138c57d06c2108be6758"
+ },
+ "parametros": {
+  "totales": 69220096,
+  "activos": 97538304
+ },
+ "tokens": 499968000,
+ "flops": 292596184645632000,
+ "como_se_cuentan_los_flops": "6 × N_ejecutados × D = 6 × 97.538.304 × 499.968.000, contando cada pasada por el bloque central de 4 capas (K=2) como 8 capas ejecutadas (12 capas efectivas totales).",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA GeForce RTX 5080",
+ "horas_gpu": 1.19,
+ "tokens_por_s": 116693,
+ "vram_max_gb": 9.97,
+ "hiperparametros": {
+  "optimizador": "Muon (2D, lr=2e-3, match_rms_adamw) + AdamW (1D/emb, lr=1e-3, wd=0.1)",
+  "lote_tokens": 128000,
+  "contexto": 1000,
+  "capas_fisicas": "8 (2 preludio + 4 bloque central × 2 + 2 coda = 12 ejecutadas)",
+  "ancho": 768,
+  "cabezas": 12,
+  "mlp": "SwiGLU 2048",
+  "precision": "bf16"
+ }
+}
