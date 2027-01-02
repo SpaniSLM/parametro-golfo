@@ -1,0 +1,71 @@
+{
+ "nombre": "ns5-conjunta-frases",
+ "autores": [
+  "VictorUceda"
+ ],
+ "semana": "2026-S53",
+ "base": "#287",
+ "aporta": "Sobre moe128g-ns5-memoria-conjunta-interp (Neorichi, PR #287), se aplica a la salida de los cinco cortes la memoria de frases de Baciyelmo v2 (fj-blanco, PR #264/#265), con su índice y su código publicados, sin cambios. No se entrena ni se ajusta nada: red, compuerta y tablas son las de la PR #286 y la interpolación 0,8/0,2 de ck_100 es la de la PR #287. Mide si una memoria de frases construida para otra red se suma a una red entrenada junto a su memoria de n-gramas.",
+ "cambios": [
+  "ÚNICO CAMBIO respecto a moe128g-ns5-memoria-conjunta-interp (PR #287): en los cinco cortes, la distribución de salida pasa por la memoria de frases de Baciyelmo v2 (fj-blanco, PR #264/#265): real_probs(p, ids, índice), con el índice de frases publicado de ese corte (tensores br_*) y su código, sin cambios (corrección BPE, diccionario, filtro de frases y mezcla bayesiana causal). No hay parámetros nuevos ni se reajusta nada. El índice de cada corte solo contiene filas de entreno ya vistas en ese punto, como en la PR #265.",
+  "ck_100 se reconstruye a partir de los pesos de la PR #286 con la misma interpolación de la PR #287: 0,8·W(ck_100) + 0,2·W(ck_075) en los 437 tensores entrenables (714.229.406 valores, incluida la compuerta); búferes y tablas de ck_100. El peso 0,8 es el de la PR #273/#274 y no se ha ajustado.",
+  "Receta fijada antes de puntuar. Se probó antes una sola vez, igual, sobre moe128-memoria-conjunta (PR #268, sin ns5): 0,940797 en ck_100 frente a 0,942923 de esa base. No se eligió nada con el examen.",
+  "Comprobaciones de cada corte, antes del examen: carga estricta; la distribución suma 1 (error ≤ 5,4e-7); causalidad (≤ 1,4e-9); en las filas de entreno 0 y 1 la memoria de frases baja la nll (en ck_100, de 2,66 y 2,98 a 0,12 y 0,18).",
+  "ÚNICO CAMBIO respecto a moe128g-ns5-memoria-conjunta (PR #286): en ck_100, interpolación de cortes 0,8·W(ck_100) + 0,2·W(ck_075) de los 437 parámetros entrenables (named_parameters del modelo, como en la PR #273), incluida la compuerta de la memoria, que se entrena con la red. Los búferes se copian de ck_100: las tablas de n-gramas (idénticas en ck_075 y ck_100, las «R» de las 500.000 filas), los sesgos del router y las tablas fijas. Idea de Baciyelmo (fj-blanco, PR #253/#254); receta 0,8/0,2 de apilado-ns5 (VictorUceda, PR #273/#274), fijada antes de ver el examen y sin ajustar. ck_010 a ck_075 son idénticos byte a byte a los de la PR #286. Script: interpola_cortes.py.",
+  "ÚNICO CAMBIO respecto a moe128-memoria-conjunta (PR #267, pablosanchezcontento-afk, Apache-2.0): --expert-ns-iters 5. Los expertos 3D (w_up y w_down de las 18 capas) se ortogonalizan con 5 iteraciones de Newton-Schulz (4 + 1 de pulido) en lugar de 3, como las matrices densas. Es el cambio de moe128g-ns5 (PR #251), medido sobre moe128 con dos semillas: −2,3 y −1,3 mBPB en ck_100. Todo lo demás es idéntico a la PR #267: su código byte a byte (salvo las líneas «[ns5]» de train_w7ng.py, que solo pasan el argumento al optimizador), sus argumentos de entreno, su semilla 101 y sus tablas (idénticas byte a byte a las de sus pesos publicados).",
+  "Red, datos, orden, optimizador y calendarios de moe128-sobre-alberti-v4 (Neorichi, PR #212), que parte de alberti-v4 (Iznardo, PR #193); la red se entrena desde cero con su receta y su semilla",
+  "Memoria de conteos exactos de n-gramas (órdenes 3 a 7) de filas que la red ya ha visto: en la primera vuelta, las filas anteriores al tramo de 62.400 filas que se entrena; en la segunda, todas menos ese tramo",
+  "Mezcla p = p_red·(w0 + Σ w_c(1 − S_c/B_c)) + Σ w_c·A_c(v)/B_c, que suma 1 por construcción y solo mira ids[..t]",
+  "Compuerta de 4.616 parámetros (MLP 16 → 64 → 6 sobre rasgos de las tablas + lineal 523 → 6 sobre el estado final normalizado de la red y los pesos de sus 11 ramas) que se entrena a la vez que la red",
+  "Pérdida = 0,5 × nll de la mezcla + 0,5 × nll de la red sola, ambas con los pesos de fila de moe128",
+  "Al evaluar, cada corte lleva las tablas de filas ya vistas en ese punto: 0–62.399 (ck_010), 0–187.199 (ck_025), 0–374.399 (ck_050) y las 500.000 (ck_075 y ck_100)"
+ ],
+ "codigo": "https://github.com/VictorUceda/parametro-golfo/commit/4005df3b7bf631af400333ccf904da290049fc4b",
+ "pesos": {
+  "repo": "victorucd/minigolfo-ns5-conjunta-frases-s101",
+  "revision": "29e1428103c9bd0ad11393015dc5ae95b5620e8c"
+ },
+ "parametros": {
+  "totales": 1851408231,
+  "activos": 65168926
+ },
+ "tokens": 765020000,
+ "filas_repetidas": 265020,
+ "flops": 299128297609944000,
+ "como_se_cuentan_los_flops": "Los del entreno de moe128g-ns5-memoria-conjunta (PR #286), 2.99122242231552e+17 (6·N_act·D; ver su envío), sin cambios: aquí no hay pasos de optimización. Se suma todo lo ejecutado en las comprobaciones sin gradiente, incluidas dos repeticiones del empaquetado (la primera subida de ck_075 y ck_100 falló): 7 ejecuciones × (2 secuencias aleatorias + 2 filas de entreno × 2 pasadas, con y sin frases) = 42 pasadas de 1.000 tokens × (2·65.168.926·1.000 + 4·18·384·500.500 de la atención causal) = 6.055378e+12. La interpolación (3 operaciones por parámetro) y la memoria de frases (búsquedas con enteros) no se cuentan. Total 2.991283e+17 <= 3e17. `tokens` y `filas_repetidas` incluyen las 28 pasadas sobre las filas de entreno 0 y 1. Parámetros: los totales son todos los valores del safetensors de ck_100, 1.851.408.231: los 1.316.006.471 de la PR #287 (714.229.406 entrenables, tablas de n-gramas y otros búferes) más 535.401.760 valores del índice de frases de Baciyelmo v2.",
+ "semilla": 101,
+ "revision_datos": "afaac338583a34e7437504a26f2bfb12f7424285",
+ "gpu": "NVIDIA H200 NVL (red, PR #286) y NVIDIA A10G (apilado y examen)",
+ "horas_gpu": 2.947,
+ "tokens_por_s": 138673.2,
+ "vram_max_gb": 77.46,
+ "hiperparametros": {
+  "red": "la de moe128-sobre-alberti-v4 sin cambios: preset alberti_v4_b_moe128g, 18 capas × 512, MoE 128 × 160 top-6, NorMuon-W7 + Safe AdEMAMix + AdamW, WSD 1-sqrt, EMA 0,002; expertos 3D con Newton-Schulz de 5 iteraciones (4 + 1 de pulido), como en moe128g-ns5 (PR #251)",
+  "lote": 64,
+  "micro": 32,
+  "pasos": 11953,
+  "contexto": 1000,
+  "filas_distintas": 500000,
+  "epocas": 1.53,
+  "memoria": "órdenes 3 a 7; pares (contexto, siguiente) vistos al menos 2 veces; tramos de 62.400 filas",
+  "compuerta": "MLP 16 → 64 → 6 + lineal 523 → 6 sin sesgo; ng_g2 empieza con sesgo (2, −2, …) y pesos a cero",
+  "perdida": "0,5 × mezcla + 0,5 × red sola",
+  "expert_ns_iters": 5,
+  "memoria_entradas_ck100": 601177934,
+  "interpolacion_cortes": {
+   "ck_100": 0.8,
+   "ck_075": 0.2,
+   "tensores": "parámetros entrenables; búferes de ck_100"
+  },
+  "memoria_frases": "Baciyelmo v2 (PR #264/#265): índice de sufijos de frases de filas de entreno ya vistas y código publicados, sin cambios; aplicada a la salida",
+  "memoria_frases_origen": {
+   "repo": "fj-blanco/baciyelmo-v2",
+   "revision": "65001e7060dc4255c281f3dfadb1f6f6592c1c2c"
+  },
+  "red_origen": {
+   "repo": "neorichi/minigolfo-moe128g-ns5-memoria-conjunta-s101",
+   "revision": "44546f16ef2664582599a01b0c390b3bc9e58897"
+  },
+  "evaluacion": "examen v1.2, FP32, lote 1, ventana 1000, prefix_token_id=1"
+ }
+}
